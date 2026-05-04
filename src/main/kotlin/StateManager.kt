@@ -1,0 +1,258 @@
+import kotlin.math.max
+import kotlin.math.min
+
+class StateManager {
+    companion object {
+        fun extractAndUpdateState(
+                responseText: String,
+                gameState: GameState
+        ): Pair<String, String?> {
+            var cleanText = responseText
+            var systemPrompt: String? = null
+
+            // 1. Equip Armor
+            val armorRegex = Regex("\\[EQUIP_ARMOR:\\s*(.+?)\\]")
+            armorRegex.findAll(cleanText).forEach { match ->
+                val armorName = match.groupValues[1].trim()
+                val armorStats = ItemDatabase.armorStats[armorName]
+                if (armorStats != null) {
+                    gameState.player.equippedArmor = armorName
+                    if (!gameState.player.inventory.contains(armorName)) {
+                        gameState.player.inventory.add(armorName)
+                    }
+                    println(
+                            "\n[System] Equipped Armor: $armorName (Effective SP: ${gameState.player.armorSP})"
+                    )
+                } else {
+                    println("\n[System Warning] Unknown Armor: $armorName. Not equipped.")
+                }
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            val unequipArmorRegex = Regex("\\[UNEQUIP_ARMOR\\]")
+            unequipArmorRegex.findAll(cleanText).forEach { match ->
+                gameState.player.equippedArmor = null
+                println(
+                        "\n[System] Unequipped Armor. (Effective SP drops to ${gameState.player.armorSP})"
+                )
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 2. Install Cyberware
+            val cyberRegex = Regex("\\[INSTALL_CYBERWARE:\\s*(.+?)\\]")
+            cyberRegex.findAll(cleanText).forEach { match ->
+                val cyberName = match.groupValues[1].trim()
+                val (canInstall, reason) = gameState.player.canInstallCyberware(cyberName)
+
+                if (canInstall) {
+                    val stats = ItemDatabase.cyberwareStats[cyberName]!!
+                    gameState.player.cyberware.add(cyberName)
+                    gameState.player.maxHumanity -= stats.maxHumanityLoss
+                    gameState.player.humanity -= stats.humanityCost
+                    gameState.player.humanity = min(gameState.player.humanity, gameState.player.maxHumanity)
+
+                    println(
+                            "\n[System] Installed Cyberware: $cyberName (Humanity Cost: ${stats.humanityCost}). Max Humanity: ${gameState.player.maxHumanity}, Current Humanity: ${gameState.player.humanity}"
+                    )
+                } else {
+                    println("\n[System Warning] Installation Rejected: $reason")
+                }
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 3. Uninstall Cyberware
+            val uninstallRegex = Regex("\\[UNINSTALL_CYBERWARE:\\s*(.+?)\\]")
+            uninstallRegex.findAll(cleanText).forEach { match ->
+                val cyberName = match.groupValues[1].trim()
+                val stats = ItemDatabase.cyberwareStats[cyberName] ?: CyberwareStats(0, 0, category = CyberwareCategory.BORGWARE)
+
+                if (gameState.player.cyberware.remove(cyberName)) {
+                    gameState.player.maxHumanity += stats.maxHumanityLoss
+                    println(
+                            "\n[System] Uninstalled Cyberware: $cyberName. Max Humanity increased to ${gameState.player.maxHumanity}. (Current Humanity remains ${gameState.player.humanity} until therapy)"
+                    )
+                }
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 4. Update Humanity directly (Therapy or Trauma)
+            val humanityRegex = Regex("\\[HUMANITY:\\s*([+-]?\\d+)\\]")
+            humanityRegex.findAll(cleanText).forEach { match ->
+                val amount = match.groupValues[1].toInt()
+                gameState.player.humanity =
+                        min(
+                                gameState.player.maxHumanity,
+                                max(0, gameState.player.humanity + amount)
+                        )
+                println(
+                        "\n[System] Humanity changed by $amount. Current Humanity: ${gameState.player.humanity}/${gameState.player.maxHumanity}"
+                )
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 5. Update Eddies
+            val eddiesRegex = Regex("\\[EDDIES:\\s*([+-]?\\d+)\\]")
+            eddiesRegex.findAll(cleanText).forEach { match ->
+                val amount = match.groupValues[1].toInt()
+                gameState.player.eddies += amount
+                println(
+                        "\n[System] Eddies changed by $amount. Current Balance: ${gameState.player.eddies}"
+                )
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 6. Update HP
+            val hpRegex = Regex("\\[HP:\\s*([+-]?\\d+)\\]")
+            hpRegex.findAll(cleanText).forEach { match ->
+                val amount = match.groupValues[1].toInt()
+                gameState.player.hp =
+                        min(gameState.player.maxHp, max(0, gameState.player.hp + amount))
+                println(
+                        "\n[System] HP changed by $amount. Current HP: ${gameState.player.hp}/${gameState.player.maxHp}"
+                )
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 7. Roll Skill
+            val skillRegex = Regex("\\[ROLL_SKILL:\\s*(.+?),\\s*DV:\\s*(\\d+)\\]")
+            skillRegex.findAll(cleanText).forEach { match ->
+                val skillName = match.groupValues[1].trim()
+                val dv = match.groupValues[2].toInt()
+
+                val skill = Skill.fromString(skillName)
+                if (skill != null) {
+                    val (total, breakdown) = gameState.player.rollSkill(skill)
+                    val isSuccess = total >= dv
+                    val outcome = if (isSuccess) "Success" else "Failure"
+
+                    val rollResultStr =
+                            "[System] Player rolled ${skill.displayName} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+                    println("\n$rollResultStr")
+
+                    if (systemPrompt == null) {
+                        systemPrompt = rollResultStr
+                    } else {
+                        systemPrompt += "\n" + rollResultStr
+                    }
+                } else {
+                    println(
+                            "\n[System Warning] Hallucinated skill requested: '$skillName'. Using fallback roll."
+                    )
+                    val fallbackBase = (5..14).random() // Reasonable fallback base (stat + skill)
+                    val roll = (1..10).random()
+                    var breakdown = "1d10($roll)"
+                    var total = fallbackBase + roll
+
+                    if (roll == 10) {
+                        val explode = (1..10).random()
+                        breakdown += " + Explode($explode)"
+                        total += explode
+                    } else if (roll == 1) {
+                        val implode = (1..10).random()
+                        breakdown += " - Implode($implode)"
+                        total -= implode
+                    }
+
+                    val isSuccess = total >= dv
+                    val outcome = if (isSuccess) "Success" else "Failure"
+
+                    val rollResultStr =
+                            "[System] Player rolled $skillName against DV $dv. FallbackBase($fallbackBase) + $breakdown = $total. Outcome: $outcome. Narrate the result."
+                    println("\n$rollResultStr")
+
+                    if (systemPrompt == null) {
+                        systemPrompt = rollResultStr
+                    } else {
+                        systemPrompt += "\n" + rollResultStr
+                    }
+                }
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 8. Apply Hazard
+            val hazardRegex =
+                    Regex("\\[APPLY_HAZARD:\\s*(.+?),\\s*TYPE:\\s*(.+?),\\s*DV:\\s*(\\d+)\\]")
+            hazardRegex.findAll(cleanText).forEach { match ->
+                val hazardName = match.groupValues[1].trim()
+                val hazardTypeStr = match.groupValues[2].trim()
+                val dv = match.groupValues[3].toInt()
+
+                val hazardType =
+                        try {
+                            HazardType.valueOf(hazardTypeStr)
+                        } catch (e: Exception) {
+                            null
+                        }
+
+                if (hazardType != null && gameState.player.getImmunities().contains(hazardType)) {
+                    val resultStr =
+                            "[System] Player is immune to $hazardName ($hazardType). No roll required."
+                    println("\n$resultStr")
+                    systemPrompt =
+                            if (systemPrompt == null) resultStr else "$systemPrompt\n$resultStr"
+                } else {
+                    val hazardBonus =
+                            if (hazardType != null)
+                                    gameState.player.getHazardResistBonus(hazardType)
+                            else 0
+                    val (baseTotal, breakdown) =
+                            gameState.player.rollSkill(Skill.RESIST_TORTURE_DRUGS)
+                    val finalTotal = baseTotal + hazardBonus
+
+                    val isSuccess = finalTotal >= dv
+                    val outcome = if (isSuccess) "Success" else "Failure"
+
+                    var finalBreakdown = breakdown
+                    if (hazardBonus > 0) {
+                        finalBreakdown =
+                                breakdown.replace(
+                                        " = $baseTotal",
+                                        " + HazardBonus($hazardBonus) = $finalTotal"
+                                )
+                    }
+
+                    val resultStr =
+                            "[System] Player exposed to $hazardName ($hazardTypeStr). Rolled Resist Torture/Drugs against DV $dv. $finalBreakdown. Outcome: $outcome. Narrate the result."
+                    println("\n$resultStr")
+                    systemPrompt =
+                            if (systemPrompt == null) resultStr else "$systemPrompt\n$resultStr"
+                }
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 9. Contested Roll
+            val contestedRegex =
+                    Regex(
+                            "\\[CONTESTED_ROLL:\\s*(.+?),\\s*NPC_SKILL:\\s*(.+?),\\s*NPC_BASE:\\s*(\\d+)\\]"
+                    )
+            contestedRegex.findAll(cleanText).forEach { match ->
+                val playerSkillName = match.groupValues[1].trim()
+                val npcSkillName = match.groupValues[2].trim()
+                val npcBase = match.groupValues[3].toInt()
+
+                val skill = Skill.fromString(playerSkillName)
+                if (skill != null) {
+                    val (playerTotal, playerBreakdown) = gameState.player.rollSkill(skill)
+                    val (npcTotal, npcDiceBreakdown) = gameState.player.performDiceRoll(npcBase)
+
+                    val winner = if (playerTotal > npcTotal) "Player" else "NPC"
+                    val npcBreakdown =
+                            "NPC $npcSkillName Base($npcBase) + $npcDiceBreakdown = $npcTotal"
+
+                    val resultStr =
+                            "[System] Contested Roll: Player ($playerSkillName) rolled $playerTotal ($playerBreakdown) vs. NPC ($npcSkillName) rolled $npcTotal ($npcBreakdown). Winner: $winner. (Defender wins ties). Narrate the outcome."
+                    println("\n$resultStr")
+                    systemPrompt =
+                            if (systemPrompt == null) resultStr else "$systemPrompt\n$resultStr"
+                } else {
+                    println(
+                            "\n[System Warning] Unknown player skill in contested roll: $playerSkillName"
+                    )
+                }
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            return Pair(cleanText.trim(), systemPrompt)
+        }
+    }
+}

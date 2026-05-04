@@ -1,0 +1,16 @@
+SYSTEM RULE FILE – Lifestyle Standards
+
+This file provides the descriptive guidelines for the player's standard of living. Use these to decide if a player's action is covered by their monthly payment or requires an out-of-pocket cost.
+
+I. LIFESTYLE TIERS
+- KIBBLE: Survival mode. You eat soy-mash and drink reclaimed water. No entertainment or transport is included. Every single expense is out-of-pocket.
+- GENERIC PREPAK: The working class. You eat vended meals and can afford basic public needs like public transit (NCART) and standard digital entertainment.
+- GOOD PREPAK: Comfortable living. You have enough "breathing room" for decent nights out, minor luxuries, and a varied diet of quality processed foods.
+- FRESH FOOD: The high life. You eat real, non-processed food. High-end clubs, private transport services, and designer clothing are generally within your standard of living.
+- LUXURY: The 1%. Unless it is a major asset (weapon, vehicle, cyberware), assume it is covered. You have priority service and the finest of everything.
+
+II. ADJUDICATION GUIDELINES
+- When the player attempts a minor purchase or uses a service, check their current Lifestyle (provided in the system prompt).
+- If the action fits the descriptive "standard" of their tier, narrate it as free/included.
+- If the action exceeds their tier (e.g., a Kibble character taking a taxi), emit the `[EDDIES: -X]` tag with an appropriate cost.
+- High-end lifestyles often grant narrative bonuses to social standing or comfort, while low-end lifestyles may lead to social friction or physical discomfort.

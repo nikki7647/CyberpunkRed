@@ -1,0 +1,23 @@
+# Homebrew Rule Differences
+This file tracks differences between the Kotlin Game Engine and the official Cyberpunk RED Corebook.
+
+## Skill Consolidation
+The game engine uses a simplified skill list where several Corebook skills are merged into single broad categories:
+- **FINANCE**: Accounting + Business
+- **KNOWLEDGE**: Education + Library Search
+- **SURVIVAL**: Tracking + Wilderness Survival
+- **PILOTING**: Pilot Air Vehicle + Pilot Sea Vehicle
+- **ATHLETICS**: Athletics + Contortionist
+- **ARTS**: Paint/Draw/Sculpt + Photography/Film + Composition
+- **SLEIGHT_OF_HAND**: Pick Lock + Pick Pocket
+- **MEDICINE**: First Aid + Paramedic
+- **VEHICLE_TECH**: Air + Land + Sea Vehicle Tech
+- **APPEARANCE**: Personal Grooming + Wardrobe & Style
+- **PERSUASION**: Persuasion + Bribery
+- **SOCIAL_READING**: Conversation + Human Perception
+
+## Removed Mechanics
+- **LUCK Stat**: Removed entirely from character stats and dice roll logic.
+- **LANGUAGE Skill**: Removed. Multi-lingual capabilities are not currently tracked at the skill level.
+- **Taking Extra Time (Retry Bonus)**: The rule on Page 130 that allows spending 4x time for a +1 bonus is NOT used. Retries still require "improved chances," but simple time investment does not grant a mechanical bonus.
+

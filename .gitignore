@@ -1,0 +1,38 @@
+# Gradle
+.gradle/
+build/
+
+# Kotlin / JVM
+*.class
+*.log
+*.ctxt
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# IDEs and Editors
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+
+# Local Campaign Data (Prevent uploading personal game state)
+data/*.json
+
+
+# Source Materials
+source_material/corebook.pdf
+
+# OS Specific
+.DS_Store
+Thumbs.db
+desktop.ini
+.env

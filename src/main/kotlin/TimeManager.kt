@@ -1,0 +1,28 @@
+class TimeManager {
+    companion object {
+        fun extractAndUpdateTime(responseText: String, gameState: GameState): String {
+            var cleanText = responseText
+            val timeRegex = Regex("\\[TIME_PASSED:\\s*(\\d+)\\]")
+            val match = timeRegex.find(cleanText)
+            
+            if (match != null) {
+                val minutes = match.groupValues[1].toLong()
+                val oldTime = gameState.world.time
+                gameState.world.time = gameState.world.time.plusMinutes(minutes)
+                val newTime = gameState.world.time
+                
+                cleanText = cleanText.replace(match.value, "").trim()
+                println("\n[System] Clock advanced by $minutes minutes. Current Time: ${gameState.world.getFormattedTime()}")
+                
+                if (oldTime.monthValue != newTime.monthValue || oldTime.year != newTime.year) {
+                    EventManager.broadcast(GameEvent.MonthRollover(
+                        oldTime.monthValue, newTime.monthValue,
+                        oldTime.year, newTime.year
+                    ))
+                }
+            }
+            
+            return cleanText
+        }
+    }
+}
