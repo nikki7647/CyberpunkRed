@@ -36,7 +36,15 @@ Choose 1, 2, or 3.
 III. ROLL EXECUTION
 Output the appropriate tag based on the type of check:
 - Standard roll: `[ROLL_SKILL: <skill_name>, DV: <TargetNumber>]`
+- Stat check (raw ability): `[ROLL_STAT: <stat_name>, DV: <TargetNumber>]`
 - Contested roll: `[CONTESTED_ROLL: <player_skill>, NPC_SKILL: <npc_skill>, NPC_BASE: <Number>]`
+
+CRITICAL: Never put a Stat name (e.g., cool, ref, dex) inside a [ROLL_SKILL] tag. If a raw ability check is needed, use [ROLL_STAT].
+
+Stat Checks (Raw Ability):
+Use [ROLL_STAT] only when no specific skill applies.
+- Valid Stats: INT, REF, DEX, TECH, COOL, WILL, MOVE, BODY, EMP.
+- Examples: Raw strength to lift a heavy beam (BODY), staying calm under pressure without using Persuasion (COOL), raw coordination (DEX).
 
 Difficulty Values (DV):
 Set the DV based on the inherent difficulty of the TASK:

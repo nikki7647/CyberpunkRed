@@ -7,7 +7,14 @@ enum class Stat {
     WILL,
     MOVE,
     BODY,
-    EMP
+    EMP;
+
+    companion object {
+        fun fromString(name: String): Stat? {
+            val normalized = name.uppercase().trim()
+            return values().find { it.name == normalized }
+        }
+    }
 }
 
 enum class Lifestyle(val cost: Int) {

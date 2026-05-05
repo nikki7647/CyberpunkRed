@@ -134,3 +134,8 @@ Instead of URLs, your tool accepts the exact Title of the wiki page (using under
           Swimming speed is still subject to the standard 2:1 movement cost unless a separate
           `FULL_SWIM_SPEED` flag is present.
 
+    D) STAT CHECKS (Raw Ability):
+       When a task is a matter of raw ability rather than trained skill, use a `[ROLL_STAT]` instead of `[ROLL_SKILL]`.
+       - Example: Resisting a "Cool" check to stay calm when no specific skill like Persuasion or Interrogation is involved.
+       - Example: A raw BODY check to break out of a grapple or lift a heavy object.
+       - Example: A raw INT check to remember a specific detail from a previous scene.

@@ -169,7 +169,34 @@ class StateManager {
                 cleanText = cleanText.replace(match.value, "")
             }
 
-            // 8. Apply Hazard
+            // 8. Roll Stat
+            val statRegex = Regex("\\[ROLL_STAT:\\s*(.+?),\\s*DV:\\s*(\\d+)\\]")
+            statRegex.findAll(cleanText).forEach { match ->
+                val statName = match.groupValues[1].trim()
+                val dv = match.groupValues[2].toInt()
+
+                val stat = Stat.fromString(statName)
+                if (stat != null) {
+                    val (total, breakdown) = gameState.player.rollStat(stat)
+                    val isSuccess = total >= dv
+                    val outcome = if (isSuccess) "Success" else "Failure"
+
+                    val rollResultStr =
+                            "[System] Player rolled raw ${stat.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+                    println("\n$rollResultStr")
+
+                    if (systemPrompt == null) {
+                        systemPrompt = rollResultStr
+                    } else {
+                        systemPrompt += "\n" + rollResultStr
+                    }
+                } else {
+                    println("\n[System Warning] Unknown stat requested: '$statName'.")
+                }
+                cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 9. Apply Hazard
             val hazardRegex =
                     Regex("\\[APPLY_HAZARD:\\s*(.+?),\\s*TYPE:\\s*(.+?),\\s*DV:\\s*(\\d+)\\]")
             hazardRegex.findAll(cleanText).forEach { match ->
@@ -220,7 +247,7 @@ class StateManager {
                 cleanText = cleanText.replace(match.value, "")
             }
 
-            // 9. Contested Roll
+            // 10. Contested Roll
             val contestedRegex =
                     Regex(
                             "\\[CONTESTED_ROLL:\\s*(.+?),\\s*NPC_SKILL:\\s*(.+?),\\s*NPC_BASE:\\s*(\\d+)\\]"

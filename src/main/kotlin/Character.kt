@@ -370,6 +370,27 @@ data class Character(
         return Pair(total, breakdown)
     }
 
+    fun getEffectiveStat(stat: Stat): Int {
+        return when (stat) {
+            Stat.INT -> getEffectiveInt()
+            Stat.REF -> getEffectiveRef()
+            Stat.DEX -> getEffectiveDex()
+            Stat.TECH -> getEffectiveTech()
+            Stat.COOL -> getEffectiveCool()
+            Stat.WILL -> getEffectiveWill()
+            Stat.EMP -> getEffectiveEmp()
+            Stat.MOVE -> getEffectiveMove()
+            Stat.BODY -> getEffectiveBody()
+        }
+    }
+
+    fun rollStat(stat: Stat): Pair<Int, String> {
+        val statValue = getEffectiveStat(stat)
+        val (total, breakdown) = performDiceRoll(statValue)
+        val resultString = "Stat(${stat.name}:$statValue) + $breakdown = $total"
+        return Pair(total, resultString)
+    }
+
     fun rollSkill(skill: Skill): Pair<Int, String> {
         val stat = getEffectiveStatForSkill(skill)
         val baseSkillLevel = skills.getSkillLevel(skill)
