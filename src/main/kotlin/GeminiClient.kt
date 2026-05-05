@@ -238,7 +238,8 @@ object GeminiClient {
             If the player interacts with a gang, location, corporation, weapon, or specific lore element you aren't completely certain about, use the fetch_cyberpunk_wiki tool to look it up before responding.
             
             CRITICAL MECHANICAL RULE:
-            Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], [PROPOSE_SKILL_CHOICES]) for ALL game mechanics. DO NOT attempt to call any other functions, use Python syntax, or invent new tools.
+            Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], [PROPOSE_SKILL_CHOICES], [PURCHASE], [EDDIES]) for ALL game mechanics. 
+            **CRITICAL**: These tags must be output as PLAIN TEXT in your response. DO NOT use `print()`, DO NOT use Python/JSON code blocks, and DO NOT attempt to call any functions.
         """.trimIndent()
 
         val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))
