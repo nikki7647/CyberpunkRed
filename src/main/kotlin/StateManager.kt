@@ -90,7 +90,7 @@ class StateManager {
                 cleanText = cleanText.replace(match.value, "")
             }
 
-            // 5. Update Eddies
+            // 5. Update Eddies (Legacy / Trust Model)
             val eddiesRegex = Regex("\\[EDDIES:\\s*([+-]?\\d+)\\]")
             eddiesRegex.findAll(cleanText).forEach { match ->
                 val amount = match.groupValues[1].toInt()
@@ -99,6 +99,39 @@ class StateManager {
                         "\n[System] Eddies changed by $amount. Current Balance: ${gameState.player.eddies}"
                 )
                 cleanText = cleanText.replace(match.value, "")
+            }
+
+            // 5b. Process Purchase Tag (Handshake Model)
+            val purchaseRegex = Regex("\\[PURCHASE:\\s*(.*)", RegexOption.DOT_MATCHES_ALL)
+            purchaseRegex.findAll(cleanText).forEach { match ->
+                val fullMatch = match.value
+                val content = match.groupValues[1]
+                val firstBracket = content.indexOf('{')
+                val lastBracket = content.lastIndexOf('}')
+                
+                if (firstBracket != -1 && lastBracket != -1 && lastBracket > firstBracket) {
+                    val jsonContent = content.substring(firstBracket, lastBracket + 1)
+                    try {
+                        val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
+                        val data: Map<String, Any> = mapper.readValue(jsonContent, object : com.fasterxml.jackson.core.type.TypeReference<Map<String, Any>>() {})
+                        
+                        val item = data["item"] as? String ?: "Unknown Item"
+                        val price = (data["price"] as? Number)?.toInt() ?: 0
+                        
+                        EventManager.broadcast(GameEvent.PurchaseRequested(item, price))
+                        
+                        // Clean up the tag from text
+                        val actualTagEndIndex = content.indexOf(']', lastBracket + 1)
+                        val finalTag = if (actualTagEndIndex != -1) {
+                            fullMatch.substring(0, fullMatch.indexOf(content) + actualTagEndIndex + 1)
+                        } else {
+                            fullMatch.substring(0, fullMatch.indexOf(jsonContent) + jsonContent.length)
+                        }
+                        cleanText = cleanText.replace(finalTag, "")
+                    } catch (e: Exception) {
+                        println("\n[System Warning] Failed to parse purchase JSON: ${e.message}")
+                    }
+                }
             }
 
             // 6. Update HP
