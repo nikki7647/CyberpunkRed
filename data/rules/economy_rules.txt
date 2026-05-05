@@ -21,7 +21,11 @@ II. FIXED PRICES (Overwrites Categories)
 III. FINANCIAL TAGS
 Use the following tags EXACTLY as shown. They are literal text, NOT code:
 1. `[EDDIES: +100]` or `[EDDIES: -100]`
-2. `[PURCHASE: { "item": "Name", "price": 0 }]`
+2. `[PURCHASE: { "item": "Name", "price": 0, "add_to_inventory": true }]`
+
+**INVENTORY RULES**:
+- `"add_to_inventory": true` (Default): Use for physical items (weapons, gear, cyberware).
+- `"add_to_inventory": false`: Use for services, drinks, bribes, or immediate consumables.
 
 **NO CODE POLICY**:
 - Do NOT use `print()` or Python syntax.

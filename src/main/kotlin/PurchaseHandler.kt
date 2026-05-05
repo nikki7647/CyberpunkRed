@@ -37,8 +37,8 @@ object PurchaseHandler : InterruptionHandler {
             // Deduct money
             player.eddies -= purchase.price
             
-            // Add to inventory (if it's an item with a name and positive price)
-            if (purchase.item.isNotBlank() && purchase.price > 0) {
+            // Add to inventory (if requested and it's a valid item)
+            if (purchase.addToInventory && purchase.item.isNotBlank() && purchase.price > 0) {
                 player.inventory.add(purchase.item)
             }
             

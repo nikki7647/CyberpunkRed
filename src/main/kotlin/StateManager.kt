@@ -117,8 +117,9 @@ class StateManager {
                         
                         val item = data["item"] as? String ?: "Unknown Item"
                         val price = (data["price"] as? Number)?.toInt() ?: 0
+                        val addToInventory = data["add_to_inventory"] as? Boolean ?: true
                         
-                        EventManager.broadcast(GameEvent.PurchaseRequested(item, price))
+                        EventManager.broadcast(GameEvent.PurchaseRequested(item, price, addToInventory))
                         
                         // Clean up the tag from text
                         val actualTagEndIndex = content.indexOf(']', lastBracket + 1)

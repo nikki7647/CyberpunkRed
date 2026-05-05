@@ -34,5 +34,5 @@ sealed class GameEvent {
     /**
      * Triggered when Gemini emits a [PURCHASE] tag.
      */
-    data class PurchaseRequested(val item: String, val price: Int) : GameEvent()
+    data class PurchaseRequested(val item: String, val price: Int, val addToInventory: Boolean = true) : GameEvent()
 }
