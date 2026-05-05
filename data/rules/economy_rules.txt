@@ -19,9 +19,13 @@ II. FIXED PRICES (Overwrites Categories)
 - SERVICES: Minor Surgery (500eb), Major Surgery (1,000eb), Critical Surgery (5,000eb), Therapy (500eb/week).
 
 III. FINANCIAL TAGS
-Use the following tags EXACTLY as shown. They are literal text, NOT code:
 1. `[EDDIES: +100]` or `[EDDIES: -100]`
 2. `[PURCHASE: { "item": "Name", "price": 0, "add_to_inventory": true }]`
+
+**MUTUAL EXCLUSIVITY RULE**:
+- Use `[PURCHASE]` for all deliberate spending/buying.
+- Use `[EDDIES]` ONLY for non-transactional changes (looting, rewards, theft).
+- **NEVER use both tags for the same event.** If you use `[PURCHASE]`, do NOT use `[EDDIES]`.
 
 **INVENTORY RULES**:
 - `"add_to_inventory": true` (Default): Use for physical items (weapons, gear, cyberware).

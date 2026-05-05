@@ -240,6 +240,7 @@ object GeminiClient {
             CRITICAL MECHANICAL RULE:
             Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], [PROPOSE_SKILL_CHOICES], [PURCHASE], [EDDIES]) for ALL game mechanics. 
             **CRITICAL**: These tags must be output as PLAIN TEXT in your response. DO NOT use `print()`, DO NOT use Python/JSON code blocks, and DO NOT attempt to call any functions.
+            **ECONOMY RULE**: Never use both [EDDIES] and [PURCHASE] for the same event. Use [PURCHASE] for deliberate transactions and [EDDIES] for looting/rewards only.
         """.trimIndent()
 
         val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))
