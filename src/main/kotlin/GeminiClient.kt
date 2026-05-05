@@ -39,7 +39,7 @@ object GeminiClient {
             jacksonObjectMapper()
                     .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
 
-    private val uploadedFileUris = mutableListOf<Map<String, String>>()
+    private var bundledFileUri: Map<String, String>? = null
     private val fileLastModified = mutableMapOf<String, Long>()
 
     private val conversationHistory = mutableListOf<MutableMap<String, Any>>()
@@ -80,105 +80,101 @@ object GeminiClient {
         }
     }
 
+    private fun bundleRules(rulesDir: File): File {
+        val tmpDir = File("tmp")
+        if (!tmpDir.exists()) tmpDir.mkdirs()
+        val bundleFile = File(tmpDir, "game_rules_bundle.txt")
+        val bundleContent = StringBuilder()
+        bundleContent.append("SYSTEM RULE BUNDLE - CORE INSTRUCTIONS\n")
+        bundleContent.append("========================================\n\n")
+
+        rulesDir.listFiles()?.filter { it.extension == "txt" || it.extension == "md" }?.sortedBy { it.name }?.forEach { file ->
+            bundleContent.append("--- START RULE FILE: ${file.name} ---\n")
+            bundleContent.append(file.readText())
+            bundleContent.append("\n--- END RULE FILE: ${file.name} ---\n\n")
+        }
+
+        bundleFile.writeText(bundleContent.toString())
+        return bundleFile
+    }
+
     fun uploadAllRules(rulesDir: File) {
         if (!rulesDir.exists() || !rulesDir.isDirectory) return
 
-        uploadedFileUris.clear()
+        bundledFileUri = null
         fileLastModified.clear()
 
-        rulesDir.listFiles()?.forEach { file ->
-            if (file.isFile) {
-                try {
-                    val mimeType = getMimeType(file)
-                    val fileSize = file.length()
+        val bundleFile = bundleRules(rulesDir)
+        
+        try {
+            val mimeType = "text/plain"
+            val fileSize = bundleFile.length()
 
-                    // Step 1: Start resumable upload
-                    val initBody =
-                            mapper.writeValueAsString(
-                                    mapOf("file" to mapOf("displayName" to file.name))
-                            )
-                    val initRequest =
-                            Request.Builder()
-                                    .url(
-                                            "https://generativelanguage.googleapis.com/upload/v1beta/files?key=$API_KEY"
-                                    )
-                                    .header("X-Goog-Upload-Protocol", "resumable")
-                                    .header("X-Goog-Upload-Command", "start")
-                                    .header(
-                                            "X-Goog-Upload-Header-Content-Length",
-                                            fileSize.toString()
-                                    )
-                                    .header("X-Goog-Upload-Header-Content-Type", mimeType)
-                                    .header("Content-Type", "application/json")
-                                    .post(initBody.toRequestBody("application/json".toMediaType()))
-                                    .build()
+            // Step 1: Start resumable upload
+            val initBody = mapper.writeValueAsString(mapOf("file" to mapOf("displayName" to bundleFile.name)))
+            val initRequest = Request.Builder()
+                .url("https://generativelanguage.googleapis.com/upload/v1beta/files?key=$API_KEY")
+                .header("X-Goog-Upload-Protocol", "resumable")
+                .header("X-Goog-Upload-Command", "start")
+                .header("X-Goog-Upload-Header-Content-Length", fileSize.toString())
+                .header("X-Goog-Upload-Header-Content-Type", mimeType)
+                .header("Content-Type", "application/json")
+                .post(initBody.toRequestBody("application/json".toMediaType()))
+                .build()
 
-                    val initResponse = client.newCall(initRequest).execute()
-                    if (!initResponse.isSuccessful) {
-                        println(
-                                "Failed to start upload for ${file.name}: ${initResponse.body?.string()}"
-                        )
-                        return@forEach
-                    }
+            val initResponse = client.newCall(initRequest).execute()
+            if (!initResponse.isSuccessful) return
 
-                    val uploadUrl = initResponse.header("x-goog-upload-url") ?: return@forEach
+            val uploadUrl = initResponse.header("x-goog-upload-url") ?: return
 
-                    // Step 2: Upload file bytes
-                    val fileBody = file.asRequestBody(mimeType.toMediaType())
-                    val uploadRequest =
-                            Request.Builder()
-                                    .url(uploadUrl)
-                                    .header("Content-Length", fileSize.toString())
-                                    .header("X-Goog-Upload-Offset", "0")
-                                    .header("X-Goog-Upload-Command", "upload, finalize")
-                                    .post(fileBody)
-                                    .build()
+            // Step 2: Upload file bytes
+            val fileBody = bundleFile.asRequestBody(mimeType.toMediaType())
+            val uploadRequest = Request.Builder()
+                .url(uploadUrl)
+                .header("Content-Length", fileSize.toString())
+                .header("X-Goog-Upload-Offset", "0")
+                .header("X-Goog-Upload-Command", "upload, finalize")
+                .post(fileBody)
+                .build()
 
-                    val uploadResponse = client.newCall(uploadRequest).execute()
-                    if (uploadResponse.isSuccessful) {
-                        val respBody = uploadResponse.body?.string() ?: ""
-                        val rootNode = mapper.readTree(respBody)
-                        val fileUri = rootNode.path("file").path("uri").asText()
-                        val resourceName = rootNode.path("file").path("name").asText()
-                        
-                        if (fileUri.isNotEmpty()) {
-                            // Poll for ACTIVE state
-                            var state = rootNode.path("file").path("state").asText()
-                            var attempts = 0
-                            while (state == "PROCESSING" && attempts < 10) {
-                                println("[System] Processing ${file.name} (attempt ${attempts + 1})...")
-                                Thread.sleep(2000)
-                                val statusRequest = Request.Builder()
-                                    .url("https://generativelanguage.googleapis.com/v1beta/$resourceName?key=$API_KEY")
-                                    .get()
-                                    .build()
-                                client.newCall(statusRequest).execute().use { statusResponse ->
-                                    if (statusResponse.isSuccessful) {
-                                        val statusBody = statusResponse.body?.string() ?: ""
-                                        state = mapper.readTree(statusBody).path("state").asText()
-                                    }
-                                }
-                                attempts++
-                            }
-
-                            if (state == "ACTIVE") {
-                                uploadedFileUris.add(
-                                        mapOf("fileUri" to fileUri, "mimeType" to mimeType)
-                                )
-                                fileLastModified[file.absolutePath] = file.lastModified()
-                                println("Successfully uploaded and processed ${file.name}.")
-                            } else {
-                                println("File ${file.name} failed to reach ACTIVE state (Current state: $state).")
+            val uploadResponse = client.newCall(uploadRequest).execute()
+            if (uploadResponse.isSuccessful) {
+                val respBody = uploadResponse.body?.string() ?: ""
+                val rootNode = mapper.readTree(respBody)
+                val fileUri = rootNode.path("file").path("uri").asText()
+                val resourceName = rootNode.path("file").path("name").asText()
+                
+                if (fileUri.isNotEmpty()) {
+                    var state = rootNode.path("file").path("state").asText()
+                    var attempts = 0
+                    while (state == "PROCESSING" && attempts < 10) {
+                        println("[System] Processing rules bundle (attempt ${attempts + 1})...")
+                        Thread.sleep(2000)
+                        val statusRequest = Request.Builder()
+                            .url("https://generativelanguage.googleapis.com/v1beta/$resourceName?key=$API_KEY")
+                            .get()
+                            .build()
+                        client.newCall(statusRequest).execute().use { statusResponse ->
+                            if (statusResponse.isSuccessful) {
+                                state = mapper.readTree(statusResponse.body?.string() ?: "").path("state").asText()
                             }
                         }
-                    } else {
-                        println(
-                                "Failed to upload bytes for ${file.name}: ${uploadResponse.body?.string()}"
-                        )
+                        attempts++
                     }
-                } catch (e: Exception) {
-                    println("Error uploading ${file.name}: ${e.message}")
+
+                    if (state == "ACTIVE") {
+                        bundledFileUri = mapOf("fileUri" to fileUri, "mimeType" to mimeType)
+                        // Track modification times for source files
+                        rulesDir.listFiles()?.forEach { if (it.isFile) fileLastModified[it.absolutePath] = it.lastModified() }
+                        println("Successfully uploaded and processed game rules bundle.")
+                    }
                 }
+            }
+        } catch (e: Exception) {
+            println("Error uploading rules bundle: ${e.message}")
+        } finally {
+            if (bundleFile.exists()) {
+                bundleFile.delete()
             }
         }
     }
@@ -236,7 +232,7 @@ object GeminiClient {
             Current Location: ${gameState.world.location}
             Time: ${gameState.world.getFormattedTime()}
             
-            Based on the player's action, narrate the outcome.
+            Based on the CORE RULES provided in the attached 'game_rules_bundle.txt', narrate the outcome of the player's actions.
             Keep your responses reasonably concise.
             If the player takes damage, gains items, or the state changes, mention it clearly in your narration.
             If the player interacts with a gang, location, corporation, weapon, or specific lore element you aren't completely certain about, use the fetch_cyberpunk_wiki tool to look it up before responding.
@@ -248,9 +244,7 @@ object GeminiClient {
         val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))
 
         val userParts = mutableListOf<Map<String, Any>>()
-        for (fileData in uploadedFileUris) {
-            userParts.add(mapOf("fileData" to fileData))
-        }
+        bundledFileUri?.let { userParts.add(mapOf("fileData" to it)) }
         userParts.add(mapOf("text" to userInput))
 
         val currentTurn = mutableMapOf<String, Any>("role" to "user", "parts" to userParts)

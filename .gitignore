@@ -36,3 +36,4 @@ source_material/corebook.pdf
 Thumbs.db
 desktop.ini
 .env
+tmp/
