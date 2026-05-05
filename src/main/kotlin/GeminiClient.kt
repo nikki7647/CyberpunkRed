@@ -20,17 +20,20 @@ object GeminiClient {
     private val API_KEY: String by lazy {
         val envFile = File(".env")
         if (!envFile.exists()) {
-            throw IllegalStateException(".env file not found. Please create it with GEMINI_API_KEY=your_key")
+            throw IllegalStateException(
+                    ".env file not found. Please create it with GEMINI_API_KEY=your_key"
+            )
         }
         envFile.readLines()
-            .firstOrNull { it.startsWith("GEMINI_API_KEY=") }
-            ?.substringAfter("=")
-            ?.trim()
-            ?: throw IllegalStateException("GEMINI_API_KEY not found in .env file")
+                .firstOrNull { it.startsWith("GEMINI_API_KEY=") }
+                ?.substringAfter("=")
+                ?.trim()
+                ?: throw IllegalStateException("GEMINI_API_KEY not found in .env file")
     }
 
     private val API_URL: String
-        get() = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$API_KEY"
+        get() =
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$API_KEY"
 
     private val mapper =
             jacksonObjectMapper()
@@ -136,12 +139,37 @@ object GeminiClient {
                         val respBody = uploadResponse.body?.string() ?: ""
                         val rootNode = mapper.readTree(respBody)
                         val fileUri = rootNode.path("file").path("uri").asText()
+                        val resourceName = rootNode.path("file").path("name").asText()
+                        
                         if (fileUri.isNotEmpty()) {
-                            uploadedFileUris.add(
-                                    mapOf("fileUri" to fileUri, "mimeType" to mimeType)
-                            )
-                            fileLastModified[file.absolutePath] = file.lastModified()
-                            println("Successfully uploaded ${file.name} to Gemini.")
+                            // Poll for ACTIVE state
+                            var state = rootNode.path("file").path("state").asText()
+                            var attempts = 0
+                            while (state == "PROCESSING" && attempts < 10) {
+                                println("[System] Processing ${file.name} (attempt ${attempts + 1})...")
+                                Thread.sleep(2000)
+                                val statusRequest = Request.Builder()
+                                    .url("https://generativelanguage.googleapis.com/v1beta/$resourceName?key=$API_KEY")
+                                    .get()
+                                    .build()
+                                client.newCall(statusRequest).execute().use { statusResponse ->
+                                    if (statusResponse.isSuccessful) {
+                                        val statusBody = statusResponse.body?.string() ?: ""
+                                        state = mapper.readTree(statusBody).path("state").asText()
+                                    }
+                                }
+                                attempts++
+                            }
+
+                            if (state == "ACTIVE") {
+                                uploadedFileUris.add(
+                                        mapOf("fileUri" to fileUri, "mimeType" to mimeType)
+                                )
+                                fileLastModified[file.absolutePath] = file.lastModified()
+                                println("Successfully uploaded and processed ${file.name}.")
+                            } else {
+                                println("File ${file.name} failed to reach ACTIVE state (Current state: $state).")
+                            }
                         }
                     } else {
                         println(
