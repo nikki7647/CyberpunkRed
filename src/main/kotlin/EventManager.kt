@@ -31,7 +31,8 @@ sealed class GameEvent {
      */
     data class MonthRollover(val oldMonth: Int, val newMonth: Int, val oldYear: Int, val newYear: Int) : GameEvent()
     
-    // Future events can be added here:
-    // object CharacterDied : GameEvent()
-    // data class LevelUp(val newRank: Int) : GameEvent()
+    /**
+     * Triggered when Gemini proposes a list of skill approaches.
+     */
+    data class SkillChoiceRequired(val choices: List<SkillChoice>) : GameEvent()
 }

@@ -4,34 +4,24 @@ I. SKILL RESOLUTION OVERVIEW
 - You must rely on the mathematical Kotlin Engine for all uncertain actions. Never narratively handwave the outcome of a skill check.
 - When an action has a chance of failure, you MUST trigger a roll using the specific tags defined below.
 
-II. APPROACH CONFIRMATION (Pre-Roll Step)
+II. APPROACH SELECTION (Multi-Skill Situations)
 *Required only when combat is NOT active.*
 
-Before rolling, evaluate if the situation has TWO OR MORE meaningfully different skills the player could use. If so, you MUST pause and ask the player which approach they want to take.
+When a situation has TWO OR MORE meaningfully different skills the player could use, you MUST use the [PROPOSE_SKILL_CHOICES] tag.
 
-EXEMPTION: Skip this step if combat has already started (initiative has been rolled). In combat, use the skill that matches the player's declared action and roll immediately.
-
-How to present the Approach Confirmation:
+Narrative Guardrails (Option A):
 1. Narrate the situation vividly up to the moment of decision.
-2. Present a numbered list of plausible approaches. For each one, show:
-   - The approach description
-   - The skill it uses
-   - The DV (Target Number)
-3. Ask the player to choose by number.
-4. STOP. Do not roll yet. Wait for the player's response.
+2. DO NOT list the choices, skills, or DVs in your narrative text.
+3. Terminate your response with the [PROPOSE_SKILL_CHOICES] tag containing the options in JSON format.
 
-Restrictions:
-- Only list approaches that are genuinely plausible given the player's tools and state.
-- Do NOT accept approaches invented by the player that are not on your list.
-- Once a selection is made (e.g., player types "1"), you MUST IMMEDIATELY emit the [ROLL_SKILL] tag.
-- CRITICAL: DO NOT use any tools (like fetch_cyberpunk_wiki) or narrate any text after a selection is made. Your response MUST be ONLY the tag.
+Tag Format:
+[PROPOSE_SKILL_CHOICES: [{"id": 1, "skill": "skill_name", "dv": 15, "desc": "Short narrative description of the action"}, ...]]
 
-Example format:
-«The guard eyes you suspiciously. How do you handle this?»
-1. Talk your way through — **persuasion** (DV 15)
-2. Flash a fake badge and bluff — **acting** (DV 17)
-3. Stare him down and intimidate — **interrogation** (DV 17)
-Choose 1, 2, or 3.
+Example:
+«The guard eyes you suspiciously as you approach the restricted elevator.»
+[PROPOSE_SKILL_CHOICES: [{"id": 1, "skill": "persuasion", "dv": 15, "desc": "Talk your way through"}, {"id": 2, "skill": "acting", "dv": 17, "desc": "Bluff with a fake badge"}]]
+
+The Engine will then take over, display the menu to the player, execute the roll, and provide you with the result.
 
 III. ROLL EXECUTION
 Output the appropriate tag based on the type of check:

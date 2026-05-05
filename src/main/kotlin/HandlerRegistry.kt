@@ -1,0 +1,23 @@
+object HandlerRegistry {
+    
+    private val handlers = mutableListOf<InterruptionHandler>()
+
+    /**
+     * Initializes all managers and registers them.
+     * This solves the 'Lazy Singleton' problem by explicitly touching each object.
+     */
+    fun init() {
+        register(LifestyleChoiceHandler)
+        register(SkillChoiceHandler)
+        
+        println("[System] Interactive handlers initialized and registered.")
+    }
+
+    private fun register(handler: InterruptionHandler) {
+        handlers.add(handler)
+    }
+
+    fun getHandlers(): List<InterruptionHandler> {
+        return handlers
+    }
+}

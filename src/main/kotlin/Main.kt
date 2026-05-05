@@ -9,6 +9,9 @@ fun main() {
     println("==================================================")
     println("Welcome to Night City, Choomba. Initializing DM...\n")
 
+    // Initialize Managers
+    HandlerRegistry.init()
+    
     // Upload rules files
     println("[System] Uploading rule files to Gemini...")
     GeminiClient.uploadAllRules(java.io.File("data/rules"))
@@ -24,10 +27,8 @@ fun main() {
 
     // Game Loop
     while (true) {
-        // Handle engine-level interruptions (menus) before allowing narrative input
-        while (LifestyleManager.hasPendingInterruption()) {
-            LifestyleManager.handleRollover(gameState, scanner)
-        }
+        // 1. Process Pre-Turn Interruptions (e.g., Month Rollover)
+        processInterruptions(gameState, scanner)
 
         print("\n> ")
         val input = scanner.nextLine()
@@ -37,8 +38,44 @@ fun main() {
             break
         }
 
-        println("\n[DM is thinking...]")
-        val response = GeminiClient.sendPrompt(gameState, input)
-        println("\n[DM]: $response")
+        var currentInput: String? = input
+        while (currentInput != null) {
+            if (currentInput == input) {
+                println("\n[DM is thinking...]")
+            } else {
+                println("\n[DM is processing the result...]")
+            }
+
+            val response = GeminiClient.sendPrompt(gameState, currentInput)
+            println("\n[DM]: $response")
+
+            // 2. Process Mid-Turn Handshake Interruptions (e.g., Skill Choices)
+            currentInput = processInterruptions(gameState, scanner)
+        }
     }
+}
+
+/**
+ * Iterates through all registered interruption handlers and executes them if pending.
+ * Returns the last result string (for Gemini follow-up) or null if no interruptions occurred.
+ */
+fun processInterruptions(gameState: GameState, scanner: Scanner): String? {
+    var lastResult: String? = null
+    var interruptionOccurred = true
+    
+    // Loop until all handlers are satisfied (handles chained interruptions)
+    while (interruptionOccurred) {
+        interruptionOccurred = false
+        for (handler in HandlerRegistry.getHandlers()) {
+            if (handler.hasPendingInterruption()) {
+                val result = handler.handle(gameState, scanner)
+                if (result != null) {
+                    lastResult = result
+                }
+                interruptionOccurred = true
+                break // Restart loop to check all handlers again
+            }
+        }
+    }
+    return lastResult
 }

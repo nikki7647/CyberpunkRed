@@ -279,6 +279,38 @@ class StateManager {
                 cleanText = cleanText.replace(match.value, "")
             }
 
+            // 11. Propose Skill Choices
+            val proposeRegex = Regex("\\[PROPOSE_SKILL_CHOICES:\\s*(.*)", RegexOption.DOT_MATCHES_ALL)
+            proposeRegex.findAll(cleanText).forEach { match ->
+                val fullMatch = match.value
+                val content = match.groupValues[1]
+                val firstBracket = content.indexOf('[')
+                val lastBracket = content.lastIndexOf(']')
+                
+                if (firstBracket != -1 && lastBracket != -1 && lastBracket > firstBracket) {
+                    val jsonContent = content.substring(firstBracket, lastBracket + 1)
+                    try {
+                        val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
+                        val choices: List<SkillChoice> = mapper.readValue(jsonContent, object : com.fasterxml.jackson.core.type.TypeReference<List<SkillChoice>>() {})
+                        
+                        gameState.pendingSkillChoices = choices
+                        EventManager.broadcast(GameEvent.SkillChoiceRequired(choices))
+                        
+                        // Try to find the actual closing tag bracket if it exists to clean up properly
+                        val actualTagEndIndex = content.indexOf(']', lastBracket + 1)
+                        val finalTag = if (actualTagEndIndex != -1) {
+                            fullMatch.substring(0, fullMatch.indexOf(content) + actualTagEndIndex + 1)
+                        } else {
+                            fullMatch.substring(0, fullMatch.indexOf(jsonContent) + jsonContent.length)
+                        }
+                        
+                        cleanText = cleanText.replace(finalTag, "")
+                    } catch (e: Exception) {
+                        println("\n[System Warning] Failed to parse skill choices JSON: ${e.message}")
+                    }
+                }
+            }
+
             return Pair(cleanText.trim(), systemPrompt)
         }
     }

@@ -237,8 +237,8 @@ object GeminiClient {
             If the player takes damage, gains items, or the state changes, mention it clearly in your narration.
             If the player interacts with a gang, location, corporation, weapon, or specific lore element you aren't completely certain about, use the fetch_cyberpunk_wiki tool to look it up before responding.
             
-            CRITICAL SELECTION RULE:
-            If the player inputs a single number (e.g., '1', '2', '3') in response to an approach menu you previously provided, you MUST ONLY output the corresponding [ROLL_SKILL] or [CONTESTED_ROLL] tag. DO NOT narrate, DO NOT use tools, and DO NOT add any other text.
+            CRITICAL MECHANICAL RULE:
+            Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], [PROPOSE_SKILL_CHOICES]) for ALL game mechanics. DO NOT attempt to call any other functions, use Python syntax, or invent new tools.
         """.trimIndent()
 
         val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))

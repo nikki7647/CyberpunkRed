@@ -12,4 +12,7 @@ You must strictly adhere to the "Engine-First" approach for all game mechanics a
     - **AI Gamemaster**: Responsible for narrative flavor, NPC acting, world-building, and lore integration.
 3. **Mechanical Triggers**: Use the defined hidden tags (e.g., `[ROLL_SKILL]`, `[HP: -10]`) to request state changes from the engine. Do not narrate the final result of a mechanical change until the engine confirms it.
 4. **Interactive Decisions**: For complex choices (like choosing a new Lifestyle or leveling up), the engine should lead the interaction via a dedicated menu, and the AI should follow up with narrative "flavor" once the engine has confirmed the data update.
-5. **Feature Design**: When proposing or implementing new features, always aim to move the underlying logic into Kotlin source code and keep the AI's role limited to narrating the consequences.
+6. **Interruption Handlers**: All interactive mechanical decisions (Menus, Choices, Rolls) must be implemented as `InterruptionHandler` implementations.
+    - **Event-Driven**: Handlers must subscribe to the `EventManager` to detect when their logic is required.
+    - **Centralized Registry**: Every handler must be registered in the `HandlerRegistry.init()` method.
+    - **Handshake Pattern**: Handlers should return a system prompt string from the `handle()` method to provide the AI with the necessary data to narrate the outcome.

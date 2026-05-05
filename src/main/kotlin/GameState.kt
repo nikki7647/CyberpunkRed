@@ -14,4 +14,10 @@ data class World(
     }
 }
 
-data class GameState(val player: Character = Character(), val world: World = World())
+data class SkillChoice(val id: Int, val skill: String, val dv: Int, val desc: String)
+
+data class GameState(
+        val player: Character = Character(),
+        val world: World = World(),
+        var pendingSkillChoices: List<SkillChoice>? = null
+)
