@@ -142,7 +142,7 @@ data class Character(
         var cyberware: MutableList<String> = mutableListOf(),
         var inventory: MutableList<String> = mutableListOf(),
         var eddies: Int = 1000,
-        var lifestyle: Lifestyle = Lifestyle.GENERIC_PREPAK
+        var lifestyle: Lifestyle = Lifestyle.KIBBLE
 ) {
     val armorSP: Int get() = getEffectiveArmorSP()
 
