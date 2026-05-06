@@ -35,4 +35,9 @@ sealed class GameEvent {
      * Triggered when Gemini emits a [PURCHASE] tag.
      */
     data class PurchaseRequested(val item: String, val price: Int, val addToInventory: Boolean = true) : GameEvent()
+
+    /**
+     * Triggered when the in-game clock crosses a 24-hour mark since the last heal.
+     */
+    data class DayRollover(val daysPassed: Int) : GameEvent()
 }

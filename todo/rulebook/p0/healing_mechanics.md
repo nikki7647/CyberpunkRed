@@ -11,15 +11,10 @@ Implement the canonical Cyberpunk RED healing rates and stabilization mechanics.
     - A `Stabilize` action (First Aid DV 10 or Paramedic DV 13) is required to stop the Death Save clock.
 - **Logic**: Add a `isStabilized` boolean to `Character.kt`.
 
-### 2. Natural Healing Rates
-- **Logic**: A stabilized character heals at a rate determined by their **BODY** stat and **Lifestyle**.
+### 2. Natural Healing Rates [DONE]
+- **Logic**: A stabilized character heals at a rate determined by their **BODY** stat and any cyberware bonuses (e.g., Enhanced Antibodies).
     - **Base Rate**: `BODY` HP per full day of rest.
-    - **Lifestyle Modifiers**:
-        - Kibble: -2 HP/day
-        - Generic Prepak: +0 HP/day
-        - Good Prepak: +2 HP/day
-        - Fresh Food / Luxury: +4 HP/day
-- **Engine Logic**: Update `TimeManager.kt` to trigger a `healCharacters(daysPassed)` function whenever `[TIME_PASSED]` crosses a 24-hour threshold.
+- **Engine Logic**: `TimeManager.kt` broadcasts a `DayRollover` event, which `NaturalHealingHandler` processes at the start of the next turn.
 
 ## Rule Reference (Corebook)
 > "While a Character is at 0 HP, they are Dying. They must be Stabilized before they can begin Natural Healing. Once Stabilized, a Character heals a number of HP equal to their BODY for each full day of rest."

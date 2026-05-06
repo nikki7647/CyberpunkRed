@@ -142,7 +142,8 @@ data class Character(
         var cyberware: MutableList<String> = mutableListOf(),
         var inventory: MutableList<String> = mutableListOf(),
         var eddies: Int = 1000,
-        var lifestyle: Lifestyle = Lifestyle.KIBBLE
+        var lifestyle: Lifestyle = Lifestyle.KIBBLE,
+        var isStabilized: Boolean = true
 ) {
     val armorSP: Int get() = getEffectiveArmorSP()
 
@@ -347,6 +348,14 @@ data class Character(
     }
 
     fun hasCapability(capability: String): Boolean = getCapabilities().contains(capability)
+
+    fun getNaturalHealingBonus(): Int {
+        var bonus = 0
+        cyberware.forEach { cyber ->
+            bonus += ItemDatabase.cyberwareStats[cyber]?.healingBonus ?: 0
+        }
+        return bonus
+    }
 
     /**
      * Performs a standard Cyberpunk RED 1d10 roll with exploding (10) and imploding (1) logic.

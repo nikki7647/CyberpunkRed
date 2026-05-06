@@ -10,6 +10,7 @@ object HandlerRegistry {
         register(LifestyleChoiceHandler)
         register(SkillChoiceHandler)
         register(PurchaseHandler)
+        register(NaturalHealingHandler)
 
         println("[System] Interactive handlers initialized and registered.")
     }

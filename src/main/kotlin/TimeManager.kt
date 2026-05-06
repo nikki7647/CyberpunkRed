@@ -13,6 +13,14 @@ class TimeManager {
                 
                 cleanText = cleanText.replace(match.value, "").trim()
                 println("\n[System] Clock advanced by $minutes minutes. Current Time: ${gameState.world.getFormattedTime()}")
+
+                // Check for Day Rollover (Natural Healing)
+                val daysPassed = java.time.Duration.between(gameState.world.lastHealTime, newTime).toDays().toInt()
+                if (daysPassed > 0) {
+                    gameState.world.lastHealTime = gameState.world.lastHealTime.plusDays(daysPassed.toLong())
+                    gameState.daysPendingHealing += daysPassed
+                    EventManager.broadcast(GameEvent.DayRollover(daysPassed))
+                }
                 
                 if (oldTime.monthValue != newTime.monthValue || oldTime.year != newTime.year) {
                     EventManager.broadcast(GameEvent.MonthRollover(

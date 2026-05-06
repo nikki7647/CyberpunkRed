@@ -6,7 +6,8 @@ import kotlin.math.ceil
 
 data class World(
         var location: String = "Night City - The Afterlife Bar",
-        var time: LocalDateTime = LocalDateTime.of(2045, 1, 2, 20, 0)
+        var time: LocalDateTime = LocalDateTime.of(2045, 1, 2, 20, 0),
+        var lastHealTime: LocalDateTime = LocalDateTime.of(2045, 1, 2, 20, 0)
 ) {
     fun getFormattedTime(): String {
         val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy - HH:mm")
@@ -19,5 +20,6 @@ data class SkillChoice(val id: Int, val skill: String, val dv: Int, val desc: St
 data class GameState(
         val player: Character = Character(),
         val world: World = World(),
-        var pendingSkillChoices: List<SkillChoice>? = null
+        var pendingSkillChoices: List<SkillChoice>? = null,
+        var daysPendingHealing: Int = 0
 )
