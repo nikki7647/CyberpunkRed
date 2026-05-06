@@ -37,3 +37,14 @@ Transition the game engine from a "Single-Agent" (where the DM reads all rules e
 ## Technical Notes for Future Self:
 - The "Rules Lawyer" should be an `InterruptionHandler` style logic but for AI-to-AI communication.
 - Ensure the DM does not "hallucinate" specialist knowledge—it must be forced to ask if the "Cheat Sheet" indicates a potential rule conflict.
+
+## Phase 4: State-Based Rule Injection (The "Module" Tier)
+Once the Multi-Agent architecture is stable, implement conditional loading of specialized "Crunchy" rules to maximize efficiency.
+- [ ] **Context Segregation**:
+    - **Narrative Tier (Always Loaded)**: Move Tone, Persona, and Tag rules to the DM's permanent system instruction.
+    - **Combat Tier (Conditional)**: Create a `CombatSpecialist` containing range tables, damage math, and critical injuries.
+    - **Netrunning Tier (Conditional)**: Create a `NetrunningSpecialist` for programs and ICE.
+- [ ] **State-Aware Handshake**:
+    - Modify the `sendPrompt` logic to check `GameState` flags (e.g., `isCombat`, `isJackedIn`).
+    - Only attach the relevant Specialist Agent to the prompt when the state is active.
+- [ ] **Hybrid Response Logic**: Implement a "Handoff" where the DM can delegate a full turn to a Specialist if the complexity exceeds a certain threshold (e.g., resolving a complex Netrun).
