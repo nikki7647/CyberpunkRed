@@ -14,7 +14,7 @@ Narrative Guardrails (Option A):
 2. DO NOT list the choices, skills, or DVs in your narrative text.
 3. Terminate your response with the [PROPOSE_SKILL_CHOICES] tag containing the options in JSON format.
 
-Tag Format:
+Tag Format (IDs must be sequential integers: 1, 2, 3, etc.):
 [PROPOSE_SKILL_CHOICES: [{"id": 1, "skill": "skill_name", "dv": 15, "desc": "Short narrative description of the action"}, ...]]
 
 Example:

@@ -27,7 +27,7 @@ sealed class GameEvent {
     ) : GameEvent()
 
     /**
-     * Triggered when Gemini proposes a list of skill approaches.
+     * Triggered when Gemini emits a [PROPOSE_SKILL_CHOICES] tag.
      */
     data class SkillChoiceRequired(val choices: List<SkillChoice>) : GameEvent()
 

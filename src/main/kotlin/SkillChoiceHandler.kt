@@ -32,17 +32,22 @@ object SkillChoiceHandler : InterruptionHandler {
             println("${choice.id}. ${choice.desc} — ${choice.skill} (DV ${choice.dv})")
         }
 
-        var selectedID = -1
-        while (choices.find { it.id == selectedID } == null) {
-            print("\nSelect an approach (1-${choices.size}): ")
-            val input = scanner.nextLine()
-            selectedID = input.toIntOrNull() ?: -1
-            if (choices.find { it.id == selectedID } == null) {
-                println("Invalid selection. Please choose one of the available IDs.")
-            }
+        print("\nSelect an approach (1-${choices.size}): ")
+        val input = scanner.nextLine()
+        
+        // Sanitize: keep only letters and digits (supports non-English languages)
+        val sanitized = input.filter { it.isLetterOrDigit() }
+        val selectedID = sanitized.toIntOrNull() ?: -1
+        
+        val choice = choices.find { it.id == selectedID }
+        if (choice == null) {
+            // Cleanup state
+            gameState.pendingSkillChoices = null
+            choiceRequired = false
+            val msg = "[System] The player provided an input that does not match any of the numbered skill choices. Their input was: '$input'. Please react to this narrative input accordingly."
+            println("\n$msg")
+            return msg
         }
-
-        val choice = choices.first { it.id == selectedID }
         val skill = Skill.fromString(choice.skill)
         
         val rollResultStr = if (skill != null) {
