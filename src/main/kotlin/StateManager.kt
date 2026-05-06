@@ -119,6 +119,7 @@ class StateManager {
                         val price = (data["price"] as? Number)?.toInt() ?: 0
                         val addToInventory = data["add_to_inventory"] as? Boolean ?: true
                         
+                        gameState.pendingPurchase = PurchaseRequest(item, price, addToInventory)
                         EventManager.broadcast(GameEvent.PurchaseRequested(item, price, addToInventory))
                         
                         // Clean up the tag from text
@@ -144,6 +145,11 @@ class StateManager {
                 println(
                         "\n[System] HP changed by $amount. Current HP: ${gameState.player.hp}/${gameState.player.maxHp}"
                 )
+                
+                if (gameState.player.hp <= 0) {
+                    EventManager.broadcast(GameEvent.HpEmpty)
+                }
+                
                 cleanText = cleanText.replace(match.value, "")
             }
 

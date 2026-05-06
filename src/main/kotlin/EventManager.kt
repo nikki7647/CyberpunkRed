@@ -40,4 +40,9 @@ sealed class GameEvent {
      * Triggered when the in-game clock crosses a 24-hour mark since the last heal.
      */
     data class DayRollover(val daysPassed: Int) : GameEvent()
+
+    /**
+     * Triggered when the player's HP reaches 0.
+     */
+    object HpEmpty : GameEvent()
 }

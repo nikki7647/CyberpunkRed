@@ -75,7 +75,7 @@ fun processInterruptions(gameState: GameState, scanner: Scanner): String? {
     while (interruptionOccurred) {
         interruptionOccurred = false
         for (handler in HandlerRegistry.getHandlers()) {
-            if (handler.hasPendingInterruption()) {
+            if (handler.hasPendingInterruption(gameState)) {
                 val result = handler.handle(gameState, scanner)
                 if (result != null) {
                     lastResult = result

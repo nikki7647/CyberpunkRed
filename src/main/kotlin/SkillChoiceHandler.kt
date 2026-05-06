@@ -2,27 +2,13 @@ import java.util.Scanner
 
 object SkillChoiceHandler : InterruptionHandler {
 
-    private var choiceRequired = false
-
-    init {
-        // Register for the skill choice event
-        EventManager.subscribe { event ->
-            if (event is GameEvent.SkillChoiceRequired) {
-                choiceRequired = true
-            }
-        }
-    }
-
-    override fun hasPendingInterruption(): Boolean {
-        return choiceRequired
+    override fun hasPendingInterruption(gameState: GameState): Boolean {
+        return gameState.pendingSkillChoices != null
     }
 
     override fun handle(gameState: GameState, scanner: Scanner): String? {
-        if (!choiceRequired) return null
-        val choices = gameState.pendingSkillChoices ?: run {
-            choiceRequired = false
-            return null
-        }
+        if (!hasPendingInterruption(gameState)) return null
+        val choices = gameState.pendingSkillChoices!!
 
         println("\n==================================================")
         println("           CHOOSE YOUR APPROACH")
@@ -43,7 +29,6 @@ object SkillChoiceHandler : InterruptionHandler {
         if (choice == null) {
             // Cleanup state
             gameState.pendingSkillChoices = null
-            choiceRequired = false
             val msg = "[System] The player provided an input that does not match any of the numbered skill choices. Their input was: '$input'. Please react to this narrative input accordingly."
             println("\n$msg")
             return msg
@@ -72,7 +57,6 @@ object SkillChoiceHandler : InterruptionHandler {
         
         // Cleanup state
         gameState.pendingSkillChoices = null
-        choiceRequired = false
         
         return rollResultStr
     }

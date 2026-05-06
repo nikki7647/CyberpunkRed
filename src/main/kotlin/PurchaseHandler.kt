@@ -6,23 +6,12 @@ import java.util.Scanner
  */
 object PurchaseHandler : InterruptionHandler {
 
-    private var pendingPurchase: GameEvent.PurchaseRequested? = null
-
-    init {
-        // Subscribe to purchase events
-        EventManager.subscribe { event ->
-            if (event is GameEvent.PurchaseRequested) {
-                pendingPurchase = event
-            }
-        }
-    }
-
-    override fun hasPendingInterruption(): Boolean {
-        return pendingPurchase != null
+    override fun hasPendingInterruption(gameState: GameState): Boolean {
+        return gameState.pendingPurchase != null
     }
 
     override fun handle(gameState: GameState, scanner: Scanner): String? {
-        val purchase = pendingPurchase ?: return null
+        val purchase = gameState.pendingPurchase ?: return null
         val player = gameState.player
 
         println("\n==================================================")
@@ -50,7 +39,7 @@ object PurchaseHandler : InterruptionHandler {
         }
 
         // Clear the pending purchase
-        pendingPurchase = null
+        gameState.pendingPurchase = null
         
         return resultStr
     }

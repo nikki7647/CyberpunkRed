@@ -2,54 +2,70 @@ import java.util.Scanner
 
 object LifestyleChoiceHandler : InterruptionHandler {
 
-    private var rolloverPending = false
-
-    init {
-        // Register for the rollover event
-        EventManager.subscribe { event ->
-            if (event is GameEvent.MonthRollover) {
-                rolloverPending = true
-            }
-        }
-    }
-
-    override fun hasPendingInterruption(): Boolean {
-        return rolloverPending
+    override fun hasPendingInterruption(gameState: GameState): Boolean {
+        return gameState.monthsPendingLifestyle > 0
     }
 
     override fun handle(gameState: GameState, scanner: Scanner): String? {
-        if (!rolloverPending) return null
+        if (!hasPendingInterruption(gameState)) return null
 
-        println("\n==================================================")
-        println("           NEW MONTH: LIFESTYLE SELECTION")
-        println("==================================================")
-        println("Current Balance: ${gameState.player.eddies}eb")
-        println("\nA new month has begun. Choose your Lifestyle for the upcoming month:")
-        
-        val options = Lifestyle.entries.toTypedArray()
-        for (i in options.indices) {
-            println("${i + 1}. ${options[i].name.replace("_", " ")} (${options[i].cost}eb)")
+        val totalMonthsToPay = gameState.monthsPendingLifestyle
+        val summaryResults = mutableListOf<String>()
+
+        if (totalMonthsToPay > 1) {
+            println("\n!!! TIME SKIP DETECTED !!!")
+            println("You have $totalMonthsToPay months of unpaid lifestyle expenses to settle.")
         }
 
-        var choice = -1
-        while (choice < 1 || choice > options.size) {
-            print("\nSelect 1-${options.size}: ")
-            val input = scanner.nextLine()
-            choice = input.toIntOrNull() ?: -1
-            if (choice < 1 || choice > options.size) {
-                println("Invalid selection. Please choose a number between 1 and ${options.size}.")
+        repeat(totalMonthsToPay) { monthIndex ->
+            val monthNum = monthIndex + 1
+            println("\n==================================================")
+            println("       LIFESTYLE SELECTION ($monthNum / $totalMonthsToPay)")
+            println("==================================================")
+            println("Current Balance: ${gameState.player.eddies}eb")
+            println("\nChoose your Lifestyle for this month:")
+            
+            val options = Lifestyle.entries.toTypedArray()
+            for (i in options.indices) {
+                println("${i + 1}. ${options[i].name.replace("_", " ")} (${options[i].cost}eb)")
+            }
+
+            var choice = -1
+            while (choice < 1 || choice > options.size) {
+                print("\nSelect 1-${options.size}: ")
+                val input = scanner.nextLine()
+                choice = input.toIntOrNull() ?: -1
+                if (choice < 1 || choice > options.size) {
+                    println("Invalid selection. Please choose a number between 1 and ${options.size}.")
+                }
+            }
+
+            val selectedLifestyle = options[choice - 1]
+            gameState.player.lifestyle = selectedLifestyle
+            gameState.player.eddies -= selectedLifestyle.cost
+            
+            summaryResults.add("${selectedLifestyle.name.replace("_", " ")} (${selectedLifestyle.cost}eb)")
+
+            if (gameState.player.eddies < 0) {
+                val demisePrompt = "[System] The player chose the ${selectedLifestyle.name.replace("_", " ")} lifestyle (cost ${selectedLifestyle.cost}eb) but only had ${gameState.player.eddies + selectedLifestyle.cost}eb. They are now in debt (${gameState.player.eddies}eb) and cannot afford to live. Narrate their tragic demise in Night City as they are evicted, starve, or are 'recycled' by debt collectors. This is a permanent Game Over."
+                
+                println("\n[System] Insufficient funds. Contacting the Afterlife for your obituary...")
+                val response = GeminiClient.sendPrompt(gameState, demisePrompt, skipTagProcessing = true)
+                
+                println("\n[DM]: $response")
+                println("\n==================================================")
+                println("                    GAME OVER                     ")
+                println("==================================================")
+                System.exit(0)
             }
         }
 
-        val selectedLifestyle = options[choice - 1]
-        gameState.player.lifestyle = selectedLifestyle
-        gameState.player.eddies -= selectedLifestyle.cost
+        gameState.monthsPendingLifestyle = 0
         
-        rolloverPending = false
+        val summaryString = summaryResults.joinToString(", ")
+        val finalResult = "[System] A total of $totalMonthsToPay months passed. Player settled expenses for: $summaryString. Current Balance: ${gameState.player.eddies}eb. Narrate the passage of time and how the player's lifestyle choices impacted their life during this period."
+        println("\n$finalResult")
         
-        val result = "[System] Player chose ${selectedLifestyle.name.replace("_", " ")} lifestyle. ${selectedLifestyle.cost}eb deducted. Current Balance: ${gameState.player.eddies}eb. Narrate the transition to the new month."
-        println("\n$result")
-        
-        return result
+        return finalResult
     }
 }

@@ -17,9 +17,13 @@ data class World(
 
 data class SkillChoice(val id: Int, val skill: String, val dv: Int, val desc: String)
 
+data class PurchaseRequest(val item: String, val price: Int, val addToInventory: Boolean = true)
+
 data class GameState(
         val player: Character = Character(),
         val world: World = World(),
         var pendingSkillChoices: List<SkillChoice>? = null,
-        var daysPendingHealing: Int = 0
+        var daysPendingHealing: Int = 0,
+        var monthsPendingLifestyle: Int = 0,
+        var pendingPurchase: PurchaseRequest? = null
 )

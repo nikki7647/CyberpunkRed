@@ -23,10 +23,18 @@ class TimeManager {
                 }
                 
                 if (oldTime.monthValue != newTime.monthValue || oldTime.year != newTime.year) {
-                    EventManager.broadcast(GameEvent.MonthRollover(
-                        oldTime.monthValue, newTime.monthValue,
-                        oldTime.year, newTime.year
-                    ))
+                    val monthsPassed = java.time.temporal.ChronoUnit.MONTHS.between(
+                        oldTime.withDayOfMonth(1),
+                        newTime.withDayOfMonth(1)
+                    ).toInt()
+                    
+                    if (monthsPassed > 0) {
+                        gameState.monthsPendingLifestyle += monthsPassed
+                        EventManager.broadcast(GameEvent.MonthRollover(
+                            oldTime.monthValue, newTime.monthValue,
+                            oldTime.year, newTime.year
+                        ))
+                    }
                 }
             }
             

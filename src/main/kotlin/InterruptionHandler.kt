@@ -8,7 +8,7 @@ interface InterruptionHandler {
     /**
      * Returns true if this handler has a pending task that requires the game to pause.
      */
-    fun hasPendingInterruption(): Boolean
+    fun hasPendingInterruption(gameState: GameState): Boolean
 
     /**
      * Executes the interruption logic (e.g., displays a menu, processes input).
