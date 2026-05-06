@@ -26,6 +26,6 @@ Implement the "Trying Again" rule (Corebook Page 130) to prevent players from re
 
 ## Task List
 - [x] Document Homebrew differences (Luck and Time removal).
-- [ ] Refine `skill_rules.txt` to align with "Hard DM" persona.
+- [x] Refine `skill_rules.txt` to align with "Hard DM" persona.
+- [x] Add "Retry Blocked" narrative examples to the GM rules.
 - [ ] Decide on Engine-level tracking of failed actions.
-- [ ] Add "Retry Blocked" narrative examples to the GM rules.
