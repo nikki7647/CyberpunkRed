@@ -14,7 +14,7 @@ fun main() {
     
     // Upload rules files
     println("[System] Uploading rule files to Gemini...")
-    GeminiClient.uploadAllRules(java.io.File("data/rules"))
+    GeminiClient.uploadAllRules(java.io.File("src/rules"))
 
     // Initial prompt to start the scene
     println("[DM] Generating initial scene...")

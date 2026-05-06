@@ -9,7 +9,7 @@ Implement a "Success at a Cost" or "Failure with a Twist" model for skill checks
 - **Momentum Preservation**: The game should never stop moving because of a single bad roll.
 
 ## Implementation Plan
-1. **GM Instructions**: Update `data/rules/skill_rules.txt` to explicitly instruct Gemini on how to handle engine-reported failures.
+1. **GM Instructions**: Update `src/rules/skill_rules.txt` to explicitly instruct Gemini on how to handle engine-reported failures.
 2. **Consequence Categories**: Provide Gemini with a list of "Consequence Types" to draw from:
    - **Resource Loss**: Ammo spent, eddies lost, gear damaged.
    - **Time Pressure**: The task took too long, and now the patrol is closer.

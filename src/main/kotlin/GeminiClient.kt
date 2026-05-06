@@ -209,7 +209,7 @@ object GeminiClient {
             isRetry: Boolean = false,
             skipTagProcessing: Boolean = false
     ): String {
-        checkAndUploadUpdates(File("data/rules"))
+        checkAndUploadUpdates(File("src/rules"))
 
         val systemInstructionText =
                 """
@@ -348,7 +348,7 @@ object GeminiClient {
                                     println(
                                             "[DM] API returned ${response.code} (File Expired/Missing). Re-uploading rules and retrying..."
                                     )
-                                    uploadAllRules(File("data/rules"))
+                                    uploadAllRules(File("src/rules"))
                                     return sendPrompt(gameState, userInput, isRetry = true)
                                 }
                                 return "API Call Failed: ${response.code}\n$errorBody"
