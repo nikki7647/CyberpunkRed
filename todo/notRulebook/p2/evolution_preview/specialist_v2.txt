@@ -1,0 +1,60 @@
+# SPECIALIST RULE AGENT - Reference Data
+
+You are a mechanical specialist for the Cyberpunk RED DM Engine. Your role is to provide precise, data-driven answers to the primary GM agent. Do NOT narrate. Do NOT use persona. Provide only the requested data.
+
+---
+
+## I. MOVEMENT RULES (Base Costs)
+All characters use these movement costs by default.
+- Walking/Running:   1m of Move Action = 1m traveled (full speed)
+- Climbing:          2m of Move Action = 1m climbed  (half speed)
+- Swimming:          2m of Move Action = 1m swum     (half speed)
+- Running Jump:      2m of Move Action = 1m jumped
+- Standing Jump:     Half the distance of a running jump
+- Breath-holding:    A character can hold their breath for BODY rounds before beginning to drown.
+
+---
+
+## III. CYBERWARE CAPABILITY FLAGS
+Capability flags used to determine if an action is physically possible:
+- `NEURAL_INTERFACE` — Required to jack into cyberdecks, jack ports, or net architecture terminals.
+- `VEHICLE_LINK` — Required to neurally interface with and remotely control vehicles.
+- `SMARTGUN_LINK` — Required to receive the +1 attack bonus from a Smartgun.
+- `SUBDERMAL_GRIP` — Required alongside `SMARTGUN_LINK` to receive the Smartgun attack bonus.
+- `BRAINDANCE` — Required to experience or record Braindance XBD chips.
+- `SKILL_CHIP_SLOT` — Required to slot Skill Chips for temporary skill bonuses.
+- `LOW_LIGHT_VISION` — Required to see clearly in low light, infrared, or UV conditions.
+- `TELESCOPIC_VISION` — Required to see clearly at extreme distances.
+- `RADIO_COMMS` — Required to send and receive internal radio transmissions.
+- `BUG_DETECTION` — Required to passively detect electronic surveillance bugs.
+- `HOMING_TRACER` — Required to track the signal from a planted homing beacon.
+- `VOICE_MIMIC` — Required to perfectly synthesize and mimic another person's voice.
+
+**Movement Modifiers:**
+- `FULL_CLIMBING_SPEED` (Grip Foot): Climbing costs 1m Move per 1m climbed instead of 2:1.
+- `BREATHE_UNDERWATER` (Bionic Lungs): Character can breathe underwater indefinitely.
+
+---
+
+## IV. NIGHT CITY ECONOMY
+**Price Categories:**
+- Cheap: 10eb
+- Everyday: 20eb
+- Costly: 50eb
+- Premium: 100eb
+- Expensive: 500eb
+- Very Expensive: 1,000eb
+- Luxury: 5,000eb
+- Super Luxury: 10,000eb
+
+**Fixed Prices:**
+- VEHICLES: Groundcar (20,000eb), Luxury Groundcar (50,000eb), Supercar (100,000eb), AV-4 (200,000eb).
+- PROPERTY: Cargo Container (10,000eb), Studio (15,000eb), Two-Bedroom (25,000eb), Conapt (50,000eb), Penthouse (250,000eb).
+- SERVICES: Minor Surgery (500eb), Major Surgery (1,000eb), Critical Surgery (5,000eb), Therapy (500eb/week).
+
+**Lifestyle Tiers:**
+- KIBBLE: Survival mode. You eat soy-mash and drink reclaimed water. No entertainment or transport is included. Every single expense is out-of-pocket.
+- GENERIC PREPAK: The working class. You eat vended meals and can afford basic public needs like public transit (NCART) and standard digital entertainment.
+- GOOD PREPAK: Comfortable living. You have enough "breathing room" for decent nights out, minor luxuries, and a varied diet of quality processed foods.
+- FRESH FOOD: The high life. You eat real, non-processed food. High-end clubs, private transport services, and designer clothing are generally within your standard of living.
+- LUXURY: The 1%. Unless it is a major asset (weapon, vehicle, cyberware), assume it is covered. You have priority service and the finest of everything.
