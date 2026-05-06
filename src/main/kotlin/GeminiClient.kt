@@ -179,29 +179,6 @@ object GeminiClient {
         }
     }
 
-    private fun fetchWiki(title: String): String {
-        val url =
-                "https://cyberpunk.fandom.com/api.php?action=query&prop=extracts&explaintext=1&titles=$title&format=json"
-        val request = Request.Builder().url(url).get().build()
-        return try {
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return "Error: Failed to reach wiki."
-                val body = response.body?.string() ?: return "Error: Empty response"
-                val rootNode = mapper.readTree(body)
-                val pagesNode = rootNode.path("query").path("pages")
-                if (pagesNode.isEmpty) return "Wiki page not found."
-
-                val firstPage = pagesNode.elements().next()
-                if (firstPage.has("missing")) {
-                    return "Wiki page not found for title: $title"
-                }
-                val text = firstPage.path("extract").asText()
-                if (text.length > 4000) text.substring(0, 4000) + "..." else text
-            }
-        } catch (e: Exception) {
-            "Exception while fetching wiki: ${e.message}"
-        }
-    }
 
     fun sendPrompt(
             gameState: GameState,
@@ -215,6 +192,10 @@ object GeminiClient {
                 """
             You are a Dungeon Master for a Cyberpunk Red tabletop RPG.
             Maintain the gritty, dangerous tone of Night City.
+            
+            CRITICAL LORE RULE: The game is set in 2045 (Time of the Red).
+            Characters from the year 2077 (e.g., Claire Russell, Judy Alvarez, Panam Palmer, Goro Takemura, Adam Smasher in his 2077 form) DO NOT EXIST in their 2077 roles. Claire Russell is NOT a bartender at the Afterlife; Judy Alvarez is likely not born yet. 
+            Do NOT introduce 2077-era celebrities or locations unless they are explicitly established in 2045 lore.
             
             Current Game State:
             Player Profile: ${gameState.player.role} (Rank ${gameState.player.roleRank})
@@ -235,7 +216,6 @@ object GeminiClient {
             Based on the CORE RULES provided in the attached 'game_rules_bundle.txt', narrate the outcome of the player's actions.
             Keep your responses reasonably concise.
             If the player takes damage, gains items, or the state changes, mention it clearly in your narration.
-            If the player interacts with a gang, location, corporation, weapon, or specific lore element you aren't completely certain about, use the fetch_cyberpunk_wiki tool to look it up before responding.
             
             CRITICAL MECHANICAL RULE:
             Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], [PROPOSE_SKILL_CHOICES], [PURCHASE], [EDDIES]) for ALL game mechanics. 
@@ -267,35 +247,7 @@ object GeminiClient {
         contents.addAll(scrubbedHistory)
         contents.add(currentTurn)
 
-        val tools =
-                listOf(
-                        mapOf(
-                                "functionDeclarations" to
-                                        listOf(
-                                                mapOf(
-                                                        "name" to "fetch_cyberpunk_wiki",
-                                                        "description" to
-                                                                "Fetch the text content of an article from the Cyberpunk Fandom Wiki. Use this whenever the player interacts with a gang, location, corporation, weapon, or lore element you are not perfectly certain about.",
-                                                        "parameters" to
-                                                                mapOf(
-                                                                        "type" to "OBJECT",
-                                                                        "properties" to
-                                                                                mapOf(
-                                                                                        "title" to
-                                                                                                mapOf(
-                                                                                                        "type" to
-                                                                                                                "STRING",
-                                                                                                        "description" to
-                                                                                                                "The exact title of the wiki page to fetch (e.g., 'Tyger_Claws', 'The_Afterlife', 'Malorian_Arms_3516'). Use underscores for spaces."
-                                                                                                )
-                                                                                ),
-                                                                        "required" to
-                                                                                listOf("title")
-                                                                )
-                                                )
-                                        )
-                        )
-                )
+        val tools = emptyList<Map<String, Any>>()
 
         while (true) {
             val requestBody =
@@ -323,7 +275,7 @@ object GeminiClient {
                                             )
                                     ),
                             "generationConfig" to
-                                    mapOf("temperature" to 0.7, "maxOutputTokens" to 1000)
+                                    mapOf("temperature" to 0.7, "maxOutputTokens" to 2000)
                     )
 
             val jsonBody = mapper.writeValueAsString(requestBody)
@@ -365,57 +317,7 @@ object GeminiClient {
                     return "Error: Could not parse response from Gemini. Check terminal for raw response."
                 }
 
-                if (partsNode.has("functionCall")) {
-                    val functionCall = partsNode.path("functionCall")
-                    val funcName = functionCall.path("name").asText()
-                    val argsNode = functionCall.path("args")
-
-                    if (funcName == "fetch_cyberpunk_wiki") {
-                        val title = argsNode.path("title").asText()
-                        println("[System] Fetching wiki page: $title...")
-                        val wikiResult = fetchWiki(title)
-
-                        // Append the model's functionCall to history
-                        val argsMap = mapper.convertValue(argsNode, Map::class.java)
-                        contents.add(
-                                mutableMapOf(
-                                        "role" to "model",
-                                        "parts" to
-                                                listOf(
-                                                        mapOf(
-                                                                "functionCall" to
-                                                                        mapOf(
-                                                                                "name" to funcName,
-                                                                                "args" to argsMap
-                                                                        )
-                                                        )
-                                                )
-                                )
-                        )
-
-                        // Append the functionResponse to history
-                        contents.add(
-                                mutableMapOf(
-                                        "role" to "function",
-                                        "parts" to
-                                                listOf(
-                                                        mapOf(
-                                                                "functionResponse" to
-                                                                        mapOf(
-                                                                                "name" to funcName,
-                                                                                "response" to
-                                                                                        mapOf(
-                                                                                                "result" to
-                                                                                                        wikiResult
-                                                                                        )
-                                                                        )
-                                                        )
-                                                )
-                                )
-                        )
-                        // The loop repeats and sends the new history back to Gemini
-                    }
-                } else if (partsNode.has("text")) {
+                if (partsNode.has("text")) {
                     var finalResponseText = partsNode.path("text").asText()
 
                     if (!skipTagProcessing) {
