@@ -1,13 +1,21 @@
 import java.util.Scanner
 
-fun main() {
+fun main(args: Array<String>) {
     val gameState = GameState()
     val scanner = Scanner(System.`in`)
+
+    if (args.contains("--debug")) {
+        GeminiClient.isDebugMode = true
+    }
 
     println("==================================================")
     println("         CYBERPUNK RED: AI DUNGEON MASTER          ")
     println("==================================================")
     println("Welcome to Night City, Choomba. Initializing DM...\n")
+
+    if (GeminiClient.isDebugMode) {
+        println("[System] DEBUG MODE ACTIVE: Architect Authority rules bypassed.")
+    }
 
     // Initialize Managers
     HandlerRegistry.init()

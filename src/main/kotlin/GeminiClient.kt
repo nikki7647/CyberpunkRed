@@ -41,8 +41,9 @@ object GeminiClient {
 
     private var bundledFileUri: Map<String, String>? = null
     private val fileLastModified = mutableMapOf<String, Long>()
-
     private val conversationHistory = mutableListOf<MutableMap<String, Any>>()
+    
+    var isDebugMode: Boolean = false
 
     private fun getMimeType(file: File): String {
         return when (file.extension.lowercase()) {
@@ -89,6 +90,10 @@ object GeminiClient {
         bundleContent.append("========================================\n\n")
 
         rulesDir.listFiles()?.filter { it.extension == "txt" || it.extension == "md" }?.sortedBy { it.name }?.forEach { file ->
+            if (isDebugMode && file.name == "architect_authority_rules.txt") {
+                // Skip this file in debug mode
+                return@forEach
+            }
             bundleContent.append("--- START RULE FILE: ${file.name} ---\n")
             bundleContent.append(file.readText())
             bundleContent.append("\n--- END RULE FILE: ${file.name} ---\n\n")
