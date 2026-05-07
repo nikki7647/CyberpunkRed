@@ -6,14 +6,13 @@ trigger: always_on
 
 When implementing a new interactive mechanic (e.g., Cyberdeck programs, Aimed Shots, Humanity loss), follow this pattern:
 
-1. **Define a GameEvent**: Add a new event type to `GameEvent.kt` that carries the necessary data for the interaction.
-2. **Implement InterruptionHandler**: Create a new singleton `object` (e.g., `CombatHandler`) that implements the `InterruptionHandler` interface.
-3. **Subscribe to Event**: In the `init` block of the handler, subscribe to the relevant `GameEvent`. Set a internal `pending` flag to `true` when the event is received.
-4. **Register the Handler**: Add a call to `register(YourHandler)` in `HandlerRegistry.init()`. This is critical to avoid "Lazy Initialization" bugs where the handler misses events because it hasn't been accessed yet.
+1. **Implement InterruptionHandler**: Create a new singleton `object` (e.g., `CombatHandler`) that implements the `InterruptionHandler` interface.
+2. **Update GameState**: Add a field to `GameState.kt` (e.g., `pendingAction`) to track the data required for the interaction.
+3. **Register the Handler**: Add a call to `register(YourHandler)` in `HandlerRegistry.init()`. This is critical to ensure the engine checks this handler during the game loop.
+4. **Trigger the Interaction**: In `StateManager.kt` (for AI tags) or other engine logic, update the relevant field in `GameState` to trigger the handler.
 5. **Handle Logic**:
-    - `hasPendingInterruption()`: Return the `pending` flag.
-    - `handle()`: Display the menu using `println`, capture input using the `scanner`, update the `GameState`, reset the `pending` flag, and return a `[System]` string for narration.
-6. **Trigger the Event**: In `StateManager.kt` (for AI tags) or other engine logic, use `EventManager.broadcast(YourEvent(...))` to trigger the interaction.
+    - `hasPendingInterruption()`: Return true if the relevant `GameState` field is not null or satisfies a condition.
+    - `handle()`: Display the menu using `println`, capture input using the `scanner`, update the `GameState`, reset/nullify the trigger field, and return a `[System]` string for narration.
 
 ## Anti-Patterns to Avoid
 - **Narrative Calculation**: Never let the AI "narrate" the result of a complex mechanical choice before the engine has processed it.

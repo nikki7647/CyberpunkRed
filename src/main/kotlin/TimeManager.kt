@@ -19,7 +19,6 @@ class TimeManager {
                 if (daysPassed > 0) {
                     gameState.world.lastHealTime = gameState.world.lastHealTime.plusDays(daysPassed.toLong())
                     gameState.daysPendingHealing += daysPassed
-                    EventManager.broadcast(GameEvent.DayRollover(daysPassed))
                 }
                 
                 if (oldTime.monthValue != newTime.monthValue || oldTime.year != newTime.year) {
@@ -30,10 +29,6 @@ class TimeManager {
                     
                     if (monthsPassed > 0) {
                         gameState.monthsPendingLifestyle += monthsPassed
-                        EventManager.broadcast(GameEvent.MonthRollover(
-                            oldTime.monthValue, newTime.monthValue,
-                            oldTime.year, newTime.year
-                        ))
                     }
                 }
             }

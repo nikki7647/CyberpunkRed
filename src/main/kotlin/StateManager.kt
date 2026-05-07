@@ -120,7 +120,6 @@ class StateManager {
                         val addToInventory = data["add_to_inventory"] as? Boolean ?: true
                         
                         gameState.pendingPurchase = PurchaseRequest(item, price, addToInventory)
-                        EventManager.broadcast(GameEvent.PurchaseRequested(item, price, addToInventory))
                         
                         // Clean up the tag from text
                         val actualTagEndIndex = content.indexOf(']', lastBracket + 1)
@@ -147,7 +146,7 @@ class StateManager {
                 )
                 
                 if (gameState.player.hp <= 0) {
-                    EventManager.broadcast(GameEvent.HpEmpty)
+                    // Handled by polling in HpHandler
                 }
                 
                 cleanText = cleanText.replace(match.value, "")
@@ -334,7 +333,6 @@ class StateManager {
                         val choices: List<SkillChoice> = mapper.readValue(jsonContent, object : com.fasterxml.jackson.core.type.TypeReference<List<SkillChoice>>() {})
                         
                         gameState.pendingSkillChoices = choices
-                        EventManager.broadcast(GameEvent.SkillChoiceRequired(choices))
                         
                         // Try to find the actual closing tag bracket if it exists to clean up properly
                         val actualTagEndIndex = content.indexOf(']', lastBracket + 1)
