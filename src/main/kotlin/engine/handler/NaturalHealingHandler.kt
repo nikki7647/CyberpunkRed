@@ -1,6 +1,7 @@
 package engine.handler
 
 import world.GameState
+import world.character.Stat
 import java.util.Scanner
 import kotlin.math.min
 
@@ -19,7 +20,7 @@ object NaturalHealingHandler : InterruptionHandler {
         }
 
         val character = gameState.player
-        val body = character.stats.body
+        val body = character.stats.getStatLevel(Stat.BODY)
         val bonus = character.getNaturalHealingBonus()
         val healPerDay = body + bonus
         

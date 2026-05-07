@@ -9,6 +9,7 @@ import world.character.HazardType
 import world.character.CyberwareCategory
 import world.item.ItemDatabase
 import world.item.CyberwareStats
+import utils.DiceRollUtil
 import kotlin.math.max
 import kotlin.math.min
 
@@ -176,7 +177,7 @@ class StateManager {
                     val outcome = if (isSuccess) "Success" else "Failure"
 
                     val rollResultStr =
-                            "[System] Player rolled ${skill.displayName} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+                            "[System] Player rolled ${skill.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
                     println("\n$rollResultStr")
 
                     if (systemPrompt == null) {
@@ -189,19 +190,7 @@ class StateManager {
                             "\n[System Warning] Hallucinated skill requested: '$skillName'. Using fallback roll."
                     )
                     val fallbackBase = (5..14).random() // Reasonable fallback base (stat + skill)
-                    val roll = (1..10).random()
-                    var breakdown = "1d10($roll)"
-                    var total = fallbackBase + roll
-
-                    if (roll == 10) {
-                        val explode = (1..10).random()
-                        breakdown += " + Explode($explode)"
-                        total += explode
-                    } else if (roll == 1) {
-                        val implode = (1..10).random()
-                        breakdown += " - Implode($implode)"
-                        total -= implode
-                    }
+                    val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(fallbackBase)
 
                     val isSuccess = total >= dv
                     val outcome = if (isSuccess) "Success" else "Failure"
@@ -310,7 +299,7 @@ class StateManager {
                 val skill = Skill.fromString(playerSkillName)
                 if (skill != null) {
                     val (playerTotal, playerBreakdown) = gameState.player.rollSkill(skill)
-                    val (npcTotal, npcDiceBreakdown) = gameState.player.performDiceRoll(npcBase)
+                    val (npcTotal, npcDiceBreakdown) = DiceRollUtil.roll1d10ForCheck(npcBase)
 
                     val winner = if (playerTotal > npcTotal) "Player" else "NPC"
                     val npcBreakdown =

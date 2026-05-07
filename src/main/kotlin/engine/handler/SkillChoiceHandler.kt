@@ -44,7 +44,7 @@ object SkillChoiceHandler : InterruptionHandler {
             val (total, breakdown) = gameState.player.rollSkill(skill)
             val isSuccess = total >= choice.dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "[System] Player chose '${choice.desc}'. Rolled ${skill.displayName} against DV ${choice.dv}. $breakdown. Outcome: $outcome. Narrate the result."
+            "[System] Player chose '${choice.desc}'. Rolled ${skill.name} against DV ${choice.dv}. $breakdown. Outcome: $outcome. Narrate the result."
         } else {
             // Fallback for raw stat
             val stat = Stat.fromString(choice.skill)

@@ -1,6 +1,7 @@
 package engine
 
 import world.GameState
+import world.character.Stat
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import java.io.File
@@ -207,7 +208,7 @@ object GeminiClient {
             
             Current Game State:
             Player Profile: ${gameState.player.role} (Rank ${gameState.player.roleRank})
-            Stats (Scale 2-8): INT:${gameState.player.getEffectiveInt()}, REF:${gameState.player.getEffectiveRef()}, DEX:${gameState.player.getEffectiveDex()}, TECH:${gameState.player.getEffectiveTech()}, COOL:${gameState.player.getEffectiveCool()}, WILL:${gameState.player.getEffectiveWill()}, MOVE:${gameState.player.getEffectiveMove()}, BODY:${gameState.player.getEffectiveBody()}, EMP:${gameState.player.getEffectiveEmp()}
+            Stats (Scale 2-8): INT:${gameState.player.getEffectiveStat(Stat.INT)}, REF:${gameState.player.getEffectiveStat(Stat.REF)}, DEX:${gameState.player.getEffectiveStat(Stat.DEX)}, TECH:${gameState.player.getEffectiveStat(Stat.TECH)}, COOL:${gameState.player.getEffectiveStat(Stat.COOL)}, WILL:${gameState.player.getEffectiveStat(Stat.WILL)}, MOVE:${gameState.player.getEffectiveStat(Stat.MOVE)}, BODY:${gameState.player.getEffectiveStat(Stat.BODY)}, EMP:${gameState.player.getEffectiveStat(Stat.EMP)}
             Initiative: ${gameState.player.getEffectiveInitiative()}
             HP: ${gameState.player.hp}/${gameState.player.maxHp} | Humanity: ${gameState.player.humanity}/${gameState.player.maxHumanity},
             Armor SP: ${gameState.player.armorSP}
