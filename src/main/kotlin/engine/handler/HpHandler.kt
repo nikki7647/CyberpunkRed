@@ -1,3 +1,7 @@
+package engine.handler
+
+import world.GameState
+import engine.GeminiClient
 import java.util.Scanner
 
 object HpHandler : InterruptionHandler {

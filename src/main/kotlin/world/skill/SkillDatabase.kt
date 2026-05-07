@@ -1,3 +1,8 @@
+package world.skill
+
+import world.character.Skill
+import world.character.Stat
+
 object SkillDatabase {
     val skillStatMap: Map<Skill, Stat> = mapOf(
             // INT (16 skills)

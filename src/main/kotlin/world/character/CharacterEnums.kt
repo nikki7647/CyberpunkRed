@@ -1,3 +1,5 @@
+package world.character
+
 enum class Stat {
     INT,
     REF,

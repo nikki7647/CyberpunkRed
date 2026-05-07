@@ -1,3 +1,5 @@
+package engine.handler
+
 object HandlerRegistry {
 
     private val handlers = mutableListOf<InterruptionHandler>()

@@ -1,3 +1,8 @@
+package engine.handler
+
+import world.GameState
+import world.character.Lifestyle
+import engine.GeminiClient
 import java.util.Scanner
 
 object LifestyleChoiceHandler : InterruptionHandler {

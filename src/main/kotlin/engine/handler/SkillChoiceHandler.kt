@@ -1,3 +1,8 @@
+package engine.handler
+
+import world.GameState
+import world.character.Skill
+import world.character.Stat
 import java.util.Scanner
 
 object SkillChoiceHandler : InterruptionHandler {

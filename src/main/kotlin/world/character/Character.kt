@@ -1,3 +1,7 @@
+package world.character
+
+import world.item.ItemDatabase
+import world.skill.SkillDatabase
 import kotlin.math.ceil
 
 data class Stats(

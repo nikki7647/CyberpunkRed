@@ -1,3 +1,9 @@
+package world.item
+
+import world.character.Skill
+import world.character.HazardType
+import world.character.CyberwareCategory
+
 data class CyberwareStats(
         val humanityCost: Int,
         val maxHumanityLoss: Int = 2,

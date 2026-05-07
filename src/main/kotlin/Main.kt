@@ -1,3 +1,6 @@
+import world.GameState
+import engine.GeminiClient
+import engine.handler.HandlerRegistry
 import java.util.Scanner
 
 fun main(args: Array<String>) {

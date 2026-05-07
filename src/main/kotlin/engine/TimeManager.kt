@@ -1,3 +1,7 @@
+package engine
+
+import world.GameState
+
 class TimeManager {
     companion object {
         fun extractAndUpdateTime(responseText: String, gameState: GameState): String {
