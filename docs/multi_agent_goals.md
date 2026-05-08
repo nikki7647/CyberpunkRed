@@ -1,4 +1,4 @@
-# Multi-Agent Architecture: Core Goals
+# Multi-Agent RP System: Core Goals
 
 ## 1. Primary Goal
 *   **Zero-Tolerance for Inconsistency and Incoherence**: The fundamental objective of this architecture is to provide a perfectly consistent and coherent Roleplay experience. Every design decision, schema, and agent role is a tool to prevent narrative drift, mechanical contradictions, and logical "hallucinations."
