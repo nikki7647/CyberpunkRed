@@ -6,18 +6,18 @@ package world.item.housing
  */
 class Cube(
     id: String,
-    name: String = "Coffin Cube",
+    name: String,
     value: Int = 5000, // Purchase price estimate
-    descriptionFlavor: String = "A cramped 3x3x6 box with just enough room to lie down.",
+    descriptionFlavor: String,
     descriptionMechanics: String = "Provides a place to sleep. No kitchen or bathroom.",
-    size: Int = 1,
+    size: Int = 500,
     tags: MutableSet<String> = mutableSetOf("cramped", "budget"),
     location: String,
     monthlyRent: Int = 500,
-    isRented: Boolean = true,
+    isRented: Boolean,
     amenities: List<String> = listOf("Sleeping Mat", "LED Light"),
     address: String,
-    storageCapacity: Int = 1
+    storageCapacity: Int = 500
 ) : Housing(
     id,
     name,
@@ -27,7 +27,6 @@ class Cube(
     size,
     tags,
     location,
-    HousingCategory.CUBE,
     monthlyRent,
     isRented,
     amenities,
