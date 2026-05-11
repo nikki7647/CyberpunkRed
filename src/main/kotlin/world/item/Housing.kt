@@ -26,7 +26,7 @@ class Housing(
     descriptionMechanics: String,
     size: Int,
     isConcealable: Boolean = false,
-    tags: Set<String> = emptySet(),
+    tags: MutableSet<String> = mutableSetOf(),
     location: String,
     val category: HousingCategory,
     var monthlyRent: Int?, // null = Owned, 0 = Squatted/Free, >0 = Rented

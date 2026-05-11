@@ -12,7 +12,6 @@ abstract class Item(
     val descriptionMechanics: String,
     val size: Int,
     val isConcealable: Boolean,
-    val tags: Set<String>,
-    var location: String,
+    val tags: MutableSet<String>,
+    var location: String
 )
-
