@@ -3,6 +3,6 @@ package world.item
 /**
  * Interface for items that can be stacked (e.g., Ammo, Meds, Money).
  */
-interface Stackable {
+interface ImplementableStack {
     var quantity: Int
 }

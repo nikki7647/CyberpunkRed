@@ -11,9 +11,8 @@ abstract class Item(
     val descriptionFlavor: String,
     val descriptionMechanics: String,
     val size: Int,
-    val weight: Int,
-    val location: String,
     val isConcealable: Boolean,
-    val tags: Set<String>
+    val tags: Set<String>,
+    var location: String,
 )
 

@@ -23,17 +23,14 @@ class Housing(
     descriptionFlavor: String,
     descriptionMechanics: String,
     size: Int,
-    weight: Int,
-    location: String,
     isConcealable: Boolean = false,
     tags: Set<String> = emptySet(),
+    location: String,
     val category: HousingCategory,
-    val monthlyRent: Int,
-    var isRented: Boolean = true,
+    var monthlyRent: Int?, // null = Owned, 0 = Squatted/Free, >0 = Rented
     val amenities: List<String> = emptyList(),
     val address: String,
-    val storageCapacity: Int,
-    var isPaidThisMonth: Boolean = true
+    override val storageCapacity: Int
 ) : Item(
     id,
     name,
@@ -41,8 +38,7 @@ class Housing(
     descriptionFlavor,
     descriptionMechanics,
     size,
-    weight,
-    location,
     isConcealable,
-    tags
-)
+    tags,
+    location
+), ImplementableStorage
