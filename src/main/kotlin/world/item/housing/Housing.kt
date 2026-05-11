@@ -1,5 +1,6 @@
-package world.item
+package world.item.housing
 
+import world.item.Item
 import world.item.implementable.ImplementableStorage
 
 /**
@@ -18,7 +19,7 @@ enum class HousingCategory {
  * Represents a housing instance in the world.
  * Extends Item to allow it to be part of the world state and economy.
  */
-class Housing(
+abstract class Housing(
     id: String,
     name: String,
     value: Int, // In the context of housing, this is often the purchase price
