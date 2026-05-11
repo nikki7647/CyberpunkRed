@@ -8,16 +8,16 @@ class CargoContainer(
     id: String,
     name: String,
     value: Int = 40000, // Purchase price estimate
-    descriptionFlavor: String = "A repurposed 20-foot shipping container. It's metal, it's loud when it rains, but it's yours.",
+    descriptionFlavor: String,
     descriptionMechanics: String = "Provides basic living space with a kitchenette and a compact shower/toilet unit.",
     size: Int = 1000,
-    tags: MutableSet<String> = mutableSetOf("utilitarian", "metal"),
+    tags: MutableSet<String>,
     location: String,
     monthlyRent: Int = 1000,
     isRented: Boolean,
     amenities: List<String> = listOf("Kitchenette", "Chemical Toilet", "Compact Shower"),
     address: String,
-    storageCapacity: Int = 2000
+    storageCapacity: Int = 400
 ) : Housing(
     id,
     name,

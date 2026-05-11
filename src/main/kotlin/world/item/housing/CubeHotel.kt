@@ -11,13 +11,13 @@ class CubeHotel(
     descriptionFlavor: String,
     descriptionMechanics: String = "Provides a place to sleep. No kitchen or bathroom.",
     size: Int = 500,
-    tags: MutableSet<String> = mutableSetOf("cramped", "budget"),
+    tags: MutableSet<String>,
     location: String,
     monthlyRent: Int = 500,
     isRented: Boolean,
     amenities: List<String> = listOf("Sleeping Mat", "LED Light"),
     address: String,
-    storageCapacity: Int = 500
+    storageCapacity: Int = 200
 ) : Housing(
     id,
     name,
