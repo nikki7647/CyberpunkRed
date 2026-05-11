@@ -1,5 +1,7 @@
 package world.item
 
+import world.item.implementable.ImplementableStorage
+
 /**
  * Tiers of housing available in the Cyberpunk RED universe.
  */

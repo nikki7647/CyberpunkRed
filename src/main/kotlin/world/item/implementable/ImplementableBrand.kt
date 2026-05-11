@@ -1,4 +1,4 @@
-package world.item
+package world.item.implementable
 
 /**
  * Interface for items that have a corporate brand or manufacturer.
