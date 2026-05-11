@@ -4,7 +4,7 @@ package world.item.housing
  * Represents a "Cube" - the most basic and cramped housing option in Night City.
  * Typically found in Coffin Hotels.
  */
-class Cube(
+class CubeHotel(
     id: String,
     name: String,
     value: Int = 5000, // Purchase price estimate
