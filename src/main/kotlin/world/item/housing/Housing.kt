@@ -29,7 +29,8 @@ abstract class Housing(
     tags: MutableSet<String> = mutableSetOf(),
     location: String,
     val category: HousingCategory,
-    var monthlyRent: Int?, // null = Owned, 0 = Squatted/Free, >0 = Rented
+    val monthlyRent: Int,
+    var isRented: Boolean,
     val amenities: List<String> = emptyList(),
     val address: String,
     override val storageCapacity: Int
