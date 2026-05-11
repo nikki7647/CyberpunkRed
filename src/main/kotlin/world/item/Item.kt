@@ -16,3 +16,10 @@ abstract class Item(
     val isConcealable: Boolean,
     val tags: Set<String>
 )
+
+/**
+ * Interface for items that can be stacked (e.g., Ammo, Meds, Money).
+ */
+interface Stackable {
+    var quantity: Int
+}
