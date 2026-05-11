@@ -4,18 +4,6 @@ import world.item.Item
 import world.item.implementable.ImplementableStorage
 
 /**
- * Tiers of housing available in the Cyberpunk RED universe.
- */
-enum class HousingCategory {
-    CUBE,
-    CARGO_CONTAINER,
-    STUDIO_APARTMENT,
-    TWO_BEDROOM_APARTMENT,
-    CORPORATE_CONAPT,
-    LUXURY_PENTHOUSE
-}
-
-/**
  * Represents a housing instance in the world.
  * Extends Item to allow it to be part of the world state and economy.
  */
@@ -26,10 +14,8 @@ abstract class Housing(
     descriptionFlavor: String,
     descriptionMechanics: String,
     size: Int,
-    isConcealable: Boolean = false,
     tags: MutableSet<String> = mutableSetOf(),
     location: String,
-    val category: HousingCategory,
     var monthlyRent: Int?, // null = Owned, 0 = Squatted/Free, >0 = Rented
     val amenities: List<String> = emptyList(),
     val address: String,
@@ -41,7 +27,7 @@ abstract class Housing(
     descriptionFlavor,
     descriptionMechanics,
     size,
-    isConcealable,
+    isConcealable = false,
     tags,
     location
 ), ImplementableStorage
