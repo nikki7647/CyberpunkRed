@@ -1,5 +1,7 @@
 package world.item.housing
 
+import world.item.housing.hq.HQ
+
 /**
  * Represents a "Studio Apartment" - a single-room living space with a private kitchen and bathroom.
  * The standard choice for many Solo's and Netrunners in Night City.
@@ -15,11 +17,9 @@ class StudioApartment(
     location: String,
     monthlyRentOrHQMaintenance: Int = 1500,
     isRented: Boolean,
-    isHQ: Boolean = false,
-    maxHQImprovements: Int = 4,
-    initialImprovements: MutableList<String>,
     maxOccupancy: Int = 2,
-    baseSecurityDV: Int = 13 // Standard Electronic Lock
+    baseSecurityDV: Int = 13, // Standard Electronic Lock
+    hq: HQ? = null
 ) : Housing(
     id,
     name,
@@ -31,9 +31,9 @@ class StudioApartment(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    isHQ,
-    maxHQImprovements,
-    initialImprovements,
     maxOccupancy,
-    baseSecurityDV
-)
+    baseSecurityDV,
+    hq
+) {
+    override fun generateNewHQForSelf(): HQ = HQ(4, emptySet())
+}

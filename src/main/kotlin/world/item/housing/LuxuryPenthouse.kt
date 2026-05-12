@@ -1,5 +1,7 @@
 package world.item.housing
 
+import world.item.housing.hq.HQ
+
 /**
  * Represents a "Luxury Penthouse" - a massive, high-status dwelling at the top of a skyscraper.
  * Includes multiple rooms, custom amenities, and the best security money can buy.
@@ -15,11 +17,9 @@ class LuxuryPenthouse(
     location: String,
     monthlyRentOrHQMaintenance: Int = 15000,
     isRented: Boolean,
-    isHQ: Boolean = false,
-    maxHQImprovements: Int = 12,
-    initialImprovements: MutableList<String>,
     maxOccupancy: Int = 5,
-    baseSecurityDV: Int = 21 // Expert Security
+    baseSecurityDV: Int = 21, // Expert Security
+    hq: HQ? = null
 ) : Housing(
     id,
     name,
@@ -31,9 +31,9 @@ class LuxuryPenthouse(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    isHQ,
-    maxHQImprovements,
-    initialImprovements,
     maxOccupancy,
-    baseSecurityDV
-)
+    baseSecurityDV,
+    hq
+) {
+    override fun generateNewHQForSelf(): HQ = HQ(12, emptySet())
+}

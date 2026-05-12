@@ -1,5 +1,7 @@
 package world.item.housing
 
+import world.item.housing.hq.HQ
+
 /**
  * Represents a "Two-Bedroom Apartment" - a standard middle-class dwelling in Night City.
  * Offers significantly more space and privacy than a studio or container.
@@ -15,11 +17,9 @@ class TwoBedroomApartment(
     location: String,
     monthlyRentOrHQMaintenance: Int = 2500,
     isRented: Boolean,
-    isHQ: Boolean = false,
-    maxHQImprovements: Int = 6,
-    initialImprovements: MutableList<String>,
     maxOccupancy: Int = 3,
-    baseSecurityDV: Int = 15 // Advanced Electronic Lock
+    baseSecurityDV: Int = 15, // Advanced Electronic Lock
+    hq: HQ? = null
 ) : Housing(
     id,
     name,
@@ -31,9 +31,9 @@ class TwoBedroomApartment(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    isHQ,
-    maxHQImprovements,
-    initialImprovements,
     maxOccupancy,
-    baseSecurityDV
-)
+    baseSecurityDV,
+    hq
+) {
+    override fun generateNewHQForSelf(): HQ = HQ(6, emptySet())
+}

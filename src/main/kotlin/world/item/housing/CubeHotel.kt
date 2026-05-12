@@ -1,5 +1,7 @@
 package world.item.housing
 
+import world.item.housing.hq.HQ
+
 /**
  * Represents a "Cube" - the most basic and cramped housing option in Night City.
  * Typically found in Coffin Hotels.
@@ -15,11 +17,9 @@ class CubeHotel(
     location: String,
     monthlyRentOrHQMaintenance: Int = 500,
     isRented: Boolean,
-    isHQ: Boolean = false,
-    maxHQImprovements: Int = 1,
-    initialImprovements: MutableList<String>,
     maxOccupancy: Int = 1,
-    baseSecurityDV: Int = 9 // Simple Electronic Lock
+    baseSecurityDV: Int = 9, // Simple Electronic Lock
+    hq: HQ? = null
 ) : Housing(
     id,
     name,
@@ -31,9 +31,9 @@ class CubeHotel(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    isHQ,
-    maxHQImprovements,
-    initialImprovements,
     maxOccupancy,
-    baseSecurityDV
-)
+    baseSecurityDV,
+    hq
+) {
+    override fun generateNewHQForSelf(): HQ = HQ(1, emptySet())
+}

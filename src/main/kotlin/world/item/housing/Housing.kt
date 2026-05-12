@@ -2,6 +2,7 @@ package world.item.housing
 
 import world.item.Item
 import world.item.implementable.Storage
+import world.item.housing.hq.HQ
 
 /**
  * Represents a housing instance in the world. Extends Item to allow it to be part of the world
@@ -32,15 +33,6 @@ abstract class Housing(
         /** Whether the property is currently being rented (true) or is owned (false). */
         var isRented: Boolean,
 
-        /** Whether this property is designated as the crew's Headquarters. */
-        var isHQ: Boolean,
-
-        /** The maximum number of HQ improvements this property can support. */
-        val maxHQImprovements: Int,
-
-        /** Initial list of improvements (used for initialization/loading). */
-        initialImprovements: MutableList<String>,
-
         /**
          * The maximum number of people who can live here comfortably before overcrowding penalties
          * apply.
@@ -49,6 +41,11 @@ abstract class Housing(
 
         /** The base Difficulty Value (DV) required to bypass the property's security systems. */
         var baseSecurityDV: Int,
+
+        /**
+         * The Headquarters functionality for this property, if designated as an HQ.
+         */
+        var hq: HQ?,
 
         /**
          * The internal volume available for storing items. Defaults to half of the building's
@@ -65,33 +62,13 @@ abstract class Housing(
                 size,
                 isConcealable = false,
                 descriptors,
-                location
+        location
         ),
         Storage {
 
-    /** Private backing field for HQ improvements to ensure programmatic validation. */
-    private val _hqImprovements: MutableList<String> = initialImprovements
-
-    /** A read-only view of the currently installed HQ improvements. */
-    val hqImprovements: List<String>
-        get() = _hqImprovements
-
     /**
-     * Adds an improvement to the HQ.
-     * @return true if added successfully, false if the maximum capacity has been reached.
+     * Creates a new HQ instance configured specifically for this housing type.
+     * @return A newly initialized HQ instance.
      */
-    fun addHQImprovement(improvement: String): Boolean {
-        if (_hqImprovements.size >= maxHQImprovements) {
-            return false
-        }
-        return _hqImprovements.add(improvement)
-    }
-
-    /**
-     * Removes an improvement from the HQ.
-     * @return true if found and removed, false otherwise.
-     */
-    fun removeHQImprovement(improvement: String): Boolean {
-        return _hqImprovements.remove(improvement)
-    }
+    abstract fun generateNewHQForSelf(): HQ
 }

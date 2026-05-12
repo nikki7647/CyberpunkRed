@@ -1,5 +1,7 @@
 package world.item.housing
 
+import world.item.housing.hq.HQ
+
 /**
  * Represents a "Cargo Container" - a standard shipping container converted into a living space.
  * A step up from a Cube, providing actual living space.
@@ -15,11 +17,9 @@ class CargoContainer(
     location: String,
     monthlyRentOrHQMaintenance: Int = 1000,
     isRented: Boolean,
-    isHQ: Boolean = false,
-    maxHQImprovements: Int = 3,
-    initialImprovements: MutableList<String>,
     maxOccupancy: Int = 1,
-    baseSecurityDV: Int = 13 // Standard Electronic Lock
+    baseSecurityDV: Int = 13, // Standard Electronic Lock
+    hq: HQ? = null
 ) : Housing(
     id,
     name,
@@ -31,9 +31,9 @@ class CargoContainer(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    isHQ,
-    maxHQImprovements,
-    initialImprovements,
     maxOccupancy,
-    baseSecurityDV
-)
+    baseSecurityDV,
+    hq
+) {
+    override fun generateNewHQForSelf(): HQ = HQ(3, emptySet())
+}

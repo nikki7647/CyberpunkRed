@@ -1,5 +1,7 @@
 package world.item.housing
 
+import world.item.housing.hq.HQ
+
 /**
  * Represents an "Upscale Conapt" - a high-end condominium in a secure zone.
  * Features protected parking, often with roof access for air vehicles.
@@ -15,11 +17,9 @@ class UpscaleConapt(
     location: String,
     monthlyRentOrHQMaintenance: Int = 7500,
     isRented: Boolean,
-    isHQ: Boolean = false,
-    maxHQImprovements: Int = 10,
-    initialImprovements: MutableList<String>,
     maxOccupancy: Int = 4,
-    baseSecurityDV: Int = 17 // High-Security Biometric
+    baseSecurityDV: Int = 17, // High-Security Biometric
+    hq: HQ? = null
 ) : Housing(
     id,
     name,
@@ -31,9 +31,9 @@ class UpscaleConapt(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    isHQ,
-    maxHQImprovements,
-    initialImprovements,
     maxOccupancy,
-    baseSecurityDV
-)
+    baseSecurityDV,
+    hq
+) {
+    override fun generateNewHQForSelf(): HQ = HQ(10, emptySet())
+}

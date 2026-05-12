@@ -24,3 +24,4 @@ The game engine uses a simplified skill list where several Corebook skills are m
 ## Housing Mechanics
 - **Hard Occupancy Limits**: Each housing type has a fixed `maxOccupancy` value. Unlike the Corebook (which allows overcrowding with penalties), this engine strictly forbids overcrowding.
 - **Occupancy Values**: Standard limits are set as follows: Cube/Cargo Container (1), Studio (2), Two-Bedroom (3), Upscale Conapt (4), Beaverville/Penthouse (5), McMansion (6).
+- **Flat Improvement Costs**: All HQ improvements and upgrades have a standardized flat cost of 40 eb, regardless of complexity.

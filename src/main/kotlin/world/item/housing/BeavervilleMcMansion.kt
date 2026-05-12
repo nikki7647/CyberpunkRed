@@ -1,5 +1,7 @@
 package world.item.housing
 
+import world.item.housing.hq.HQ
+
 /**
  * Represents a "Beaverville McMansion" - an enormous suburban estate with multiple floors, 
  * a private helipad, and built-in luxury entertainment systems.
@@ -15,11 +17,9 @@ class BeavervilleMcMansion(
     location: String,
     monthlyRentOrHQMaintenance: Int = 10000,
     isRented: Boolean,
-    isHQ: Boolean = false,
-    maxHQImprovements: Int = 12,
-    initialImprovements: MutableList<String>,
     maxOccupancy: Int = 6,
-    baseSecurityDV: Int = 21 // Expert Security
+    baseSecurityDV: Int = 21, // Expert Security
+    hq: HQ? = null
 ) : Housing(
     id,
     name,
@@ -31,9 +31,9 @@ class BeavervilleMcMansion(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    isHQ,
-    maxHQImprovements,
-    initialImprovements,
     maxOccupancy,
-    baseSecurityDV
-)
+    baseSecurityDV,
+    hq
+) {
+    override fun generateNewHQForSelf(): HQ = HQ(12, emptySet())
+}
