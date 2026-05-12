@@ -36,8 +36,8 @@ object GeminiClient {
     }
 
     private val API_URL: String
-        get() =
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$API_KEY"
+        get() = "https://generativelanguage.googleapis.com/v1beta/models/" +
+                "gemini-2.5-flash:generateContent?key=$API_KEY"
 
     private val mapper =
             jacksonObjectMapper()
@@ -93,7 +93,9 @@ object GeminiClient {
         bundleContent.append("SYSTEM RULE BUNDLE - CORE INSTRUCTIONS\n")
         bundleContent.append("========================================\n\n")
 
-        rulesDir.listFiles()?.filter { it.extension == "txt" || it.extension == "md" }?.sortedBy { it.name }?.forEach { file ->
+        rulesDir.listFiles()?.filter { 
+            it.extension == "txt" || it.extension == "md" 
+        }?.sortedBy { it.name }?.forEach { file ->
             if (isDebugMode && file.name == "architect_authority_rules.txt") {
                 // Skip this file in debug mode
                 return@forEach
@@ -120,7 +122,9 @@ object GeminiClient {
             val fileSize = bundleFile.length()
 
             // Step 1: Start resumable upload
-            val initBody = mapper.writeValueAsString(mapOf("file" to mapOf("displayName" to bundleFile.name)))
+            val initBody = mapper.writeValueAsString(
+                mapOf("file" to mapOf("displayName" to bundleFile.name))
+            )
             val initRequest = Request.Builder()
                 .url("https://generativelanguage.googleapis.com/upload/v1beta/files?key=$API_KEY")
                 .header("X-Goog-Upload-Protocol", "resumable")
@@ -160,7 +164,8 @@ object GeminiClient {
                         println("[System] Processing rules bundle (attempt ${attempts + 1})...")
                         Thread.sleep(2000)
                         val statusRequest = Request.Builder()
-                            .url("https://generativelanguage.googleapis.com/v1beta/$resourceName?key=$API_KEY")
+                            .url("https://generativelanguage.googleapis.com/v1beta/" +
+                                    "$resourceName?key=$API_KEY")
                             .get()
                             .build()
                         client.newCall(statusRequest).execute().use { statusResponse ->
@@ -203,18 +208,34 @@ object GeminiClient {
             Maintain the gritty, dangerous tone of Night City.
             
             CRITICAL LORE RULE: The game is set in 2045 (Time of the Red).
-            Characters from the year 2077 (e.g., Claire Russell, Judy Alvarez, Panam Palmer, Goro Takemura, Adam Smasher in his 2077 form) DO NOT EXIST in their 2077 roles. Claire Russell is NOT a bartender at the Afterlife; Judy Alvarez is likely not born yet. 
-            Do NOT introduce 2077-era celebrities or locations unless they are explicitly established in 2045 lore.
+            Characters from the year 2077 (e.g., Claire Russell, Judy Alvarez, Panam Palmer, 
+            Goro Takemura, Adam Smasher in his 2077 form) DO NOT EXIST in their 2077 roles. 
+            Claire Russell is NOT a bartender at the Afterlife; Judy Alvarez is likely not born yet. 
+            Do NOT introduce 2077-era celebrities or locations unless they are explicitly 
+            established in 2045 lore.
             
             Current Game State:
             Player Profile: ${gameState.player.role} (Rank ${gameState.player.roleRank})
-            Stats (Scale 2-8): INT:${gameState.player.getEffectiveStat(Stat.INT)}, REF:${gameState.player.getEffectiveStat(Stat.REF)}, DEX:${gameState.player.getEffectiveStat(Stat.DEX)}, TECH:${gameState.player.getEffectiveStat(Stat.TECH)}, COOL:${gameState.player.getEffectiveStat(Stat.COOL)}, WILL:${gameState.player.getEffectiveStat(Stat.WILL)}, MOVE:${gameState.player.getEffectiveStat(Stat.MOVE)}, BODY:${gameState.player.getEffectiveStat(Stat.BODY)}, EMP:${gameState.player.getEffectiveStat(Stat.EMP)}
+            Stats (Scale 2-8): INT:${gameState.player.getEffectiveStat(Stat.INT)}, 
+            REF:${gameState.player.getEffectiveStat(Stat.REF)}, 
+            DEX:${gameState.player.getEffectiveStat(Stat.DEX)}, 
+            TECH:${gameState.player.getEffectiveStat(Stat.TECH)}, 
+            COOL:${gameState.player.getEffectiveStat(Stat.COOL)}, 
+            WILL:${gameState.player.getEffectiveStat(Stat.WILL)}, 
+            MOVE:${gameState.player.getEffectiveStat(Stat.MOVE)}, 
+            BODY:${gameState.player.getEffectiveStat(Stat.BODY)}, 
+            EMP:${gameState.player.getEffectiveStat(Stat.EMP)}
             Initiative: ${gameState.player.getEffectiveInitiative()}
-            HP: ${gameState.player.hp}/${gameState.player.maxHp} | Humanity: ${gameState.player.humanity}/${gameState.player.maxHumanity},
+            HP: ${gameState.player.hp}/${gameState.player.maxHp} | 
+            Humanity: ${gameState.player.humanity}/${gameState.player.maxHumanity},
             Armor SP: ${gameState.player.armorSP}
             Cyberware: ${gameState.player.cyberware.joinToString()}
             Capabilities: ${gameState.player.getCapabilities().joinToString().ifEmpty { "None" }}
-            Available Foundation Slots: ${gameState.player.getAvailableSlots().map { "${it.key} (${it.value} open)" }.joinToString()}
+            Available Foundation Slots: ${
+                gameState.player.getAvailableSlots().map { 
+                    "${it.key} (${it.value} open)" 
+                }.joinToString()
+            }
             Inventory: ${gameState.player.inventory.joinToString()}
             Eddies (Money): ${gameState.player.eddies}
             Lifestyle: ${gameState.player.lifestyle.name.replace("_", " ")}
@@ -222,14 +243,20 @@ object GeminiClient {
             Current Location: ${gameState.world.location}
             Time: ${gameState.world.getFormattedTime()}
             
-            Based on the CORE RULES provided in the attached 'game_rules_bundle.txt', narrate the outcome of the player's actions.
+            Based on the CORE RULES provided in the attached 'game_rules_bundle.txt', 
+            narrate the outcome of the player's actions.
             Keep your responses reasonably concise.
-            If the player takes damage, gains items, or the state changes, mention it clearly in your narration.
+            If the player takes damage, gains items, or the state changes, 
+            mention it clearly in your narration.
             
             CRITICAL MECHANICAL RULE:
-            Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], [PROPOSE_SKILL_CHOICES], [PURCHASE], [EDDIES]) for ALL game mechanics. 
-            **CRITICAL**: These tags must be output as PLAIN TEXT in your response. DO NOT use `print()`, DO NOT use Python/JSON code blocks, and DO NOT attempt to call any functions.
-            **ECONOMY RULE**: Never use both [EDDIES] and [PURCHASE] for the same event. Use [PURCHASE] for deliberate transactions and [EDDIES] for looting/rewards only.
+            Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], 
+            [PROPOSE_SKILL_CHOICES], [PURCHASE], [EDDIES]) for ALL game mechanics. 
+            **CRITICAL**: These tags must be output as PLAIN TEXT in your response. 
+            DO NOT use `print()`, DO NOT use Python/JSON code blocks, and 
+            DO NOT attempt to call any functions.
+            **ECONOMY RULE**: Never use both [EDDIES] and [PURCHASE] for the same event. 
+            Use [PURCHASE] for deliberate transactions and [EDDIES] for looting/rewards only.
         """.trimIndent()
 
         val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))

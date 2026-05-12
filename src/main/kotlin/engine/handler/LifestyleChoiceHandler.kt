@@ -52,10 +52,19 @@ object LifestyleChoiceHandler : InterruptionHandler {
             summaryResults.add("${selectedLifestyle.name.replace("_", " ")} (${selectedLifestyle.cost}eb)")
 
             if (gameState.player.eddies < 0) {
-                val demisePrompt = "[System] The player chose the ${selectedLifestyle.name.replace("_", " ")} lifestyle (cost ${selectedLifestyle.cost}eb) but only had ${gameState.player.eddies + selectedLifestyle.cost}eb. They are now in debt (${gameState.player.eddies}eb) and cannot afford to live. Narrate their tragic demise in Night City as they are evicted, starve, or are 'recycled' by debt collectors. This is a permanent Game Over."
+                val oldBalance = gameState.player.eddies + selectedLifestyle.cost
+                val lifeName = selectedLifestyle.name.replace("_", " ")
+                val demisePrompt = "[System] The player chose the $lifeName lifestyle " +
+                        "(cost ${selectedLifestyle.cost}eb) but only had ${oldBalance}eb. " +
+                        "They are now in debt (${gameState.player.eddies}eb) and cannot " +
+                        "afford to live. Narrate their tragic demise in Night City as they " +
+                        "are evicted, starve, or are 'recycled' by debt collectors. " +
+                        "This is a permanent Game Over."
                 
-                println("\n[System] Insufficient funds. Contacting the Afterlife for your obituary...")
-                val response = GeminiClient.sendPrompt(gameState, demisePrompt, skipTagProcessing = true)
+                println("\n[System] Insufficient funds. Contacting the Afterlife...")
+                val response = GeminiClient.sendPrompt(
+                    gameState, demisePrompt, skipTagProcessing = true
+                )
                 
                 println("\n[DM]: $response")
                 println("\n==================================================")
@@ -68,7 +77,10 @@ object LifestyleChoiceHandler : InterruptionHandler {
         gameState.monthsPendingLifestyle = 0
         
         val summaryString = summaryResults.joinToString(", ")
-        val finalResult = "[System] A total of $totalMonthsToPay months passed. Player settled expenses for: $summaryString. Current Balance: ${gameState.player.eddies}eb. Narrate the passage of time and how the player's lifestyle choices impacted their life during this period."
+        val finalResult = "[System] A total of $totalMonthsToPay months passed. Player " +
+                "settled expenses for: $summaryString. Current Balance: " +
+                "${gameState.player.eddies}eb. Narrate the passage of time and how the " +
+                "player's lifestyle choices impacted their life during this period."
         println("\n$finalResult")
         
         return finalResult

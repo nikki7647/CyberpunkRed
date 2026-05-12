@@ -34,7 +34,9 @@ object SkillChoiceHandler : InterruptionHandler {
         if (choice == null) {
             // Cleanup state
             gameState.pendingSkillChoices = null
-            val msg = "[System] The player provided an input that does not match any of the numbered skill choices. Their input was: '$input'. Please react to this narrative input accordingly."
+            val msg = "[System] The player provided an input that does not match any of the " +
+                    "numbered skill choices. Their input was: '$input'. Please react to " +
+                    "this narrative input accordingly."
             println("\n$msg")
             return msg
         }
@@ -44,7 +46,8 @@ object SkillChoiceHandler : InterruptionHandler {
             val (total, breakdown) = gameState.player.rollSkill(skill)
             val isSuccess = total >= choice.dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "[System] Player chose '${choice.desc}'. Rolled ${skill.name} against DV ${choice.dv}. $breakdown. Outcome: $outcome. Narrate the result."
+            "[System] Player chose '${choice.desc}'. Rolled ${skill.name} against " +
+                    "DV ${choice.dv}. $breakdown. Outcome: $outcome. Narrate the result."
         } else {
             // Fallback for raw stat
             val stat = Stat.fromString(choice.skill)
@@ -52,9 +55,12 @@ object SkillChoiceHandler : InterruptionHandler {
                 val (total, breakdown) = gameState.player.rollStat(stat)
                 val isSuccess = total >= choice.dv
                 val outcome = if (isSuccess) "Success" else "Failure"
-                "[System] Player chose '${choice.desc}'. Rolled raw ${stat.name} against DV ${choice.dv}. $breakdown. Outcome: $outcome. Narrate the result."
+                "[System] Player chose '${choice.desc}'. Rolled raw ${stat.name} " +
+                        "against DV ${choice.dv}. $breakdown. Outcome: $outcome. " +
+                        "Narrate the result."
             } else {
-                 "[System Warning] Unknown skill/stat in choice: '${choice.skill}'. Roll aborted."
+                 "[System Warning] Unknown skill/stat in choice: '${choice.skill}'. " +
+                         "Roll aborted."
             }
         }
 

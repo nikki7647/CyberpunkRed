@@ -16,10 +16,6 @@ abstract class Improvement(
         const val IMPROVEMENT_AND_UPGRADE_IP_COST = 40
     }
 
-    /**
-     * @return true if this improvement can be refunded for its cost, false otherwise.
-     */
-    abstract fun isRefundable(): Boolean
 
     /**
      * The current level of upgrades applied to this improvement.
@@ -38,7 +34,9 @@ abstract class Improvement(
      */
     fun getBenefit(): String {
         return benefitsTable[upgradeLevel]
-            ?: throw RuntimeException("${this::class.simpleName} benefit table missing entry for level: $upgradeLevel")
+            ?: throw RuntimeException(
+                "${this::class.simpleName} benefit table missing entry for level: $upgradeLevel"
+            )
     }
 
     /**

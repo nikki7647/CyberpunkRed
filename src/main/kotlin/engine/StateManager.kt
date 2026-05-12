@@ -33,7 +33,8 @@ class StateManager {
                         gameState.player.inventory.add(armorName)
                     }
                     println(
-                            "\n[System] Equipped Armor: $armorName (Effective SP: ${gameState.player.armorSP})"
+                            "\n[System] Equipped Armor: $armorName " +
+                                    "(Effective SP: ${gameState.player.armorSP})"
                     )
                 } else {
                     println("\n[System Warning] Unknown Armor: $armorName. Not equipped.")
@@ -45,7 +46,8 @@ class StateManager {
             unequipArmorRegex.findAll(cleanText).forEach { match ->
                 gameState.player.equippedArmor = null
                 println(
-                        "\n[System] Unequipped Armor. (Effective SP drops to ${gameState.player.armorSP})"
+                        "\n[System] Unequipped Armor. " +
+                                "(Effective SP drops to ${gameState.player.armorSP})"
                 )
                 cleanText = cleanText.replace(match.value, "")
             }
@@ -64,7 +66,10 @@ class StateManager {
                     gameState.player.humanity = min(gameState.player.humanity, gameState.player.maxHumanity)
 
                     println(
-                            "\n[System] Installed Cyberware: $cyberName (Humanity Cost: ${stats.humanityCost}). Max Humanity: ${gameState.player.maxHumanity}, Current Humanity: ${gameState.player.humanity}"
+                            "\n[System] Installed Cyberware: $cyberName " +
+                                    "(Humanity Cost: ${stats.humanityCost}). " +
+                                    "Max Humanity: ${gameState.player.maxHumanity}, " +
+                                    "Current Humanity: ${gameState.player.humanity}"
                     )
                 } else {
                     println("\n[System Warning] Installation Rejected: $reason")
@@ -76,12 +81,15 @@ class StateManager {
             val uninstallRegex = Regex("\\[UNINSTALL_CYBERWARE:\\s*(.+?)\\]")
             uninstallRegex.findAll(cleanText).forEach { match ->
                 val cyberName = match.groupValues[1].trim()
-                val stats = ItemDatabase.cyberwareStats[cyberName] ?: CyberwareStats(0, 0, category = CyberwareCategory.BORGWARE)
+                val stats = ItemDatabase.cyberwareStats[cyberName]
+                        ?: CyberwareStats(0, 0, category = CyberwareCategory.BORGWARE)
 
                 if (gameState.player.cyberware.remove(cyberName)) {
                     gameState.player.maxHumanity += stats.maxHumanityLoss
                     println(
-                            "\n[System] Uninstalled Cyberware: $cyberName. Max Humanity increased to ${gameState.player.maxHumanity}. (Current Humanity remains ${gameState.player.humanity} until therapy)"
+                            "\n[System] Uninstalled Cyberware: $cyberName. " +
+                                    "Max Humanity increased to ${gameState.player.maxHumanity}. " +
+                                    "(Current Humanity remains ${gameState.player.humanity} until therapy)"
                     )
                 }
                 cleanText = cleanText.replace(match.value, "")
@@ -97,7 +105,8 @@ class StateManager {
                                 max(0, gameState.player.humanity + amount)
                         )
                 println(
-                        "\n[System] Humanity changed by $amount. Current Humanity: ${gameState.player.humanity}/${gameState.player.maxHumanity}"
+                        "\n[System] Humanity changed by $amount. " +
+                                "Current Humanity: ${gameState.player.humanity}/${gameState.player.maxHumanity}"
                 )
                 cleanText = cleanText.replace(match.value, "")
             }
@@ -108,7 +117,8 @@ class StateManager {
                 val amount = match.groupValues[1].toInt()
                 gameState.player.eddies += amount
                 println(
-                        "\n[System] Eddies changed by $amount. Current Balance: ${gameState.player.eddies}"
+                        "\n[System] Eddies changed by $amount. " +
+                                "Current Balance: ${gameState.player.eddies}"
                 )
                 cleanText = cleanText.replace(match.value, "")
             }
@@ -125,7 +135,9 @@ class StateManager {
                     val jsonContent = content.substring(firstBracket, lastBracket + 1)
                     try {
                         val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
-                        val data: Map<String, Any> = mapper.readValue(jsonContent, object : com.fasterxml.jackson.core.type.TypeReference<Map<String, Any>>() {})
+                        val typeRef = object : 
+                            com.fasterxml.jackson.core.type.TypeReference<Map<String, Any>>() {}
+                        val data: Map<String, Any> = mapper.readValue(jsonContent, typeRef)
                         
                         val item = data["item"] as? String ?: "Unknown Item"
                         val price = (data["price"] as? Number)?.toInt() ?: 0
@@ -154,7 +166,8 @@ class StateManager {
                 gameState.player.hp =
                         min(gameState.player.maxHp, max(0, gameState.player.hp + amount))
                 println(
-                        "\n[System] HP changed by $amount. Current HP: ${gameState.player.hp}/${gameState.player.maxHp}"
+                        "\n[System] HP changed by $amount. " +
+                                "Current HP: ${gameState.player.hp}/${gameState.player.maxHp}"
                 )
                 
                 if (gameState.player.hp <= 0) {
@@ -176,8 +189,8 @@ class StateManager {
                     val isSuccess = total >= dv
                     val outcome = if (isSuccess) "Success" else "Failure"
 
-                    val rollResultStr =
-                            "[System] Player rolled ${skill.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+                    val rollResultStr = "[System] Player rolled ${skill.name} against DV $dv. " +
+                            "$breakdown. Outcome: $outcome. Narrate the result."
                     println("\n$rollResultStr")
 
                     if (systemPrompt == null) {
@@ -187,7 +200,8 @@ class StateManager {
                     }
                 } else {
                     println(
-                            "\n[System Warning] Hallucinated skill requested: '$skillName'. Using fallback roll."
+                            "\n[System Warning] Hallucinated skill requested: '$skillName'. " +
+                                    "Using fallback roll."
                     )
                     val fallbackBase = (5..14).random() // Reasonable fallback base (stat + skill)
                     val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(fallbackBase)
@@ -195,8 +209,9 @@ class StateManager {
                     val isSuccess = total >= dv
                     val outcome = if (isSuccess) "Success" else "Failure"
 
-                    val rollResultStr =
-                            "[System] Player rolled $skillName against DV $dv. FallbackBase($fallbackBase) + $breakdown = $total. Outcome: $outcome. Narrate the result."
+                    val rollResultStr = "[System] Player rolled $skillName against DV $dv. " +
+                            "FallbackBase($fallbackBase) + $breakdown = $total. " +
+                            "Outcome: $outcome. Narrate the result."
                     println("\n$rollResultStr")
 
                     if (systemPrompt == null) {
@@ -220,8 +235,8 @@ class StateManager {
                     val isSuccess = total >= dv
                     val outcome = if (isSuccess) "Success" else "Failure"
 
-                    val rollResultStr =
-                            "[System] Player rolled raw ${stat.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+                    val rollResultStr = "[System] Player rolled raw ${stat.name} against DV $dv. " +
+                            "$breakdown. Outcome: $outcome. Narrate the result."
                     println("\n$rollResultStr")
 
                     if (systemPrompt == null) {
@@ -251,8 +266,8 @@ class StateManager {
                         }
 
                 if (hazardType != null && gameState.player.getImmunities().contains(hazardType)) {
-                    val resultStr =
-                            "[System] Player is immune to $hazardName ($hazardType). No roll required."
+                    val resultStr = "[System] Player is immune to $hazardName ($hazardType). " +
+                            "No roll required."
                     println("\n$resultStr")
                     systemPrompt =
                             if (systemPrompt == null) resultStr else "$systemPrompt\n$resultStr"
@@ -277,8 +292,9 @@ class StateManager {
                                 )
                     }
 
-                    val resultStr =
-                            "[System] Player exposed to $hazardName ($hazardTypeStr). Rolled Resist Torture/Drugs against DV $dv. $finalBreakdown. Outcome: $outcome. Narrate the result."
+                    val resultStr = "[System] Player exposed to $hazardName ($hazardTypeStr). " +
+                            "Rolled Resist Torture/Drugs against DV $dv. $finalBreakdown. " +
+                            "Outcome: $outcome. Narrate the result."
                     println("\n$resultStr")
                     systemPrompt =
                             if (systemPrompt == null) resultStr else "$systemPrompt\n$resultStr"
@@ -305,8 +321,10 @@ class StateManager {
                     val npcBreakdown =
                             "NPC $npcSkillName Base($npcBase) + $npcDiceBreakdown = $npcTotal"
 
-                    val resultStr =
-                            "[System] Contested Roll: Player ($playerSkillName) rolled $playerTotal ($playerBreakdown) vs. NPC ($npcSkillName) rolled $npcTotal ($npcBreakdown). Winner: $winner. (Defender wins ties). Narrate the outcome."
+                    val resultStr = "[System] Contested Roll: Player ($playerSkillName) rolled " +
+                            "$playerTotal ($playerBreakdown) vs. NPC ($npcSkillName) rolled " +
+                            "$npcTotal ($npcBreakdown). Winner: $winner. (Defender wins ties). " +
+                            "Narrate the outcome."
                     println("\n$resultStr")
                     systemPrompt =
                             if (systemPrompt == null) resultStr else "$systemPrompt\n$resultStr"
@@ -330,7 +348,9 @@ class StateManager {
                     val jsonContent = content.substring(firstBracket, lastBracket + 1)
                     try {
                         val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
-                        val choices: List<SkillChoice> = mapper.readValue(jsonContent, object : com.fasterxml.jackson.core.type.TypeReference<List<SkillChoice>>() {})
+                        val typeRef = object : 
+                            com.fasterxml.jackson.core.type.TypeReference<List<SkillChoice>>() {}
+                        val choices: List<SkillChoice> = mapper.readValue(jsonContent, typeRef)
                         
                         gameState.pendingSkillChoices = choices
                         

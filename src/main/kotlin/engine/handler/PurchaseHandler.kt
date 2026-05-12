@@ -34,10 +34,14 @@ object PurchaseHandler : InterruptionHandler {
                 player.inventory.add(purchase.item)
             }
             
-            resultStr = "[System] Success. Purchase of '${purchase.item}' processed. ${purchase.price}eb deducted. New Balance: ${player.eddies}eb. Narrate the acquisition."
+            resultStr = "[System] Success. Purchase of '${purchase.item}' processed. " +
+                    "${purchase.price}eb deducted. New Balance: ${player.eddies}eb. " +
+                    "Narrate the acquisition."
             println("\n$resultStr")
         } else {
-            resultStr = "[System Warning] Insufficient funds. Player has ${player.eddies}eb, but '${purchase.item}' costs ${purchase.price}eb. Transaction cancelled. Narrate the refusal."
+            resultStr = "[System Warning] Insufficient funds. Player has ${player.eddies}eb, " +
+                    "but '${purchase.item}' costs ${purchase.price}eb. " +
+                    "Transaction cancelled. Narrate the refusal."
             println("\n$resultStr")
         }
 

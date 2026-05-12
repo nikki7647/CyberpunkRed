@@ -196,8 +196,8 @@ data class Character(
                                 stats.exclusivityGroup
                 ) {
                     return Pair(
-                            false,
-                            "Cannot install $name. Already have an item from the '${stats.exclusivityGroup}' group installed."
+                            "Cannot install $name. Already have an item from the " +
+                                    "'${stats.exclusivityGroup}' group installed."
                     )
                 }
             }
@@ -219,7 +219,8 @@ data class Character(
             if (available < stats.slotCost) {
                 return Pair(
                         false,
-                        "Not enough ${stats.consumesSlotType} slots available (Need ${stats.slotCost}, Have $available)."
+                        "Not enough ${stats.consumesSlotType} slots available " +
+                                "(Need ${stats.slotCost}, Have $available)."
                 )
             }
         }

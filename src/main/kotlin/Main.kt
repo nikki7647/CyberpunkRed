@@ -32,7 +32,8 @@ fun main(args: Array<String>) {
     val opening =
             GeminiClient.sendPrompt(
                     gameState,
-                    "The game has just started. Describe my surroundings in The Afterlife bar and ask what I want to do."
+                    "The game has just started. Describe my surroundings in " +
+                            "The Afterlife bar and ask what I want to do."
             )
     println("\n[DM]: $opening\n")
 

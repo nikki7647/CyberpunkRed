@@ -2,6 +2,7 @@ package world.item.housing.hq
 
 import kotlin.reflect.KClass
 import world.item.housing.hq.improvement.Improvement
+import world.character.Character
 
 /**
  * Represents the Headquarters (HQ) functionality for a housing property.
@@ -15,7 +16,10 @@ class HQ(
     val allowedTypes: Set<KClass<out Improvement>>,
 
     /** Initial list of improvements. */
-    initialImprovements: MutableList<Improvement> = mutableListOf()
+    initialImprovements: MutableList<Improvement>,
+
+    /** The set of characters that belong to this HQ's crew. */
+    val crew: MutableSet<Character>,
 ) {
     /** Private backing field for HQ improvements. */
     private val _improvements: MutableList<Improvement> = initialImprovements
