@@ -10,6 +10,10 @@ abstract class Item(
     var value: Int,
     var descriptionFlavor: String,
     var descriptionMechanics: String,
+    /**
+     * The physical size/bulk of the item. 
+     * 100 represents the total volume a standard player character can comfortably carry.
+     */
     var size: Int,
     var isConcealable: Boolean,
     val tags: MutableSet<String>,

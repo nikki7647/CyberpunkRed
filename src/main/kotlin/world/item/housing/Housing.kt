@@ -14,11 +14,11 @@ abstract class Housing(
     descriptionFlavor: String,
     descriptionMechanics: String,
     size: Int,
-    tags: MutableSet<String> = mutableSetOf(),
+    tags: MutableSet<String>,
     location: String,
     var monthlyRent: Int,
     var isRented: Boolean,
-    val amenities: List<String> = emptyList(),
+    val amenities: List<String>,
     var address: String,
     override var storageCapacity: Int
 ) : Item(
