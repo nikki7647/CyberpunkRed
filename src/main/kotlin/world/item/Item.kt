@@ -9,16 +9,16 @@ abstract class Item(
     val id: String,
 
     /** The name of the item (what it is called). */
-    val name: String,
+    var name: String,
 
     /** The monetary value of the item in Eurobucks (eb). */
     var value: Int,
 
     /** A short description of the item to give it unique flavor in the world. */
-    var descriptionFlavor: String,
+    var flavor: String,
 
-    /** Any non-quantifiable or schema-defying mechanics (for AI interpretation). */
-    var descriptionMechanics: String,
+    /** List of non-quantifiable or schema-defying mechanics (for AI interpretation). */
+    val additionalMechanics: MutableList<String> = mutableListOf(),
 
     /**
      * The physical size/bulk of the item. 
@@ -30,7 +30,7 @@ abstract class Item(
     var isConcealable: Boolean,
 
     /** Catch-all strings for attributes not covered by the schema (for AI interpretation). */
-    val tags: MutableSet<String>,
+    val descriptors: MutableList<String> = mutableListOf(),
 
     /** Where the item is currently located in the world. */
     var location: String

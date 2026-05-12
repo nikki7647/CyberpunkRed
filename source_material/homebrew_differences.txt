@@ -21,3 +21,5 @@ The game engine uses a simplified skill list where several Corebook skills are m
 - **LANGUAGE Skill**: Removed. Multi-lingual capabilities are not currently tracked at the skill level.
 - **Taking Extra Time (Retry Bonus)**: The rule on Page 130 that allows spending 4x time for a +1 bonus is NOT used. Retries still require "improved chances," but simple time investment does not grant a mechanical bonus.
 
+## Housing Mechanics
+- **Hard Occupancy Limits**: Each housing type has a fixed `maxOccupancy` value. Unlike the Corebook (which allows overcrowding with penalties), this engine strictly forbids overcrowding. Players cannot set their location to a housing instance that is already at maximum capacity.
