@@ -7,11 +7,11 @@ package world.item
 abstract class Item(
     val id: String,
     val name: String,
-    val value: Int,
-    val descriptionFlavor: String,
-    val descriptionMechanics: String,
-    val size: Int,
-    val isConcealable: Boolean,
+    var value: Int,
+    var descriptionFlavor: String,
+    var descriptionMechanics: String,
+    var size: Int,
+    var isConcealable: Boolean,
     val tags: MutableSet<String>,
     var location: String
 )
