@@ -1,6 +1,8 @@
 package world.item.housing
 
+import world.character.Character
 import world.item.housing.hq.HQ
+import world.item.housing.implementable.SharableHousing
 
 /**
  * Represents a "Studio Apartment" - a single-room living space with a private kitchen and bathroom.
@@ -17,9 +19,11 @@ class StudioApartment(
     location: String,
     monthlyRentOrHQMaintenance: Int = 1500,
     isRented: Boolean,
-    maxOccupancy: Int = 2,
+    override var maxOccupancy: Int = 2,
     baseSecurityDV: Int = 13, // Standard Electronic Lock
-    hq: HQ? = null
+    hq: HQ? = null,
+    override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
+    override val tenants: SharableHousing.OccupancySet = SharableHousing.OccupancySet.create({ maxOccupancy })
 ) : Housing(
     id,
     name,
@@ -31,9 +35,9 @@ class StudioApartment(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    maxOccupancy,
     baseSecurityDV,
     hq
-) {
-    override fun generateNewHQForSelf(): HQ = HQ(4, emptySet())
+),
+    SharableHousing {
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, 4, emptySet(), mutableListOf(), mutableSetOf())
 }

@@ -1,6 +1,8 @@
 package world.item.housing
 
+import world.character.Character
 import world.item.housing.hq.HQ
+import world.item.housing.implementable.SharableHousing
 
 /**
  * Represents a "Beaverville McMansion" - an enormous suburban estate with multiple floors, 
@@ -17,9 +19,11 @@ class BeavervilleMcMansion(
     location: String,
     monthlyRentOrHQMaintenance: Int = 10000,
     isRented: Boolean,
-    maxOccupancy: Int = 6,
+    override var maxOccupancy: Int = 6,
     baseSecurityDV: Int = 21, // Expert Security
-    hq: HQ? = null
+    hq: HQ? = null,
+    override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
+    override val tenants: SharableHousing.OccupancySet = SharableHousing.OccupancySet.create({ maxOccupancy })
 ) : Housing(
     id,
     name,
@@ -31,9 +35,9 @@ class BeavervilleMcMansion(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    maxOccupancy,
     baseSecurityDV,
     hq
-) {
-    override fun generateNewHQForSelf(): HQ = HQ(12, emptySet())
+),
+    SharableHousing {
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, 12, emptySet(), mutableListOf(), mutableSetOf())
 }

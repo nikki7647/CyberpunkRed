@@ -17,7 +17,7 @@ class CargoContainer(
     location: String,
     monthlyRentOrHQMaintenance: Int = 1000,
     isRented: Boolean,
-    maxOccupancy: Int = 1,
+    var maxOccupancy: Int = 1,
     baseSecurityDV: Int = 13, // Standard Electronic Lock
     hq: HQ? = null
 ) : Housing(
@@ -31,9 +31,8 @@ class CargoContainer(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    maxOccupancy,
     baseSecurityDV,
     hq
 ) {
-    override fun generateNewHQForSelf(): HQ = HQ(3, emptySet())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, 3, emptySet(), mutableListOf(), mutableSetOf())
 }

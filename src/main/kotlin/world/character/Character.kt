@@ -196,6 +196,7 @@ data class Character(
                                 stats.exclusivityGroup
                 ) {
                     return Pair(
+                            false,
                             "Cannot install $name. Already have an item from the " +
                                     "'${stats.exclusivityGroup}' group installed."
                     )

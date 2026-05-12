@@ -17,7 +17,7 @@ class CubeHotel(
     location: String,
     monthlyRentOrHQMaintenance: Int = 500,
     isRented: Boolean,
-    maxOccupancy: Int = 1,
+    var maxOccupancy: Int = 1,
     baseSecurityDV: Int = 9, // Simple Electronic Lock
     hq: HQ? = null
 ) : Housing(
@@ -31,9 +31,8 @@ class CubeHotel(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    maxOccupancy,
     baseSecurityDV,
     hq
 ) {
-    override fun generateNewHQForSelf(): HQ = HQ(1, emptySet())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, 1, emptySet(), mutableListOf(), mutableSetOf())
 }

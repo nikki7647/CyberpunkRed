@@ -1,6 +1,8 @@
 package world.item.housing
 
+import world.character.Character
 import world.item.housing.hq.HQ
+import world.item.housing.implementable.SharableHousing
 
 /**
  * Represents a "Luxury Penthouse" - a massive, high-status dwelling at the top of a skyscraper.
@@ -17,9 +19,11 @@ class LuxuryPenthouse(
     location: String,
     monthlyRentOrHQMaintenance: Int = 15000,
     isRented: Boolean,
-    maxOccupancy: Int = 5,
+    override var maxOccupancy: Int = 5,
     baseSecurityDV: Int = 21, // Expert Security
-    hq: HQ? = null
+    hq: HQ? = null,
+    override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
+    override val tenants: SharableHousing.OccupancySet = SharableHousing.OccupancySet.create({ maxOccupancy })
 ) : Housing(
     id,
     name,
@@ -31,9 +35,9 @@ class LuxuryPenthouse(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    maxOccupancy,
     baseSecurityDV,
     hq
-) {
-    override fun generateNewHQForSelf(): HQ = HQ(12, emptySet())
+),
+    SharableHousing {
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, 12, emptySet(), mutableListOf(), mutableSetOf())
 }

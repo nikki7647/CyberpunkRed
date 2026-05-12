@@ -33,11 +33,6 @@ abstract class Housing(
         /** Whether the property is currently being rented (true) or is owned (false). */
         var isRented: Boolean,
 
-        /**
-         * The maximum number of people who can live here comfortably before overcrowding penalties
-         * apply.
-         */
-        var maxOccupancy: Int,
 
         /** The base Difficulty Value (DV) required to bypass the property's security systems. */
         var baseSecurityDV: Int,
@@ -67,8 +62,18 @@ abstract class Housing(
         Storage {
 
     /**
+     * Converts this housing property into an HQ. If an HQ already exists, does nothing and returns false.
+     * @return true if the property was successfully converted, false otherwise.
+     */
+    fun convertToHQ(): Boolean {
+        if (hq != null) return false
+        hq = generateNewHQForSelf()
+        return true
+    }
+
+    /**
      * Creates a new HQ instance configured specifically for this housing type.
      * @return A newly initialized HQ instance.
      */
-    abstract fun generateNewHQForSelf(): HQ
+    protected abstract fun generateNewHQForSelf(): HQ
 }

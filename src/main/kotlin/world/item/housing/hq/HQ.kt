@@ -1,26 +1,39 @@
 package world.item.housing.hq
 
 import kotlin.reflect.KClass
-import world.item.housing.hq.improvement.Improvement
 import world.character.Character
+import world.item.housing.Housing
+import world.item.housing.hq.improvement.Improvement
 
 /**
- * Represents the Headquarters (HQ) functionality for a housing property.
- * This class encapsulates improvements and their limitations.
+ * Represents the Headquarters (HQ) functionality for a housing property. This class encapsulates
+ * improvements and their limitations.
  */
 class HQ(
-    /** The maximum number of HQ improvements this property can support. */
-    val maxImprovements: Int,
+        /** The housing property this HQ represents. */
+        val housing: Housing,
 
-    /** The types of improvements allowed in this specific HQ. */
-    val allowedTypes: Set<KClass<out Improvement>>,
+        /** The maximum number of HQ improvements this property can support. */
+        val maxImprovements: Int,
 
-    /** Initial list of improvements. */
-    initialImprovements: MutableList<Improvement>,
+        /** The types of improvements allowed in this specific HQ. */
+        val allowedTypes: Set<KClass<out Improvement>>,
 
-    /** The set of characters that belong to this HQ's crew. */
-    val crew: MutableSet<Character>,
+        /** Initial list of improvements. */
+        initialImprovements: MutableList<Improvement>,
+
+        /** The set of characters that belong to this HQ's crew. */
+        val crew: MutableSet<Character>,
 ) {
+    init {
+        require(initialImprovements.size <= maxImprovements) {
+            "Cannot initialize HQ: initial improvements (${initialImprovements.size}) exceeds max improvements ($maxImprovements)"
+        }
+        require(initialImprovements.all { it::class in allowedTypes }) {
+            "Cannot initialize HQ: initial list contains improvements not allowed in this HQ type"
+        }
+    }
+
     /** Private backing field for HQ improvements. */
     private val _improvements: MutableList<Improvement> = initialImprovements
 
@@ -36,8 +49,8 @@ class HQ(
         if (_improvements.size >= maxImprovements) {
             return false
         }
-        
-        if (!allowedTypes.contains(improvement::class)) {
+
+        if (improvement::class !in allowedTypes) {
             return false
         }
 

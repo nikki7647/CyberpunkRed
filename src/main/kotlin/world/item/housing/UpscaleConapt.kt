@@ -1,6 +1,8 @@
 package world.item.housing
 
+import world.character.Character
 import world.item.housing.hq.HQ
+import world.item.housing.implementable.SharableHousing
 
 /**
  * Represents an "Upscale Conapt" - a high-end condominium in a secure zone.
@@ -17,9 +19,11 @@ class UpscaleConapt(
     location: String,
     monthlyRentOrHQMaintenance: Int = 7500,
     isRented: Boolean,
-    maxOccupancy: Int = 4,
+    override var maxOccupancy: Int = 4,
     baseSecurityDV: Int = 17, // High-Security Biometric
-    hq: HQ? = null
+    hq: HQ? = null,
+    override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
+    override val tenants: SharableHousing.OccupancySet = SharableHousing.OccupancySet.create({ maxOccupancy })
 ) : Housing(
     id,
     name,
@@ -31,9 +35,9 @@ class UpscaleConapt(
     location,
     monthlyRentOrHQMaintenance,
     isRented,
-    maxOccupancy,
     baseSecurityDV,
     hq
-) {
-    override fun generateNewHQForSelf(): HQ = HQ(10, emptySet())
+),
+    SharableHousing {
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, 10, emptySet(), mutableListOf(), mutableSetOf())
 }
