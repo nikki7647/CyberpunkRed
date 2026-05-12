@@ -22,4 +22,5 @@ The game engine uses a simplified skill list where several Corebook skills are m
 - **Taking Extra Time (Retry Bonus)**: The rule on Page 130 that allows spending 4x time for a +1 bonus is NOT used. Retries still require "improved chances," but simple time investment does not grant a mechanical bonus.
 
 ## Housing Mechanics
-- **Hard Occupancy Limits**: Each housing type has a fixed `maxOccupancy` value. Unlike the Corebook (which allows overcrowding with penalties), this engine strictly forbids overcrowding. Players cannot set their location to a housing instance that is already at maximum capacity.
+- **Hard Occupancy Limits**: Each housing type has a fixed `maxOccupancy` value. Unlike the Corebook (which allows overcrowding with penalties), this engine strictly forbids overcrowding.
+- **Occupancy Values**: Standard limits are set as follows: Cube/Cargo Container (1), Studio (2), Two-Bedroom (3), Upscale Conapt (4), Beaverville/Penthouse (5), McMansion (6).

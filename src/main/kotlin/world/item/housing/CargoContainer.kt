@@ -18,7 +18,7 @@ class CargoContainer(
     isHQ: Boolean = false,
     maxHQImprovements: Int = 3,
     initialImprovements: MutableList<String>,
-    maxOccupancy: Int = 2,
+    maxOccupancy: Int = 1,
     baseSecurityDV: Int = 13 // Standard Electronic Lock
 ) : Housing(
     id,

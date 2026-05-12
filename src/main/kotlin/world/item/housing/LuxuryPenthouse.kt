@@ -18,7 +18,7 @@ class LuxuryPenthouse(
     isHQ: Boolean = false,
     maxHQImprovements: Int = 12,
     initialImprovements: MutableList<String>,
-    maxOccupancy: Int = 10,
+    maxOccupancy: Int = 5,
     baseSecurityDV: Int = 21 // Expert Security
 ) : Housing(
     id,

@@ -18,7 +18,7 @@ class UpscaleConapt(
     isHQ: Boolean = false,
     maxHQImprovements: Int = 10,
     initialImprovements: MutableList<String>,
-    maxOccupancy: Int = 6,
+    maxOccupancy: Int = 4,
     baseSecurityDV: Int = 17 // High-Security Biometric
 ) : Housing(
     id,

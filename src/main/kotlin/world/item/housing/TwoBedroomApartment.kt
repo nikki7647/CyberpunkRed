@@ -18,7 +18,7 @@ class TwoBedroomApartment(
     isHQ: Boolean = false,
     maxHQImprovements: Int = 6,
     initialImprovements: MutableList<String>,
-    maxOccupancy: Int = 4,
+    maxOccupancy: Int = 3,
     baseSecurityDV: Int = 15 // Advanced Electronic Lock
 ) : Housing(
     id,

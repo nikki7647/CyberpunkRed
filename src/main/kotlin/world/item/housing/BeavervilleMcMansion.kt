@@ -18,7 +18,7 @@ class BeavervilleMcMansion(
     isHQ: Boolean = false,
     maxHQImprovements: Int = 12,
     initialImprovements: MutableList<String>,
-    maxOccupancy: Int = 12,
+    maxOccupancy: Int = 6,
     baseSecurityDV: Int = 21 // Expert Security
 ) : Housing(
     id,
