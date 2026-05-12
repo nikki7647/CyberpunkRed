@@ -16,7 +16,6 @@ class TwoBedroomApartment(
     monthlyRent: Int = 2500,
     isRented: Boolean,
     amenities: List<String> = listOf("Full Kitchen", "Private Bathroom", "Living Room", "Large Windows"),
-    address: String,
     storageCapacity: Int = 1000
 ) : Housing(
     id,
@@ -30,6 +29,5 @@ class TwoBedroomApartment(
     monthlyRent,
     isRented,
     amenities,
-    address,
     storageCapacity
 )

@@ -16,7 +16,6 @@ class CargoContainer(
     monthlyRent: Int = 1000,
     isRented: Boolean,
     amenities: List<String> = listOf("Kitchenette", "Chemical Toilet", "Compact Shower"),
-    address: String,
     storageCapacity: Int = 400
 ) : Housing(
     id,
@@ -30,6 +29,5 @@ class CargoContainer(
     monthlyRent,
     isRented,
     amenities,
-    address,
     storageCapacity
 )

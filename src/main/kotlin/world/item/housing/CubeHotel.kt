@@ -16,7 +16,6 @@ class CubeHotel(
     monthlyRent: Int = 500,
     isRented: Boolean,
     amenities: List<String> = listOf("Sleeping Mat", "LED Light"),
-    address: String,
     storageCapacity: Int = 200
 ) : Housing(
     id,
@@ -30,6 +29,5 @@ class CubeHotel(
     monthlyRent,
     isRented,
     amenities,
-    address,
     storageCapacity
 )

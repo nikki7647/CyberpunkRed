@@ -19,7 +19,6 @@ abstract class Housing(
     var monthlyRent: Int,
     var isRented: Boolean,
     val amenities: List<String>,
-    var address: String,
     override var storageCapacity: Int
 ) : Item(
     id,
