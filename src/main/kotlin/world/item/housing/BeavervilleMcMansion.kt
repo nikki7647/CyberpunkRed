@@ -3,6 +3,8 @@ package world.item.housing
 import world.character.Character
 import world.item.housing.hq.HQ
 import world.item.housing.implementable.SharableHousing
+import world.util.NaturalInt
+import world.util.PositiveInt
 
 /**
  * Represents a "Beaverville McMansion" - an enormous suburban estate with multiple floors, 
@@ -11,15 +13,15 @@ import world.item.housing.implementable.SharableHousing
 class BeavervilleMcMansion(
     id: String,
     name: String,
-    value: Int = 500000,
+    value: NaturalInt = NaturalInt(500000),
     flavor: String,
     additionalMechanics: MutableList<String>,
-    size: Int = 30000,
+    size: NaturalInt = NaturalInt(30000),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: Int = 10000,
+    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(10000),
     isRented: Boolean,
-    override var maxOccupancy: Int = 6,
+    override var maxOccupancy: PositiveInt = PositiveInt(6),
     baseSecurityDV: Int = 21, // Expert Security
     hq: HQ? = null,
     override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
@@ -39,5 +41,5 @@ class BeavervilleMcMansion(
     hq
 ),
     SharableHousing {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, 12, emptySet(), mutableListOf(), mutableSetOf())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(12), emptySet(), mutableListOf(), mutableSetOf())
 }

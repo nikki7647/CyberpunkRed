@@ -4,6 +4,7 @@ import kotlin.reflect.KClass
 import world.character.Character
 import world.item.housing.Housing
 import world.item.housing.hq.improvement.Improvement
+import world.util.NaturalInt
 
 /**
  * Represents the Headquarters (HQ) functionality for a housing property. This class encapsulates
@@ -14,7 +15,7 @@ class HQ(
         val housing: Housing,
 
         /** The maximum number of HQ improvements this property can support. */
-        val maxImprovements: Int,
+        val maxImprovements: NaturalInt,
 
         /** The types of improvements allowed in this specific HQ. */
         val allowedTypes: Set<KClass<out Improvement>>,
@@ -26,7 +27,7 @@ class HQ(
         val crew: MutableSet<Character>,
 ) {
     init {
-        require(initialImprovements.size <= maxImprovements) {
+        require(initialImprovements.size <= maxImprovements.value) {
             "Cannot initialize HQ: initial improvements (${initialImprovements.size}) exceeds max improvements ($maxImprovements)"
         }
         require(initialImprovements.all { it::class in allowedTypes }) {
@@ -46,7 +47,7 @@ class HQ(
      * @return true if added successfully, false if capacity or type restrictions are violated.
      */
     fun addImprovement(improvement: Improvement): Boolean {
-        if (_improvements.size >= maxImprovements) {
+        if (_improvements.size >= maxImprovements.value) {
             return false
         }
 

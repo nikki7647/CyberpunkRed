@@ -3,6 +3,8 @@ package world.item.housing
 import world.character.Character
 import world.item.housing.hq.HQ
 import world.item.housing.implementable.SharableHousing
+import world.util.NaturalInt
+import world.util.PositiveInt
 
 /**
  * Represents an "Upscale Conapt" - a high-end condominium in a secure zone.
@@ -11,15 +13,15 @@ import world.item.housing.implementable.SharableHousing
 class UpscaleConapt(
     id: String,
     name: String,
-    value: Int = 85000,
+    value: NaturalInt = NaturalInt(85000),
     flavor: String,
     additionalMechanics: MutableList<String>,
-    size: Int = 15000,
+    size: NaturalInt = NaturalInt(15000),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: Int = 7500,
+    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(7500),
     isRented: Boolean,
-    override var maxOccupancy: Int = 4,
+    override var maxOccupancy: PositiveInt = PositiveInt(4),
     baseSecurityDV: Int = 17, // High-Security Biometric
     hq: HQ? = null,
     override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
@@ -39,5 +41,5 @@ class UpscaleConapt(
     hq
 ),
     SharableHousing {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, 10, emptySet(), mutableListOf(), mutableSetOf())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(10), emptySet(), mutableListOf(), mutableSetOf())
 }

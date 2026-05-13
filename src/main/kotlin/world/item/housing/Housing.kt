@@ -3,6 +3,7 @@ package world.item.housing
 import world.item.Item
 import world.item.implementable.Storage
 import world.item.housing.hq.HQ
+import world.util.NaturalInt
 
 /**
  * Represents a housing instance in the world. Extends Item to allow it to be part of the world
@@ -12,14 +13,14 @@ abstract class Housing(
         id: String,
         name: String,
         /** In the context of housing, this is often the full purchase price. */
-        value: Int,
+        value: NaturalInt,
         flavor: String,
         additionalMechanics: MutableList<String>,
         /**
          * The physical size/bulk of the building. By default, this is 2 times the internal
          * storageCapacity.
          */
-        size: Int,
+        size: NaturalInt,
         descriptors: MutableList<String>,
         location: String,
 
@@ -28,7 +29,7 @@ abstract class Housing(
          * is corporate-owned (implements CorpOwnedHousing), this value should typically be 0 or
          * heavily discounted depending on the contract.
          */
-        var monthlyRentOrHQMaintenance: Int,
+        var monthlyRentOrHQMaintenance: NaturalInt,
 
         /** Whether the property is currently being rented (true) or is owned (false). */
         var isRented: Boolean,
@@ -46,7 +47,7 @@ abstract class Housing(
          * The internal volume available for storing items. Defaults to half of the building's
          * physical size.
          */
-        override var storageCapacity: Int = size / 2
+        override var storageCapacity: NaturalInt = NaturalInt(size.value / 2)
 ) :
         Item(
                 id,

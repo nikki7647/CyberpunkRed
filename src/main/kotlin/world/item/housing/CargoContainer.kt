@@ -1,6 +1,8 @@
 package world.item.housing
 
 import world.item.housing.hq.HQ
+import world.util.NaturalInt
+import world.util.PositiveInt
 
 /**
  * Represents a "Cargo Container" - a standard shipping container converted into a living space.
@@ -9,15 +11,15 @@ import world.item.housing.hq.HQ
 class CargoContainer(
     id: String,
     name: String,
-    value: Int = 40000, // Purchase price estimate
+    value: NaturalInt = NaturalInt(40000), // Purchase price estimate
     flavor: String,
     additionalMechanics: MutableList<String>,
-    size: Int = 1000,
+    size: NaturalInt = NaturalInt(1000),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: Int = 1000,
+    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(1000),
     isRented: Boolean,
-    var maxOccupancy: Int = 1,
+    var maxOccupancy: PositiveInt = PositiveInt(1),
     baseSecurityDV: Int = 13, // Standard Electronic Lock
     hq: HQ? = null
 ) : Housing(
@@ -34,5 +36,5 @@ class CargoContainer(
     baseSecurityDV,
     hq
 ) {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, 3, emptySet(), mutableListOf(), mutableSetOf())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(3), emptySet(), mutableListOf(), mutableSetOf())
 }

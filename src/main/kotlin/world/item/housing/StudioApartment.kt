@@ -3,6 +3,8 @@ package world.item.housing
 import world.character.Character
 import world.item.housing.hq.HQ
 import world.item.housing.implementable.SharableHousing
+import world.util.NaturalInt
+import world.util.PositiveInt
 
 /**
  * Represents a "Studio Apartment" - a single-room living space with a private kitchen and bathroom.
@@ -11,15 +13,15 @@ import world.item.housing.implementable.SharableHousing
 class StudioApartment(
     id: String,
     name: String,
-    value: Int = 60000, // Purchase price estimate
+    value: NaturalInt = NaturalInt(60000), // Purchase price estimate
     flavor: String,
     additionalMechanics: MutableList<String>,
-    size: Int = 2500,
+    size: NaturalInt = NaturalInt(2500),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: Int = 1500,
+    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(1500),
     isRented: Boolean,
-    override var maxOccupancy: Int = 2,
+    override var maxOccupancy: PositiveInt = PositiveInt(2),
     baseSecurityDV: Int = 13, // Standard Electronic Lock
     hq: HQ? = null,
     override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
@@ -39,5 +41,5 @@ class StudioApartment(
     hq
 ),
     SharableHousing {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, 4, emptySet(), mutableListOf(), mutableSetOf())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(4), emptySet(), mutableListOf(), mutableSetOf())
 }

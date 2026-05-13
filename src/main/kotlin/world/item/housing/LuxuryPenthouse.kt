@@ -3,6 +3,8 @@ package world.item.housing
 import world.character.Character
 import world.item.housing.hq.HQ
 import world.item.housing.implementable.SharableHousing
+import world.util.NaturalInt
+import world.util.PositiveInt
 
 /**
  * Represents a "Luxury Penthouse" - a massive, high-status dwelling at the top of a skyscraper.
@@ -11,15 +13,15 @@ import world.item.housing.implementable.SharableHousing
 class LuxuryPenthouse(
     id: String,
     name: String,
-    value: Int = 600000, // Purchase price estimate
+    value: NaturalInt = NaturalInt(600000), // Purchase price estimate
     flavor: String,
     additionalMechanics: MutableList<String>,
-    size: Int = 25000,
+    size: NaturalInt = NaturalInt(25000),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: Int = 15000,
+    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(15000),
     isRented: Boolean,
-    override var maxOccupancy: Int = 5,
+    override var maxOccupancy: PositiveInt = PositiveInt(5),
     baseSecurityDV: Int = 21, // Expert Security
     hq: HQ? = null,
     override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
@@ -39,5 +41,5 @@ class LuxuryPenthouse(
     hq
 ),
     SharableHousing {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, 12, emptySet(), mutableListOf(), mutableSetOf())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(12), emptySet(), mutableListOf(), mutableSetOf())
 }

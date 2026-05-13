@@ -1,10 +1,12 @@
 package world.item.housing.hq.improvement
 
+import world.util.NaturalInt
+
 /**
  * An Evidence Wall allows the crew to organize clues, strings, and photos to solve complex mysteries.
  */
-class EvidenceWall(initialUpgradeLevel: Int = 0) : Improvement(
-    maxUpgradeLevel = 1,
+class EvidenceWall(initialUpgradeLevel: NaturalInt = NaturalInt(0)) : Improvement(
+    maxUpgradeLevel = NaturalInt(1),
     benefitsTable = mapOf(
         0 to "Provides a +2 bonus to Criminology, Knowledge, Deduction, Cryptography, Forgery, and " +
              "Arts checks made inside the HQ.",
@@ -14,5 +16,4 @@ class EvidenceWall(initialUpgradeLevel: Int = 0) : Improvement(
              "(Believability only) for related stories."
     ),
     initialUpgradeLevel = initialUpgradeLevel
-) {
-}
+)

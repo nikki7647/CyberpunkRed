@@ -1,10 +1,17 @@
 package world.item.housing.hq.improvement
 
+import world.util.NaturalInt
+import world.util.PositiveInt
+
 /**
  * A Garage provides secure parking and a workspace for vehicles.
  */
-class Garage(val capacity: Int, initialUpgradeLevel: Int = 0) : Improvement(
-    maxUpgradeLevel = 1,
+class Garage(
+    /** The maximum number of vehicles this garage can hold. */
+    val capacity: PositiveInt,
+    initialUpgradeLevel: NaturalInt = NaturalInt(0)
+) : Improvement(
+    maxUpgradeLevel = NaturalInt(1),
     benefitsTable = mapOf(
         0 to "As many as $capacity ground cars can park here.",
         1 to "As many as $capacity ground cars can park here. A Nomad crew member can spend one " +
@@ -12,5 +19,4 @@ class Garage(val capacity: Int, initialUpgradeLevel: Int = 0) : Improvement(
              "Ability choices, swapping out upgrades or vehicles as desired."
     ),
     initialUpgradeLevel = initialUpgradeLevel
-) {
-}
+)

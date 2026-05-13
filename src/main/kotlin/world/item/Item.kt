@@ -1,5 +1,7 @@
 package world.item
 
+import world.util.NaturalInt
+
 /**
  * Represents the base schema for all item instances in the Cyberpunk RED universe.
  * This class tracks the common attributes required for all items existing in the world.
@@ -12,7 +14,7 @@ abstract class Item(
     var name: String,
 
     /** The monetary value of the item in Eurobucks (eb). */
-    var value: Int,
+    var value: NaturalInt,
 
     /** A short description of the item to give it unique flavor in the world. */
     var flavor: String,
@@ -24,7 +26,7 @@ abstract class Item(
      * The physical size/bulk of the item. 
      * 100 represents the total volume a standard player character can comfortably carry.
      */
-    var size: Int,
+    var size: NaturalInt,
 
     /** Whether the item can be concealed while carried. */
     var isConcealable: Boolean,

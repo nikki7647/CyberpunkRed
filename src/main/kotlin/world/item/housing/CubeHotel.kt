@@ -1,6 +1,8 @@
 package world.item.housing
 
 import world.item.housing.hq.HQ
+import world.util.NaturalInt
+import world.util.PositiveInt
 
 /**
  * Represents a "Cube" - the most basic and cramped housing option in Night City.
@@ -9,15 +11,15 @@ import world.item.housing.hq.HQ
 class CubeHotel(
     id: String,
     name: String,
-    value: Int = 5000, // Purchase price estimate
+    value: NaturalInt = NaturalInt(5000), // Purchase price estimate
     flavor: String,
     additionalMechanics: MutableList<String>,
-    size: Int = 500,
+    size: NaturalInt = NaturalInt(500),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: Int = 500,
+    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(500),
     isRented: Boolean,
-    var maxOccupancy: Int = 1,
+    var maxOccupancy: PositiveInt = PositiveInt(1),
     baseSecurityDV: Int = 9, // Simple Electronic Lock
     hq: HQ? = null
 ) : Housing(
@@ -34,5 +36,5 @@ class CubeHotel(
     baseSecurityDV,
     hq
 ) {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, 1, emptySet(), mutableListOf(), mutableSetOf())
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(1), emptySet(), mutableListOf(), mutableSetOf())
 }
