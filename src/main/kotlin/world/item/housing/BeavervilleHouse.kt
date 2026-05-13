@@ -26,6 +26,7 @@ class BeavervilleHouse(
     override var maxOccupancy: PositiveInt = PositiveInt(5),
     baseSecurityDV: Int = 17, // Private corporate patrols
     hq: HQ? = null,
+    owner: Character?,
     override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
     override val tenants: SharableHousing.OccupancySet = SharableHousing.OccupancySet.create({ maxOccupancy })
 ) : Housing(
@@ -40,7 +41,8 @@ class BeavervilleHouse(
     monthlyRentOrHQMaintenance,
     isRented,
     baseSecurityDV,
-    hq
+    hq,
+    owner = owner
 ),
     SharableHousing {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(

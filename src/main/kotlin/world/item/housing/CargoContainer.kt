@@ -1,6 +1,7 @@
 package world.item.housing
 
 import kotlin.reflect.KClass
+import world.character.Character
 import world.item.housing.hq.HQ
 import world.item.housing.hq.improvement.*
 import world.util.NaturalInt
@@ -23,7 +24,8 @@ class CargoContainer(
     isRented: Boolean,
     var maxOccupancy: PositiveInt = PositiveInt(1),
     baseSecurityDV: Int = 13, // Standard Electronic Lock
-    hq: HQ? = null
+    hq: HQ? = null,
+    owner: Character?
 ) : Housing(
     id,
     name,
@@ -36,7 +38,8 @@ class CargoContainer(
     monthlyRentOrHQMaintenance,
     isRented,
     baseSecurityDV,
-    hq
+    hq,
+    owner = owner
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
         EvidenceWall::class,

@@ -1,6 +1,7 @@
 package world.item.housing
 
 import kotlin.reflect.KClass
+import world.character.Character
 import world.item.Item
 import world.item.implementable.Storage
 import world.item.housing.hq.HQ
@@ -49,7 +50,10 @@ abstract class Housing(
          * The internal volume available for storing items. Defaults to half of the building's
          * physical size.
          */
-        override var storageCapacity: NaturalInt = NaturalInt(size.value / 2)
+        override var storageCapacity: NaturalInt = NaturalInt(size.value / 2),
+
+        /** The character who currently owns or leases this property. */
+        var owner: Character?
 ) :
         Item(
                 id,
