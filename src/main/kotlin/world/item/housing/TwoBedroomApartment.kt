@@ -23,7 +23,7 @@ class TwoBedroomApartment(
     location: String,
     monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(2500),
     isRented: Boolean,
-    override var maxOccupancy: PositiveInt = PositiveInt(3),
+    override val maxOccupancy: PositiveInt = PositiveInt(3),
     baseSecurityDV: Int = 15, // Advanced Electronic Lock
     hq: HQ? = null,
     owner: Character?,

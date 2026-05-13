@@ -24,7 +24,7 @@ class CubeHotel(
     location: String,
     monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(500),
     isRented: Boolean,
-    var maxOccupancy: PositiveInt = PositiveInt(1),
+    val maxOccupancy: PositiveInt = PositiveInt(1),
     baseSecurityDV: Int = 9, // Simple Electronic Lock
     hq: HQ? = null,
     owner: Character?

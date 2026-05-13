@@ -12,7 +12,7 @@ interface SharableHousing {
      * The maximum number of people who can live here comfortably before overcrowding penalties
      * apply.
      */
-    var maxOccupancy: PositiveInt
+    val maxOccupancy: PositiveInt
 
     /**
      * A narrative description or identifier of the rental or maintenance contract.

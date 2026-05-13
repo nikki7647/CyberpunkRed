@@ -23,7 +23,7 @@ class LuxuryPenthouse(
     location: String,
     monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(15000),
     isRented: Boolean,
-    override var maxOccupancy: PositiveInt = PositiveInt(5),
+    override val maxOccupancy: PositiveInt = PositiveInt(5),
     baseSecurityDV: Int = 21, // Expert Security
     hq: HQ? = null,
     owner: Character?,

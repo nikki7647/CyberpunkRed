@@ -23,7 +23,7 @@ class BeavervilleHouse(
     location: String,
     monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(5000),
     isRented: Boolean,
-    override var maxOccupancy: PositiveInt = PositiveInt(5),
+    override val maxOccupancy: PositiveInt = PositiveInt(5),
     baseSecurityDV: Int = 17, // Private corporate patrols
     hq: HQ? = null,
     owner: Character?,

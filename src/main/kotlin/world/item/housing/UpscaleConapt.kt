@@ -23,7 +23,7 @@ class UpscaleConapt(
     location: String,
     monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(7500),
     isRented: Boolean,
-    override var maxOccupancy: PositiveInt = PositiveInt(4),
+    override val maxOccupancy: PositiveInt = PositiveInt(4),
     baseSecurityDV: Int = 17, // High-Security Biometric
     hq: HQ? = null,
     owner: Character?,

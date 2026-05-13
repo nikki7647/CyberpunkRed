@@ -22,7 +22,7 @@ class CargoContainer(
     location: String,
     monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(1000),
     isRented: Boolean,
-    var maxOccupancy: PositiveInt = PositiveInt(1),
+    val maxOccupancy: PositiveInt = PositiveInt(1),
     baseSecurityDV: Int = 13, // Standard Electronic Lock
     hq: HQ? = null,
     owner: Character?
