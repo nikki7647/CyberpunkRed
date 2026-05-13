@@ -15,7 +15,7 @@ class RentReduction(
 ) : Improvement(
     maxUpgradeLevel = NaturalInt(originalMaxOccupancy.value),
     benefitsTable = (0..originalMaxOccupancy.value).associateWith { level ->
-        val baseBenefit = "Refer to the HOUSING_CATEGORIES table with the current housing class " +
+        val baseBenefit = "Refer to the $HOUSING_CATEGORIES table with the current housing class " +
                 "to calculate the new rent. This improvement treats the cost of rent as if it were one " +
                 "category lower (Cube Hotel rent drops to 100eb.). If the housing is not rented, " +
                 "this provides no benefit. If the current rent is already lower than the new reduced " +

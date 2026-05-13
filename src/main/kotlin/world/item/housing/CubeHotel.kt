@@ -1,6 +1,10 @@
 package world.item.housing
 
+import kotlin.reflect.KClass
 import world.item.housing.hq.HQ
+import world.item.housing.hq.improvement.EvidenceWall
+import world.item.housing.hq.improvement.Improvement
+import world.item.housing.hq.improvement.RentReduction
 import world.util.NaturalInt
 import world.util.PositiveInt
 
@@ -36,5 +40,11 @@ class CubeHotel(
     baseSecurityDV,
     hq
 ) {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(1), emptySet(), mutableListOf(), mutableSetOf())
+    override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
+        EvidenceWall::class,
+        RentReduction::class
+    )
+    override val maxImprovements: NaturalInt = NaturalInt(1)
+
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, mutableListOf(), mutableSetOf())
 }

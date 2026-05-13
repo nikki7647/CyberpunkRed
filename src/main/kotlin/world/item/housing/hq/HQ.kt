@@ -14,12 +14,6 @@ class HQ(
         /** The housing property this HQ represents. */
         val housing: Housing,
 
-        /** The maximum number of HQ improvements this property can support. */
-        val maxImprovements: NaturalInt,
-
-        /** The types of improvements allowed in this specific HQ. */
-        val allowedTypes: Set<KClass<out Improvement>>,
-
         /** Initial list of improvements. */
         initialImprovements: MutableList<Improvement>,
 
@@ -27,10 +21,10 @@ class HQ(
         val crew: MutableSet<Character>,
 ) {
     init {
-        require(initialImprovements.size <= maxImprovements.value) {
-            "Cannot initialize HQ: initial improvements (${initialImprovements.size}) exceeds max improvements ($maxImprovements)"
+        require(initialImprovements.size <= housing.maxImprovements.value) {
+            "Cannot initialize HQ: initial improvements (${initialImprovements.size}) exceeds max improvements (${housing.maxImprovements})"
         }
-        require(initialImprovements.all { it::class in allowedTypes }) {
+        require(initialImprovements.all { it::class in housing.allowedImprovementTypes }) {
             "Cannot initialize HQ: initial list contains improvements not allowed in this HQ type"
         }
     }
@@ -47,11 +41,11 @@ class HQ(
      * @return true if added successfully, false if capacity or type restrictions are violated.
      */
     fun addImprovement(improvement: Improvement): Boolean {
-        if (_improvements.size >= maxImprovements.value) {
+        if (_improvements.size >= housing.maxImprovements.value) {
             return false
         }
 
-        if (improvement::class !in allowedTypes) {
+        if (improvement::class !in housing.allowedImprovementTypes) {
             return false
         }
 

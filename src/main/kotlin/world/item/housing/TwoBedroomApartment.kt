@@ -1,7 +1,9 @@
 package world.item.housing
 
+import kotlin.reflect.KClass
 import world.character.Character
 import world.item.housing.hq.HQ
+import world.item.housing.hq.improvement.*
 import world.item.housing.implementable.SharableHousing
 import world.util.NaturalInt
 import world.util.PositiveInt
@@ -41,5 +43,18 @@ class TwoBedroomApartment(
     hq
 ),
     SharableHousing {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(6), emptySet(), mutableListOf(), mutableSetOf())
+    override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
+        EvidenceWall::class,
+        RentReduction::class,
+        Medbay::class,
+        Garage::class,
+        MoraleBoost::class,
+        Workstation::class,
+        Workshop::class,
+        Lockup::class,
+        ServerRoom::class
+    )
+    override val maxImprovements: NaturalInt = NaturalInt(5)
+
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, mutableListOf(), mutableSetOf())
 }

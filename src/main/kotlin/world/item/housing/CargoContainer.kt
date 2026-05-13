@@ -1,6 +1,8 @@
 package world.item.housing
 
+import kotlin.reflect.KClass
 import world.item.housing.hq.HQ
+import world.item.housing.hq.improvement.*
 import world.util.NaturalInt
 import world.util.PositiveInt
 
@@ -36,5 +38,12 @@ class CargoContainer(
     baseSecurityDV,
     hq
 ) {
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, NaturalInt(3), emptySet(), mutableListOf(), mutableSetOf())
+    override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
+        EvidenceWall::class,
+        RentReduction::class,
+        Medbay::class
+    )
+    override val maxImprovements: NaturalInt = NaturalInt(2)
+
+    protected override fun generateNewHQForSelf(): HQ = HQ(this, mutableListOf(), mutableSetOf())
 }

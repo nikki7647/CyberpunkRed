@@ -1,8 +1,10 @@
 package world.item.housing
 
+import kotlin.reflect.KClass
 import world.item.Item
 import world.item.implementable.Storage
 import world.item.housing.hq.HQ
+import world.item.housing.hq.improvement.Improvement
 import world.util.NaturalInt
 
 /**
@@ -61,6 +63,15 @@ abstract class Housing(
         location
         ),
         Storage {
+    /**
+     * The types of improvements allowed in this specific housing category.
+     */
+    abstract val allowedImprovementTypes: Set<KClass<out Improvement>>
+
+    /**
+     * The maximum number of HQ improvements this property can support.
+     */
+    abstract val maxImprovements: NaturalInt
 
     /**
      * Converts this housing property into an HQ. If an HQ already exists, does nothing and returns false.
