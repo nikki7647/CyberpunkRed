@@ -46,15 +46,12 @@ abstract class Improvement(
 
     /**
      * Attempts to upgrade the improvement.
-     * @return true if the upgrade was successful, false if the maximum level has already been
-     * reached.
+     * @throws IllegalStateException if the maximum upgrade level has already been reached.
      */
-    fun upgrade(): Boolean {
-        return if (upgradeLevel.value < maxUpgradeLevel.value) {
-            upgradeLevel = NaturalInt(upgradeLevel.value + 1)
-            true
-        } else {
-            false
+    fun upgrade() {
+        check(upgradeLevel.value < maxUpgradeLevel.value) {
+            "Cannot upgrade ${this::class.simpleName}: Maximum upgrade level (${maxUpgradeLevel.value}) has already been reached."
         }
+        upgradeLevel = NaturalInt(upgradeLevel.value + 1)
     }
 }
