@@ -27,6 +27,9 @@ class HQ(
         require(initialImprovements.all { it::class in housing.allowedImprovementTypes }) {
             "Cannot initialize HQ: initial list contains improvements not allowed in this HQ type"
         }
+        require(initialImprovements.map { it::class }.distinct().size == initialImprovements.size) {
+            "Cannot initialize HQ: duplicate improvement types provided"
+        }
     }
 
     /** Private backing field for HQ improvements. */
@@ -38,25 +41,32 @@ class HQ(
 
     /**
      * Adds an improvement to the HQ.
-     * @return true if added successfully, false if capacity or type restrictions are violated.
+     * @throws IllegalStateException if capacity or duplication restrictions are violated.
+     * @throws IllegalArgumentException if the improvement type is not allowed for this housing.
      */
-    fun addImprovement(improvement: Improvement): Boolean {
-        if (_improvements.size >= housing.maxImprovements.value) {
-            return false
+    fun addImprovement(improvement: Improvement) {
+        check(_improvements.size < housing.maxImprovements.value) {
+            "Cannot add improvement: HQ has reached its maximum capacity of ${housing.maxImprovements.value} improvements."
         }
 
-        if (improvement::class !in housing.allowedImprovementTypes) {
-            return false
+        check(_improvements.none { it::class == improvement::class }) {
+            "Cannot add improvement: This HQ already contains a ${improvement::class.simpleName}."
         }
 
-        return _improvements.add(improvement)
+        require(improvement::class in housing.allowedImprovementTypes) {
+            "Cannot add improvement: ${improvement::class.simpleName} is not allowed in this type of housing (${housing::class.simpleName})."
+        }
+
+        _improvements.add(improvement)
     }
 
     /**
      * Removes an improvement from the HQ.
-     * @return true if found and removed, false otherwise.
+     * @throws IllegalStateException if the improvement was not found.
      */
-    fun removeImprovement(improvement: Improvement): Boolean {
-        return _improvements.remove(improvement)
+    fun removeImprovement(improvement: Improvement) {
+        check(_improvements.remove(improvement)) {
+            "Cannot remove improvement: ${improvement::class.simpleName} was not found in this HQ."
+        }
     }
 }

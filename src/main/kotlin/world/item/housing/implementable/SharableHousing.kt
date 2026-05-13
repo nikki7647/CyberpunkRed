@@ -54,14 +54,18 @@ interface SharableHousing {
         }
 
         override fun add(element: Character): Boolean {
-            if (innerSet.size >= limitProvider().value && !innerSet.contains(element)) return false
+            if (!innerSet.contains(element)) {
+                check(innerSet.size < limitProvider().value) {
+                    "Cannot add tenant: Housing has reached its maximum occupancy of ${limitProvider().value}."
+                }
+            }
             return innerSet.add(element)
         }
 
         override fun addAll(elements: Collection<Character>): Boolean {
-            val newElements = elements.filter { !innerSet.contains(it) }.toSet()
-            if (innerSet.size + newElements.size > limitProvider().value) {
-                return false
+            val newElementsCount = elements.count { !innerSet.contains(it) }
+            check(innerSet.size + newElementsCount <= limitProvider().value) {
+                "Cannot add all tenants: Adding $newElementsCount characters would exceed the limit of ${limitProvider().value} (Current: ${innerSet.size})."
             }
             return innerSet.addAll(elements)
         }

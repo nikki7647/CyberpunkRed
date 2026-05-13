@@ -78,13 +78,12 @@ abstract class Housing(
     abstract val maxImprovements: NaturalInt
 
     /**
-     * Converts this housing property into an HQ. If an HQ already exists, does nothing and returns false.
-     * @return true if the property was successfully converted, false otherwise.
+     * Converts this housing property into an HQ.
+     * @throws IllegalStateException if an HQ already exists for this property.
      */
-    fun convertToHQ(): Boolean {
-        if (hq != null) return false
+    fun convertToHQ() {
+        check(hq == null) { "Cannot convert to HQ: Property already has an HQ functionality." }
         hq = generateNewHQForSelf()
-        return true
     }
 
     /**
