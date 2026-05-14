@@ -37,7 +37,7 @@ object GeminiClient {
 
     private val API_URL: String
         get() = "https://generativelanguage.googleapis.com/v1beta/models/" +
-                "gemini-2.5-flash:generateContent?key=$API_KEY"
+                "gemini-flash-latest:generateContent?key=$API_KEY"
 
     private val mapper =
             jacksonObjectMapper()
@@ -249,14 +249,22 @@ object GeminiClient {
             If the player takes damage, gains items, or the state changes, 
             mention it clearly in your narration.
             
-            CRITICAL MECHANICAL RULE:
-            Use the square-bracket tags (e.g., [ROLL_SKILL], [TIME_PASSED], 
-            [PROPOSE_SKILL_CHOICES], [PURCHASE], [EDDIES]) for ALL game mechanics. 
-            **CRITICAL**: These tags must be output as PLAIN TEXT in your response. 
-            DO NOT use `print()`, DO NOT use Python/JSON code blocks, and 
-            DO NOT attempt to call any functions.
-            **ECONOMY RULE**: Never use both [EDDIES] and [PURCHASE] for the same event. 
-            Use [PURCHASE] for deliberate transactions and [EDDIES] for looting/rewards only.
+            CRITICAL MECHANICAL RULE (TOOLS):
+            Use the provided TOOLS (e.g., `roll_skill`, `roll_stat`, `contested_roll`, 
+            `propose_skill_choices`) for all skill-based and stat-based checks. 
+            Do NOT narrate the outcome of a roll in the same turn you call the tool.
+            Wait for the system to provide the result.
+            
+            CRITICAL MECHANICAL RULE (TAGS):
+            For state-only changes where no tool exists, use square-bracket tags:
+            - `[TIME_PASSED: X]` (Minutes)
+            - `[PURCHASE: {JSON}]` (Transactions)
+            - `[EDDIES: +/-X]` (Loot/Rewards)
+            - `[HP: +/-X]` (Damage/Healing)
+            - `[HUMANITY: +/-X]` (Therapy/Trauma)
+            - `[EQUIP_ARMOR: Name]`, `[INSTALL_CYBERWARE: Name]`, etc.
+            
+            **ECONOMY RULE**: Never use both [EDDIES] and [PURCHASE] for the same event.
         """.trimIndent()
 
         val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))
@@ -283,7 +291,7 @@ object GeminiClient {
         contents.addAll(scrubbedHistory)
         contents.add(currentTurn)
 
-        val tools = emptyList<Map<String, Any>>()
+        val tools = ToolRegistry.getToolDefinitions()
 
         while (true) {
             val requestBody =
@@ -291,6 +299,18 @@ object GeminiClient {
                             "systemInstruction" to mapOf("parts" to systemParts),
                             "contents" to contents,
                             "tools" to tools,
+                            "generationConfig" to mapOf(
+                                "temperature" to 0.7,
+                                "topP" to 0.95,
+                                "topK" to 40,
+                                "maxOutputTokens" to 2048,
+                                "responseMimeType" to "text/plain"
+                            ),
+                            "tool_config" to mapOf(
+                                "function_calling_config" to mapOf(
+                                    "mode" to "AUTO"
+                                )
+                            ),
                             "safetySettings" to
                                     listOf(
                                             mapOf(
@@ -345,62 +365,101 @@ object GeminiClient {
                         }
 
                 val rootNode = mapper.readTree(bodyString)
-                val partsNode =
-                        rootNode.path("candidates").get(0)?.path("content")?.path("parts")?.get(0)
+                val contentNode = rootNode.path("candidates").get(0)?.path("content")
+                val parts = contentNode?.path("parts")
 
-                if (partsNode == null) {
-                    println("\n[Debug] API Response Body: $bodyString")
+                if (parts == null || parts.isEmpty) {
                     return "Error: Could not parse response from Gemini. Check terminal for raw response."
                 }
 
-                if (partsNode.has("text")) {
-                    var finalResponseText = partsNode.path("text").asText()
+                val modelParts = mutableListOf<Map<String, Any>>()
+                var hasFunctionCall = false
+                var textNarration = ""
+                var printedTextLength = 0
 
-                    if (!skipTagProcessing) {
-                        // Extract time passed and update GameState
-                        finalResponseText =
-                                TimeManager.extractAndUpdateTime(finalResponseText, gameState)
+                for (part in parts) {
+                    val partMap = mapper.convertValue(part, Map::class.java) as MutableMap<String, Any>
+                    
+                    if (part.has("text")) {
+                        val text = part.path("text").asText()
+                        textNarration += text
+                    }
+                    
+                    if (part.has("functionCall")) {
+                        hasFunctionCall = true
+                    }
+                    
+                    modelParts.add(partMap)
+                }
 
-                        // Extract other state changes (Armor, Humanity, Eddies, HP, Skills)
-                        val stateResult =
-                                StateManager.extractAndUpdateState(finalResponseText, gameState)
-                        finalResponseText = stateResult.first
-                        val systemResponse = stateResult.second
+                // Add model's contribution to context
+                contents.add(mutableMapOf("role" to "model", "parts" to modelParts))
 
-                        // Append model's response to contents
-                        contents.add(
-                                mutableMapOf(
-                                        "role" to "model",
-                                        "parts" to listOf(mapOf("text" to finalResponseText))
-                                )
-                        )
-
-                        if (systemResponse != null) {
-                            contents.add(
-                                    mutableMapOf(
-                                            "role" to "user",
-                                            "parts" to listOf(mapOf("text" to systemResponse))
-                                    )
-                            )
-                            continue // Loop back and send the roll results to Gemini
+                if (hasFunctionCall) {
+                    // Print any flavor text the model provided leading up to the tool call
+                    if (textNarration.length > printedTextLength) {
+                        val delta = textNarration.substring(printedTextLength).trim()
+                        if (delta.isNotEmpty()) {
+                            println("\n[DM]: $delta")
                         }
-                    } else {
-                        // Append model's response to contents without processing tags
-                        contents.add(
-                                mutableMapOf(
-                                        "role" to "model",
-                                        "parts" to listOf(mapOf("text" to finalResponseText))
-                                )
-                        )
+                        printedTextLength = textNarration.length
                     }
 
-                    // Persist the entire turn to history
-                    conversationHistory.clear()
-                    conversationHistory.addAll(contents)
-                    return finalResponseText
-                } else {
-                    return "Error: Unhandled response format."
+                    val responseParts = mutableListOf<Map<String, Any>>()
+                    for (part in modelParts) {
+                        if (part.containsKey("functionCall")) {
+                            @Suppress("UNCHECKED_CAST")
+                            val call = part["functionCall"] as Map<String, Any>
+                            val name = call["name"] as String
+                            @Suppress("UNCHECKED_CAST")
+                            val args = call["args"] as Map<String, Any>
+                            
+                            println("\n[System] AI invoked tool: $name($args)")
+                            val result = StateManager.handleToolCall(name, args, gameState)
+                            println("[System] Tool Result: $result")
+                            
+                            responseParts.add(mapOf(
+                                "functionResponse" to mapOf(
+                                    "name" to name,
+                                    "response" to mapOf("name" to name, "content" to result)
+                                )
+                            ))
+                        }
+                    }
+                    contents.add(mutableMapOf("role" to "user", "parts" to responseParts))
+                    continue // Loop back to Gemini with tool results
                 }
+
+                // If we reach here, we have a final text narration (possibly with leftover tags)
+                var finalResponseText = textNarration
+
+                if (!skipTagProcessing && finalResponseText.isNotEmpty()) {
+                    // Extract time passed and update GameState
+                    finalResponseText =
+                            TimeManager.extractAndUpdateTime(finalResponseText, gameState)
+
+                    // Extract other state changes (Armor, Humanity, Eddies, HP, Skills)
+                    val stateResult =
+                            StateManager.extractAndUpdateState(finalResponseText, gameState)
+                    finalResponseText = stateResult.first
+                    val systemResponse = stateResult.second
+
+                    if (systemResponse != null) {
+                        contents.add(
+                                mutableMapOf(
+                                        "role" to "user",
+                                        "parts" to listOf(mapOf("text" to systemResponse))
+                                )
+                        )
+                        continue // Loop back and send the roll results to Gemini
+                    }
+                }
+
+                // Persist the entire turn to history
+                conversationHistory.clear()
+                conversationHistory.addAll(contents)
+                val finalDelta = textNarration.substring(printedTextLength).trim()
+                return finalDelta
             } catch (e: Exception) {
                 return "Network Exception: ${e.message}"
             }

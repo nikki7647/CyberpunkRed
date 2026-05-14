@@ -182,44 +182,9 @@ class StateManager {
             skillRegex.findAll(cleanText).forEach { match ->
                 val skillName = match.groupValues[1].trim()
                 val dv = match.groupValues[2].toInt()
-
-                val skill = Skill.fromString(skillName)
-                if (skill != null) {
-                    val (total, breakdown) = gameState.player.rollSkill(skill)
-                    val isSuccess = total >= dv
-                    val outcome = if (isSuccess) "Success" else "Failure"
-
-                    val rollResultStr = "[System] Player rolled ${skill.name} against DV $dv. " +
-                            "$breakdown. Outcome: $outcome. Narrate the result."
-                    println("\n$rollResultStr")
-
-                    if (systemPrompt == null) {
-                        systemPrompt = rollResultStr
-                    } else {
-                        systemPrompt += "\n" + rollResultStr
-                    }
-                } else {
-                    println(
-                            "\n[System Warning] Hallucinated skill requested: '$skillName'. " +
-                                    "Using fallback roll."
-                    )
-                    val fallbackBase = (5..14).random() // Reasonable fallback base (stat + skill)
-                    val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(fallbackBase)
-
-                    val isSuccess = total >= dv
-                    val outcome = if (isSuccess) "Success" else "Failure"
-
-                    val rollResultStr = "[System] Player rolled $skillName against DV $dv. " +
-                            "FallbackBase($fallbackBase) + $breakdown = $total. " +
-                            "Outcome: $outcome. Narrate the result."
-                    println("\n$rollResultStr")
-
-                    if (systemPrompt == null) {
-                        systemPrompt = rollResultStr
-                    } else {
-                        systemPrompt += "\n" + rollResultStr
-                    }
-                }
+                val result = executeSkillRoll(skillName, dv, gameState)
+                println("\n$result")
+                systemPrompt = if (systemPrompt == null) result else "$systemPrompt\n$result"
                 cleanText = cleanText.replace(match.value, "")
             }
 
@@ -228,25 +193,9 @@ class StateManager {
             statRegex.findAll(cleanText).forEach { match ->
                 val statName = match.groupValues[1].trim()
                 val dv = match.groupValues[2].toInt()
-
-                val stat = Stat.fromString(statName)
-                if (stat != null) {
-                    val (total, breakdown) = gameState.player.rollStat(stat)
-                    val isSuccess = total >= dv
-                    val outcome = if (isSuccess) "Success" else "Failure"
-
-                    val rollResultStr = "[System] Player rolled raw ${stat.name} against DV $dv. " +
-                            "$breakdown. Outcome: $outcome. Narrate the result."
-                    println("\n$rollResultStr")
-
-                    if (systemPrompt == null) {
-                        systemPrompt = rollResultStr
-                    } else {
-                        systemPrompt += "\n" + rollResultStr
-                    }
-                } else {
-                    println("\n[System Warning] Unknown stat requested: '$statName'.")
-                }
+                val result = executeStatRoll(statName, dv, gameState)
+                println("\n$result")
+                systemPrompt = if (systemPrompt == null) result else "$systemPrompt\n$result"
                 cleanText = cleanText.replace(match.value, "")
             }
 
@@ -311,28 +260,9 @@ class StateManager {
                 val playerSkillName = match.groupValues[1].trim()
                 val npcSkillName = match.groupValues[2].trim()
                 val npcBase = match.groupValues[3].toInt()
-
-                val skill = Skill.fromString(playerSkillName)
-                if (skill != null) {
-                    val (playerTotal, playerBreakdown) = gameState.player.rollSkill(skill)
-                    val (npcTotal, npcDiceBreakdown) = DiceRollUtil.roll1d10ForCheck(npcBase)
-
-                    val winner = if (playerTotal > npcTotal) "Player" else "NPC"
-                    val npcBreakdown =
-                            "NPC $npcSkillName Base($npcBase) + $npcDiceBreakdown = $npcTotal"
-
-                    val resultStr = "[System] Contested Roll: Player ($playerSkillName) rolled " +
-                            "$playerTotal ($playerBreakdown) vs. NPC ($npcSkillName) rolled " +
-                            "$npcTotal ($npcBreakdown). Winner: $winner. (Defender wins ties). " +
-                            "Narrate the outcome."
-                    println("\n$resultStr")
-                    systemPrompt =
-                            if (systemPrompt == null) resultStr else "$systemPrompt\n$resultStr"
-                } else {
-                    println(
-                            "\n[System Warning] Unknown player skill in contested roll: $playerSkillName"
-                    )
-                }
+                val result = executeContestedRoll(playerSkillName, npcSkillName, npcBase, gameState)
+                println("\n$result")
+                systemPrompt = if (systemPrompt == null) result else "$systemPrompt\n$result"
                 cleanText = cleanText.replace(match.value, "")
             }
 
@@ -352,7 +282,7 @@ class StateManager {
                             com.fasterxml.jackson.core.type.TypeReference<List<SkillChoice>>() {}
                         val choices: List<SkillChoice> = mapper.readValue(jsonContent, typeRef)
                         
-                        gameState.pendingSkillChoices = choices
+                        executeSkillChoices(choices, gameState)
                         
                         // Try to find the actual closing tag bracket if it exists to clean up properly
                         val actualTagEndIndex = content.indexOf(']', lastBracket + 1)
@@ -370,6 +300,83 @@ class StateManager {
             }
 
             return Pair(cleanText.trim(), systemPrompt)
+        }
+
+        /**
+         * Dispatches a tool call from the AI to the appropriate engine logic.
+         */
+        fun handleToolCall(toolName: String, args: Map<String, Any>, gameState: GameState): String {
+            return when (toolName) {
+                "roll_skill" -> {
+                    val skill = args["skill_name"] as? String ?: return "Error: Missing skill_name"
+                    val dv = (args["dv"] as? Number)?.toInt() ?: return "Error: Missing dv"
+                    executeSkillRoll(skill, dv, gameState)
+                }
+                "roll_stat" -> {
+                    val stat = args["stat_name"] as? String ?: return "Error: Missing stat_name"
+                    val dv = (args["dv"] as? Number)?.toInt() ?: return "Error: Missing dv"
+                    executeStatRoll(stat, dv, gameState)
+                }
+                "contested_roll" -> {
+                    val pSkill = args["player_skill"] as? String ?: return "Error: Missing player_skill"
+                    val nSkill = args["npc_skill"] as? String ?: return "Error: Missing npc_skill"
+                    val nBase = (args["npc_base"] as? Number)?.toInt() ?: return "Error: Missing npc_base"
+                    executeContestedRoll(pSkill, nSkill, nBase, gameState)
+                }
+                "propose_skill_choices" -> {
+                    val choicesRaw = args["choices"] as? List<Map<String, Any>> ?: return "Error: Missing choices"
+                    val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
+                    val choices = choicesRaw.map { mapper.convertValue(it, SkillChoice::class.java) }
+                    executeSkillChoices(choices, gameState)
+                }
+                else -> "Error: Unknown tool '$toolName'"
+            }
+        }
+
+        private fun executeSkillRoll(skillName: String, dv: Int, gameState: GameState): String {
+            val skill = Skill.fromString(skillName)
+            return if (skill != null) {
+                val (total, breakdown) = gameState.player.rollSkill(skill)
+                val isSuccess = total >= dv
+                val outcome = if (isSuccess) "Success" else "Failure"
+                "[System] Player rolled ${skill.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+            } else {
+                val fallbackBase = (5..14).random()
+                val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(fallbackBase)
+                val isSuccess = total >= dv
+                val outcome = if (isSuccess) "Success" else "Failure"
+                "[System] Player rolled hallucinated skill '$skillName' against DV $dv. FallbackBase($fallbackBase) + $breakdown = $total. Outcome: $outcome. Narrate the result."
+            }
+        }
+
+        private fun executeStatRoll(statName: String, dv: Int, gameState: GameState): String {
+            val stat = Stat.fromString(statName)
+            return if (stat != null) {
+                val (total, breakdown) = gameState.player.rollStat(stat)
+                val isSuccess = total >= dv
+                val outcome = if (isSuccess) "Success" else "Failure"
+                "[System] Player rolled raw ${stat.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+            } else {
+                "Error: Unknown stat '$statName'"
+            }
+        }
+
+        private fun executeContestedRoll(pSkill: String, nSkill: String, nBase: Int, gameState: GameState): String {
+            val skill = Skill.fromString(pSkill)
+            return if (skill != null) {
+                val (playerTotal, playerBreakdown) = gameState.player.rollSkill(skill)
+                val (npcTotal, npcDiceBreakdown) = DiceRollUtil.roll1d10ForCheck(nBase)
+                val winner = if (playerTotal > npcTotal) "Player" else "NPC"
+                val npcBreakdown = "NPC $nSkill Base($nBase) + $npcDiceBreakdown = $npcTotal"
+                "[System] Contested Roll: Player ($pSkill) rolled $playerTotal ($playerBreakdown) vs. NPC ($nSkill) rolled $npcTotal ($npcBreakdown). Winner: $winner. (Defender wins ties). Narrate the outcome."
+            } else {
+                "Error: Unknown skill '$pSkill'"
+            }
+        }
+
+        private fun executeSkillChoices(choices: List<SkillChoice>, gameState: GameState): String {
+            gameState.pendingSkillChoices = choices
+            return "[System] Presented skill choices to the player. Waiting for selection."
         }
     }
 }

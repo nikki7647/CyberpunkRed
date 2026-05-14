@@ -35,7 +35,9 @@ fun main(args: Array<String>) {
                     "The game has just started. Describe my surroundings in " +
                             "The Afterlife bar and ask what I want to do."
             )
-    println("\n[DM]: $opening\n")
+    if (opening.isNotEmpty()) {
+        println("\n[DM]: $opening\n")
+    }
 
     // Game Loop
     while (true) {
@@ -59,7 +61,9 @@ fun main(args: Array<String>) {
             }
 
             val response = GeminiClient.sendPrompt(gameState, currentInput)
-            println("\n[DM]: $response")
+            if (response.isNotEmpty()) {
+                println("\n[DM]: $response")
+            }
 
             // 2. Process Mid-Turn Handshake Interruptions (e.g., Skill Choices)
             currentInput = processInterruptions(gameState, scanner)

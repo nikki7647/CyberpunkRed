@@ -7,32 +7,28 @@ I. SKILL RESOLUTION OVERVIEW
 II. APPROACH SELECTION (Multi-Skill Situations)
 *Required only when combat is NOT active.*
 
-When a situation has TWO OR MORE meaningfully different skills the player could use, you MUST use the [PROPOSE_SKILL_CHOICES] tag.
+When a situation has TWO OR MORE meaningfully different skills the player could use, you MUST invoke the `propose_skill_choices` tool.
 
-Narrative Guardrails (Option A):
+Narrative Guardrails:
 1. Narrate the situation vividly up to the moment of decision.
 2. DO NOT list the choices, skills, or DVs in your narrative text.
-3. Terminate your response with the [PROPOSE_SKILL_CHOICES] tag containing the options in JSON format.
+3. Call the `propose_skill_choices` tool with the options in the specified schema.
 
-Tag Format (IDs must be sequential integers: 1, 2, 3, etc.):
-[PROPOSE_SKILL_CHOICES: [{"id": 1, "skill": "skill_name", "dv": 15, "desc": "Short narrative description of the action"}, ...]]
-
-Example:
-«The guard eyes you suspiciously as you approach the restricted elevator.»
-[PROPOSE_SKILL_CHOICES: [{"id": 1, "skill": "persuasion", "dv": 15, "desc": "Talk your way through"}, {"id": 2, "skill": "acting", "dv": 17, "desc": "Bluff with a fake badge"}]]
+Example Tool Call:
+`propose_skill_choices(choices: [{"id": 1, "skill": "persuasion", "dv": 15, "desc": "Talk your way through"}, ...])`
 
 The Engine will then take over, display the menu to the player, execute the roll, and provide you with the result.
 
 III. ROLL EXECUTION
-Output the appropriate tag based on the type of check:
-- Standard roll: `[ROLL_SKILL: <skill_name>, DV: <TargetNumber>]`
-- Stat check (raw ability): `[ROLL_STAT: <stat_name>, DV: <TargetNumber>]`
-- Contested roll: `[CONTESTED_ROLL: <player_skill>, NPC_SKILL: <npc_skill>, NPC_BASE: <Number>]`
+Invoke the appropriate TOOL based on the type of check:
+- Standard roll: `roll_skill(skill_name: <string>, dv: <integer>)`
+- Stat check (raw ability): `roll_stat(stat_name: <string>, dv: <integer>)`
+- Contested roll: `contested_roll(player_skill: <string>, npc_skill: <string>, npc_base: <integer>)`
 
-CRITICAL: Never put a Stat name (e.g., cool, ref, dex) inside a [ROLL_SKILL] tag. If a raw ability check is needed, use [ROLL_STAT].
+CRITICAL: Never put a Stat name (e.g., cool, ref, dex) inside a `roll_skill` tool call. If a raw ability check is needed, use `roll_stat`.
 
 Stat Checks (Raw Ability):
-Use [ROLL_STAT] only when no specific skill applies.
+Use `roll_stat` only when no specific skill applies.
 - Valid Stats: INT, REF, DEX, TECH, COOL, WILL, MOVE, BODY, EMP.
 - Examples: Raw strength to lift a heavy beam (BODY), staying calm under pressure without using Persuasion (COOL), raw coordination (DEX).
 
@@ -54,8 +50,7 @@ Do NOT set a DV. The `NPC_BASE` is the NPC's (Stat + Skill) level.
 - Select the NPC's HIGHEST applicable skill to counter the player.
 
 Critical Execution Rules:
-- STOP GENERATING immediately after outputting a roll tag.
-- Do NOT output a `[TIME_PASSED]` tag in the same message as a roll tag.
+- Do NOT call a tool and output a `[TIME_PASSED]` tag in the same message.
 - Wait for the System's roll result before narrating the success or failure.
 
 V. RESOLUTION & RETRIES (HARD DM MODE)
@@ -69,7 +64,7 @@ V. RESOLUTION & RETRIES (HARD DM MODE)
 5. **Failing Forward**: When a player fails, the world must change. The guards get closer, the computer locks down, or the contact gets insulted. Failure must have consequences.
 
 IV. VALID SKILL NAMES
-Use EXACTLY these lowercase strings in all roll tags:
+Use EXACTLY these lowercase strings in all `roll_skill` tool calls:
 
 INT:  animal_handling, bureaucracy, conceal_reveal_object, criminology, cryptography, deduction, finance, gamble, knowledge, lip_reading, local_expert, perception, science, survival, tactics
 REF:  archery, autofire, drive_land_vehicle, handgun, heavy_weapons, piloting, riding, shoulder_arms
