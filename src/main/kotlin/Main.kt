@@ -1,11 +1,13 @@
 import world.GameState
 import engine.GeminiClient
+import engine.core.GameEngine
 import engine.handler.HandlerRegistry
 import java.util.Scanner
 
 fun main(args: Array<String>) {
     val gameState = GameState()
     val scanner = Scanner(System.`in`)
+    val gameEngine = GameEngine(gameState)
 
     if (args.contains("--debug")) {
         GeminiClient.isDebugMode = true
@@ -29,15 +31,7 @@ fun main(args: Array<String>) {
 
     // Initial prompt to start the scene
     println("[DM] Generating initial scene...")
-    val opening =
-            GeminiClient.sendPrompt(
-                    gameState,
-                    "The game has just started. Describe my surroundings in " +
-                            "The Afterlife bar and ask what I want to do."
-            )
-    if (opening.isNotEmpty()) {
-        println("\n[DM]: $opening\n")
-    }
+    gameEngine.processTurn("The game has just started. Describe my surroundings in The Afterlife bar and ask what I want to do.")
 
     // Game Loop
     while (true) {
@@ -54,16 +48,7 @@ fun main(args: Array<String>) {
 
         var currentInput: String? = input
         while (currentInput != null) {
-            if (currentInput == input) {
-                println("\n[DM is thinking...]")
-            } else {
-                println("\n[DM is processing the result...]")
-            }
-
-            val response = GeminiClient.sendPrompt(gameState, currentInput)
-            if (response.isNotEmpty()) {
-                println("\n[DM]: $response")
-            }
+            gameEngine.processTurn(currentInput)
 
             // 2. Process Mid-Turn Handshake Interruptions (e.g., Skill Choices)
             currentInput = processInterruptions(gameState, scanner)

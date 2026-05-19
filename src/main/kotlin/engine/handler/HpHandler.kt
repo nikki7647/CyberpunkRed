@@ -18,7 +18,7 @@ object HpHandler : InterruptionHandler {
                 "This is a permanent Game Over."
         
         println("\n[System] flatlined. FLATLINED. FLATLINED...")
-        val response = GeminiClient.sendPrompt(gameState, demisePrompt, skipTagProcessing = true)
+        val response = GeminiClient.sendSystemFollowUp(demisePrompt, gameState).text
         
         println("\n[DM]: $response")
         println("\n==================================================")

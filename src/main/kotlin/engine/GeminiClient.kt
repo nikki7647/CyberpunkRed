@@ -1,6 +1,7 @@
 package engine
 
 import engine.tool.ToolRegistry
+import engine.core.GeminiResponse
 import world.GameState
 import world.character.Stat
 import com.fasterxml.jackson.databind.DeserializationFeature
@@ -194,17 +195,8 @@ object GeminiClient {
         }
     }
 
-
-    fun sendPrompt(
-            gameState: GameState,
-            userInput: String,
-            isRetry: Boolean = false,
-            skipTagProcessing: Boolean = false
-    ): String {
-        checkAndUploadUpdates(File("src/rules"))
-
-        val systemInstructionText =
-                """
+    private fun getSystemInstructionText(gameState: GameState): String {
+        return """
             You are a Dungeon Master for a Cyberpunk Red tabletop RPG.
             Maintain the gritty, dangerous tone of Night City.
             
@@ -267,203 +259,146 @@ object GeminiClient {
             
             **ECONOMY RULE**: Never use both [EDDIES] and [PURCHASE] for the same event.
         """.trimIndent()
+    }
 
-        val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))
-
+    fun sendPrompt(userInput: String, gameState: GameState, isRetry: Boolean = false): GeminiResponse {
         val userParts = mutableListOf<Map<String, Any>>()
         bundledFileUri?.let { userParts.add(mapOf("fileData" to it)) }
         userParts.add(mapOf("text" to userInput))
+        
+        return executeApiCall(listOf(mapOf("role" to "user", "parts" to userParts)), gameState, isRetry)
+    }
+    
+    fun sendSystemFollowUp(systemInput: String, gameState: GameState): GeminiResponse {
+        val userParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInput))
+        return executeApiCall(listOf(mapOf("role" to "user", "parts" to userParts)), gameState)
+    }
+    
+    fun sendToolResults(toolResultsMap: Map<String, String>, gameState: GameState): GeminiResponse {
+        val responseParts = mutableListOf<Map<String, Any>>()
+        for ((name, result) in toolResultsMap) {
+            responseParts.add(mapOf(
+                "functionResponse" to mapOf(
+                    "name" to name,
+                    "response" to mapOf("name" to name, "content" to result)
+                )
+            ))
+        }
+        return executeApiCall(listOf(mapOf("role" to "user", "parts" to responseParts)), gameState)
+    }
 
-        val currentTurn = mutableMapOf<String, Any>("role" to "user", "parts" to userParts)
+    private fun executeApiCall(
+        newTurns: List<Map<String, Any>>,
+        gameState: GameState,
+        isRetry: Boolean = false
+    ): GeminiResponse {
+        checkAndUploadUpdates(File("src/rules"))
+        
+        val systemInstructionText = getSystemInstructionText(gameState)
+        val systemParts = mutableListOf<Map<String, Any>>(mapOf("text" to systemInstructionText))
 
-        // Scrub history to remove fileData attachments from old turns
-        val scrubbedHistory =
-                conversationHistory
-                        .map { turn ->
-                            val role = turn["role"] as String
-                            @Suppress("UNCHECKED_CAST")
-                            val parts = turn["parts"] as List<Map<String, Any>>
-                            val cleanParts = parts.filter { !it.containsKey("fileData") }
-                            mutableMapOf<String, Any>("role" to role, "parts" to cleanParts)
-                        }
-                        .toMutableList()
+        val scrubbedHistory = conversationHistory.map { turn ->
+            val role = turn["role"] as String
+            @Suppress("UNCHECKED_CAST")
+            val parts = turn["parts"] as List<Map<String, Any>>
+            val cleanParts = parts.filter { !it.containsKey("fileData") }
+            mutableMapOf<String, Any>("role" to role, "parts" to cleanParts)
+        }.toMutableList()
 
         val contents = mutableListOf<MutableMap<String, Any>>()
         contents.addAll(scrubbedHistory)
-        contents.add(currentTurn)
+        
+        // Add new turns to contents and history
+        for (turn in newTurns) {
+            val turnMap = turn.toMutableMap()
+            contents.add(turnMap)
+            conversationHistory.add(turnMap)
+        }
 
         val tools = ToolRegistry.getToolDefinitions()
 
-        while (true) {
-            val requestBody =
-                    mutableMapOf(
-                            "systemInstruction" to mapOf("parts" to systemParts),
-                            "contents" to contents,
-                            "tools" to tools,
-                            "generationConfig" to mapOf(
-                                "temperature" to 0.7,
-                                "topP" to 0.95,
-                                "topK" to 40,
-                                "maxOutputTokens" to 2048,
-                                "responseMimeType" to "text/plain"
-                            ),
-                            "tool_config" to mapOf(
-                                "function_calling_config" to mapOf(
-                                    "mode" to "AUTO"
-                                )
-                            ),
-                            "safetySettings" to
-                                    listOf(
-                                            mapOf(
-                                                    "category" to "HARM_CATEGORY_HARASSMENT",
-                                                    "threshold" to "BLOCK_NONE"
-                                            ),
-                                            mapOf(
-                                                    "category" to "HARM_CATEGORY_HATE_SPEECH",
-                                                    "threshold" to "BLOCK_NONE"
-                                            ),
-                                            mapOf(
-                                                    "category" to "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                                                    "threshold" to "BLOCK_NONE"
-                                            ),
-                                            mapOf(
-                                                    "category" to "HARM_CATEGORY_DANGEROUS_CONTENT",
-                                                    "threshold" to "BLOCK_NONE"
-                                            )
-                                    ),
-                            "generationConfig" to
-                                    mapOf("temperature" to 0.7, "maxOutputTokens" to 2000)
-                    )
+        val requestBody = mutableMapOf(
+            "systemInstruction" to mapOf("parts" to systemParts),
+            "contents" to contents,
+            "tools" to tools,
+            "generationConfig" to mapOf(
+                "temperature" to 0.7,
+                "topP" to 0.95,
+                "topK" to 40,
+                "maxOutputTokens" to 2048,
+                "responseMimeType" to "text/plain"
+            ),
+            "tool_config" to mapOf(
+                "function_calling_config" to mapOf("mode" to "AUTO")
+            ),
+            "safetySettings" to listOf(
+                mapOf("category" to "HARM_CATEGORY_HARASSMENT", "threshold" to "BLOCK_NONE"),
+                mapOf("category" to "HARM_CATEGORY_HATE_SPEECH", "threshold" to "BLOCK_NONE"),
+                mapOf("category" to "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold" to "BLOCK_NONE"),
+                mapOf("category" to "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold" to "BLOCK_NONE")
+            )
+        )
 
-            val jsonBody = mapper.writeValueAsString(requestBody)
+        val jsonBody = mapper.writeValueAsString(requestBody)
+        val request = Request.Builder()
+            .url(API_URL)
+            .header("Content-Type", "application/json")
+            .post(jsonBody.toRequestBody("application/json".toMediaType()))
+            .build()
 
-            val request =
-                    Request.Builder()
-                            .url(API_URL)
-                            .header("Content-Type", "application/json")
-                            .post(jsonBody.toRequestBody("application/json".toMediaType()))
-                            .build()
-
-            try {
-                val bodyString =
-                        client.newCall(request).execute().use { response ->
-                            if (!response.isSuccessful) {
-                                val errorBody = response.body?.string() ?: "No error body"
-                                if (!isRetry &&
-                                                (response.code == 400 ||
-                                                        response.code == 403 ||
-                                                        response.code == 404)
-                                ) {
-                                    println(
-                                            "[DM] API returned ${response.code} (File Expired/Missing). Re-uploading rules and retrying..."
-                                    )
-                                    uploadAllRules(File("src/rules"))
-                                    return sendPrompt(gameState, userInput, isRetry = true)
-                                }
-                                return "API Call Failed: ${response.code}\n$errorBody"
-                            }
-                            response.body?.string() ?: return "Empty response"
+        try {
+            val bodyString = client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    val errorBody = response.body?.string() ?: "No error body"
+                    if (!isRetry && (response.code == 400 || response.code == 403 || response.code == 404)) {
+                        println("[DM] API returned ${response.code} (File Expired/Missing). Re-uploading rules and retrying...")
+                        uploadAllRules(File("src/rules"))
+                        // Need to backtrack history for retry
+                        for (i in 0 until newTurns.size) {
+                            conversationHistory.removeAt(conversationHistory.size - 1)
                         }
-
-                val rootNode = mapper.readTree(bodyString)
-                val contentNode = rootNode.path("candidates").get(0)?.path("content")
-                val parts = contentNode?.path("parts")
-
-                if (parts == null || parts.isEmpty) {
-                    return "Error: Could not parse response from Gemini. Check terminal for raw response."
+                        return executeApiCall(newTurns, gameState, isRetry = true)
+                    }
+                    return GeminiResponse("API Call Failed: ${response.code}\n$errorBody", emptyList())
                 }
-
-                val modelParts = mutableListOf<Map<String, Any>>()
-                var hasFunctionCall = false
-                var textNarration = ""
-                var printedTextLength = 0
-
-                for (part in parts) {
-                    val partMap = mapper.convertValue(part, Map::class.java) as MutableMap<String, Any>
-                    
-                    if (part.has("text")) {
-                        val text = part.path("text").asText()
-                        textNarration += text
-                    }
-                    
-                    if (part.has("functionCall")) {
-                        hasFunctionCall = true
-                    }
-                    
-                    modelParts.add(partMap)
-                }
-
-                // Add model's contribution to context
-                contents.add(mutableMapOf("role" to "model", "parts" to modelParts))
-
-                if (hasFunctionCall) {
-                    // Print any flavor text the model provided leading up to the tool call
-                    if (textNarration.length > printedTextLength) {
-                        val delta = textNarration.substring(printedTextLength).trim()
-                        if (delta.isNotEmpty()) {
-                            println("\n[DM]: $delta")
-                        }
-                        printedTextLength = textNarration.length
-                    }
-
-                    val responseParts = mutableListOf<Map<String, Any>>()
-                    for (part in modelParts) {
-                        if (part.containsKey("functionCall")) {
-                            @Suppress("UNCHECKED_CAST")
-                            val call = part["functionCall"] as Map<String, Any>
-                            val name = call["name"] as String
-                            @Suppress("UNCHECKED_CAST")
-                            val args = call["args"] as Map<String, Any>
-                            
-                            println("\n[System] AI invoked tool: $name($args)")
-                            val result = StateManager.handleToolCall(name, args, gameState)
-                            println("[System] Tool Result: $result")
-                            
-                            responseParts.add(mapOf(
-                                "functionResponse" to mapOf(
-                                    "name" to name,
-                                    "response" to mapOf("name" to name, "content" to result)
-                                )
-                            ))
-                        }
-                    }
-                    contents.add(mutableMapOf("role" to "user", "parts" to responseParts))
-                    continue // Loop back to Gemini with tool results
-                }
-
-                // If we reach here, we have a final text narration (possibly with leftover tags)
-                var finalResponseText = textNarration
-
-                if (!skipTagProcessing && finalResponseText.isNotEmpty()) {
-                    // Extract time passed and update GameState
-                    finalResponseText =
-                            TimeManager.extractAndUpdateTime(finalResponseText, gameState)
-
-                    // Extract other state changes (Armor, Humanity, Eddies, HP, Skills)
-                    val stateResult =
-                            StateManager.extractAndUpdateState(finalResponseText, gameState)
-                    finalResponseText = stateResult.first
-                    val systemResponse = stateResult.second
-
-                    if (systemResponse != null) {
-                        contents.add(
-                                mutableMapOf(
-                                        "role" to "user",
-                                        "parts" to listOf(mapOf("text" to systemResponse))
-                                )
-                        )
-                        continue // Loop back and send the roll results to Gemini
-                    }
-                }
-
-                // Persist the entire turn to history
-                conversationHistory.clear()
-                conversationHistory.addAll(contents)
-                val finalDelta = textNarration.substring(printedTextLength).trim()
-                return finalDelta
-            } catch (e: Exception) {
-                return "Network Exception: ${e.message}"
+                response.body?.string() ?: return GeminiResponse("Empty response", emptyList())
             }
+
+            val rootNode = mapper.readTree(bodyString)
+            val contentNode = rootNode.path("candidates").get(0)?.path("content")
+            val parts = contentNode?.path("parts")
+
+            if (parts == null || parts.isEmpty) {
+                return GeminiResponse("Error: Could not parse response from Gemini. Check terminal for raw response.", emptyList())
+            }
+
+            val modelParts = mutableListOf<Map<String, Any>>()
+            var textNarration = ""
+            val toolCalls = mutableListOf<engine.core.ToolCall>()
+
+            for (part in parts) {
+                val partMap = mapper.convertValue(part, Map::class.java) as MutableMap<String, Any>
+                
+                if (part.has("text")) {
+                    textNarration += part.path("text").asText()
+                }
+                
+                if (part.has("functionCall")) {
+                    val callNode = part.path("functionCall")
+                    val name = callNode.path("name").asText()
+                    val argsNode = callNode.path("args")
+                    val argsMap = mapper.convertValue(argsNode, Map::class.java) as Map<String, Any>
+                    toolCalls.add(engine.core.ToolCall(name, argsMap))
+                }
+                
+                modelParts.add(partMap)
+            }
+
+            conversationHistory.add(mutableMapOf("role" to "model", "parts" to modelParts))
+            return GeminiResponse(textNarration.trim(), toolCalls)
+
+        } catch (e: Exception) {
+            return GeminiResponse("Network Exception: ${e.message}", emptyList())
         }
     }
 }

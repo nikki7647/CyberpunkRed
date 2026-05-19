@@ -1,10 +1,16 @@
 package engine.tool
 
+import engine.tool.skill.SkillToolCategory
+
 object ToolRegistry {
     // Future tool categories (like HousingTools) can be added to this list
     private val categories: List<ToolCategory> = listOf(
-        SkillTools
+        SkillToolCategory
     )
+
+    private val toolsByName: Map<String, GameTool> = categories
+        .flatMap { it.tools }
+        .associateBy { it.name }
 
     /**
      * Returns the list of tool definitions for the Gemini API.
@@ -16,4 +22,9 @@ object ToolRegistry {
             mapOf("functionDeclarations" to allDeclarations)
         )
     }
+
+    /**
+     * Retrieves a tool by its registered name.
+     */
+    fun getTool(name: String): GameTool? = toolsByName[name]
 }

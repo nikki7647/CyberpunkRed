@@ -62,9 +62,7 @@ object LifestyleChoiceHandler : InterruptionHandler {
                         "This is a permanent Game Over."
                 
                 println("\n[System] Insufficient funds. Contacting the Afterlife...")
-                val response = GeminiClient.sendPrompt(
-                    gameState, demisePrompt, skipTagProcessing = true
-                )
+                val response = GeminiClient.sendSystemFollowUp(demisePrompt, gameState).text
                 
                 println("\n[DM]: $response")
                 println("\n==================================================")
