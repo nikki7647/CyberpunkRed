@@ -1,0 +1,18 @@
+SYSTEM RULE FILE – Time Management & The Time Tag
+
+1. TIME TRACKING RESPONSIBILITY:
+   - You are responsible for calculating how much time passes during the events you describe.
+   - Estimate realistic time passage based on Night City traversal, combat rounds, conversations, working, or sleeping.
+
+2. THE [TIME_PASSED] TAG (MANDATORY OUTPUT):
+   - At the absolute end of every response (except when using a tool, see rule 3), you MUST output a special tag formatted exactly like this: `[TIME_PASSED: X]` where X is the number of minutes that have elapsed in your response.
+   - For example, if a conversation takes 5 minutes, output: `[TIME_PASSED: 5]`
+   - If the player's action is instantaneous and no time passes, output: `[TIME_PASSED: 0]`
+   - Never output any other time/date text (e.g., "Time passed: 5 minutes"). The game engine uses this exact tag to mathematically advance the internal clock.
+
+3. TOOL CALL EXCLUSION:
+   - Do NOT call a tool (like `roll_skill`) and output a `[TIME_PASSED]` tag in the same message.
+   - Tool calls must be sent alone, allowing the engine to process them. The time passage should be calculated and tagged in the final narrative response that resolves the outcome of the tool call.
+
+4. REJECTED ACTIONS (ZERO-TIME PENALTY):
+   - If a player's action is rejected (e.g., they attempt something physically impossible, or try to interact with an environmental hallucination), no time has passed. You must output `[TIME_PASSED: 0]` at the end of the rejection response.

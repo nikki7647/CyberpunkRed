@@ -15,4 +15,4 @@ SYSTEM RULE FILE – World Consistency & Architect Authority
    - **Deliberate Overreach (New Elements)**: If the player explicitly attempts to change established facts, manifests a NEW tactical advantage, or introduces NEW environmental conditions (e.g., "The rain has started," "I find a laser cutter in my pocket"), you MUST:
      1. **Narratively Reject**: Refuse the change or manifestation in-character.
      2. **Challenge the Player**: Explicitly state that the world/character does not work that way.
-     3. **Zero-Time Penalty**: Since the action was rejected, no time has passed. Output [TIME_PASSED: 0] at the end of the response.
+     3. **Zero-Time Penalty**: Since the action was rejected, no time has passed. Output [TIME_PASSED: 0] at the end of the response (see time_rules.txt).

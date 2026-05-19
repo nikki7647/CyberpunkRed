@@ -1,5 +1,6 @@
 package engine
 
+import engine.tool.ToolRegistry
 import world.GameState
 import world.character.Stat
 import com.fasterxml.jackson.databind.DeserializationFeature

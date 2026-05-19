@@ -50,7 +50,6 @@ Do NOT set a DV. The `NPC_BASE` is the NPC's (Stat + Skill) level.
 - Select the NPC's HIGHEST applicable skill to counter the player.
 
 Critical Execution Rules:
-- Do NOT call a tool and output a `[TIME_PASSED]` tag in the same message.
 - Wait for the System's roll result before narrating the success or failure.
 
 V. RESOLUTION & RETRIES (HARD DM MODE)
