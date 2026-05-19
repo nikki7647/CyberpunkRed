@@ -4,9 +4,10 @@ import kotlin.reflect.KClass
 import world.character.Character
 import world.item.Item
 import world.item.implementable.Storage
-import world.item.housing.hq.HQ
-import world.item.housing.hq.improvement.Improvement
+import world.item.housing.improvement.Improvement
 import world.util.NaturalInt
+import world.util.PositiveInt
+import world.item.housing.implementable.CorpOwnedHousing
 
 /**
  * Represents a housing instance in the world. Extends Item to allow it to be part of the world
@@ -28,23 +29,23 @@ abstract class Housing(
         location: String,
 
         /**
-         * The monthly cost required for rent or the ongoing maintenance of an HQ. If this housing
-         * is corporate-owned (implements CorpOwnedHousing), this value should typically be 0 or
-         * heavily discounted depending on the contract.
+         * The maximum number of people who can live here comfortably before overcrowding penalties
+         * apply.
          */
-        var monthlyRentOrHQMaintenance: NaturalInt,
+        val maxOccupancy: PositiveInt,
+
+        /**
+         * The monthly cost required for rent or the ongoing maintenance of improvements.
+         * If the housing is owned (not rented) and has no improvements, the cost is 0.
+         * For corporate-owned housing, see `monthlyCostCorpOwned` instead.
+         */
+        var monthlyRentOrMaintenance: NaturalInt,
 
         /** Whether the property is currently being rented (true) or is owned (false). */
         var isRented: Boolean,
 
-
         /** The base Difficulty Value (DV) required to bypass the property's security systems. */
         var baseSecurityDV: Int,
-
-        /**
-         * The Headquarters functionality for this property, if designated as an HQ.
-         */
-        var hq: HQ?,
 
         /**
          * The internal volume available for storing items. Defaults to half of the building's
@@ -67,28 +68,140 @@ abstract class Housing(
         location
         ),
         Storage {
+
+    /** Private backing field for tenants. */
+    private val _tenants: MutableSet<Character> = mutableSetOf()
+
+    /** A read-only view of the current tenants. */
+    val tenants: Set<Character>
+        get() = _tenants
+
+    /** Private backing field for storage. */
+    private val _storage: MutableSet<Item> = mutableSetOf()
+
+    /** A read-only view of the current stored items. */
+    val storage: Set<Item>
+        get() = _storage
+
+    /**
+     * Checks if this housing instance is corporate-owned.
+     */
+    fun isCorpOwned(): Boolean = this is CorpOwnedHousing
+
+    /**
+     * Calculates the total monthly cost of this housing based on ownership and improvements.
+     *
+     * Logic:
+     * - If the housing is corporate-owned ([CorpOwnedHousing]), it returns the corporate contract cost ([CorpOwnedHousing.monthlyCostCorpOwned]).
+     * - If the housing is rented, or if it is fully owned but has installed improvements, it returns the standard [monthlyRentOrMaintenance] cost.
+     * - If the housing is fully owned (not rented) and has no improvements, there is no monthly cost (returns 0).
+     */
+    fun getMonthlyCost(): NaturalInt {
+        if (this is CorpOwnedHousing) {
+            return this.monthlyCostCorpOwned
+        }
+        return if (isRented || improvements.isNotEmpty()) {
+            monthlyRentOrMaintenance
+        } else {
+            NaturalInt(0)
+        }
+    }
+
+    /** Private backing field for improvements. */
+    private val _improvements: MutableList<Improvement> = mutableListOf()
+
+    /** A read-only view of the currently installed improvements. */
+    val improvements: List<Improvement>
+        get() = _improvements
+
     /**
      * The types of improvements allowed in this specific housing category.
      */
     abstract val allowedImprovementTypes: Set<KClass<out Improvement>>
 
     /**
-     * The maximum number of HQ improvements this property can support.
+     * The maximum number of improvements this property can support.
      */
     abstract val maxImprovements: NaturalInt
 
     /**
-     * Converts this housing property into an HQ.
-     * @throws IllegalStateException if an HQ already exists for this property.
+     * Adds an improvement to the housing.
+     * @throws IllegalStateException if capacity or duplication restrictions are violated.
+     * @throws IllegalArgumentException if the improvement type is not allowed for this housing.
      */
-    fun convertToHQ() {
-        check(hq == null) { "Cannot convert to HQ: Property already has an HQ functionality." }
-        hq = generateNewHQForSelf()
+    fun addImprovement(improvement: Improvement) {
+        check(_improvements.size < maxImprovements.value) {
+            "Cannot add improvement: Housing has reached its maximum capacity of ${maxImprovements.value} improvements."
+        }
+
+        check(_improvements.none { it::class == improvement::class }) {
+            "Cannot add improvement: This housing already contains a ${improvement::class.simpleName}."
+        }
+
+        require(improvement::class in allowedImprovementTypes) {
+            "Cannot add improvement: ${improvement::class.simpleName} is not allowed in this type of housing (${this::class.simpleName})."
+        }
+
+        _improvements.add(improvement)
     }
 
     /**
-     * Creates a new HQ instance configured specifically for this housing type.
-     * @return A newly initialized HQ instance.
+     * Removes an improvement from the housing.
+     * @throws IllegalStateException if the improvement was not found.
      */
-    protected abstract fun generateNewHQForSelf(): HQ
+    fun removeImprovement(improvement: Improvement) {
+        check(_improvements.remove(improvement)) {
+            "Cannot remove improvement: ${improvement::class.simpleName} was not found in this housing."
+        }
+    }
+
+    /**
+     * Adds a character as a tenant.
+     * @throws IllegalStateException if capacity restrictions are violated.
+     */
+    fun addTenent(character: Character) {
+        check(_tenants.size < maxOccupancy.value) {
+            "Cannot add tenant: Housing has reached its maximum capacity of ${maxOccupancy.value} tenants."
+        }
+        _tenants.add(character)
+    }
+
+    /**
+     * Removes a character from the tenants.
+     */
+    fun removeTenent(character: Character) {
+        _tenants.remove(character)
+    }
+
+    /**
+     * Removes all tenants from the housing.
+     */
+    fun removeAllTenents() {
+        _tenants.clear()
+    }
+
+    /**
+     * Stores an item in the housing.
+     * @throws IllegalStateException if the new item exceeds the storage capacity or is already in storage.
+     */
+    fun storeItem(item: Item) {
+        check(!_storage.contains(item)) {
+            "Cannot store item: ${item.name} is already in storage."
+        }
+        val currentSize = _storage.sumOf { it.size.value }
+        check(currentSize + item.size.value <= storageCapacity.value) {
+            "Cannot store item: Not enough storage capacity. (Current: $currentSize, Item: ${item.size.value}, Capacity: ${storageCapacity.value})"
+        }
+        _storage.add(item)
+    }
+
+    /**
+     * Removes an item from storage.
+     * @throws IllegalStateException if the item was not found.
+     */
+    fun removeItem(item: Item) {
+        check(_storage.remove(item)) {
+            "Cannot remove item: ${item.name} was not found in storage."
+        }
+    }
 }

@@ -2,10 +2,9 @@ package world.item.housing
 
 import kotlin.reflect.KClass
 import world.character.Character
-import world.item.housing.hq.HQ
-import world.item.housing.hq.improvement.EvidenceWall
-import world.item.housing.hq.improvement.Improvement
-import world.item.housing.hq.improvement.RentReduction
+import world.item.housing.improvement.EvidenceWall
+import world.item.housing.improvement.Improvement
+import world.item.housing.improvement.RentReduction
 import world.util.NaturalInt
 import world.util.PositiveInt
 
@@ -22,11 +21,10 @@ class CubeHotel(
     size: NaturalInt = NaturalInt(500),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(500),
+    monthlyRentOrMaintenance: NaturalInt = NaturalInt(500),
     isRented: Boolean,
-    val maxOccupancy: PositiveInt = PositiveInt(1),
+    maxOccupancy: PositiveInt = PositiveInt(1),
     baseSecurityDV: Int = 9, // Simple Electronic Lock
-    hq: HQ? = null,
     owner: Character?
 ) : Housing(
     id,
@@ -37,10 +35,10 @@ class CubeHotel(
     size,
     descriptors,
     location,
-    monthlyRentOrHQMaintenance,
+    maxOccupancy,
+    monthlyRentOrMaintenance,
     isRented,
     baseSecurityDV,
-    hq,
     owner = owner
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
@@ -48,6 +46,4 @@ class CubeHotel(
         RentReduction::class
     )
     override val maxImprovements: NaturalInt = NaturalInt(1)
-
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, mutableListOf(), mutableSetOf())
 }

@@ -1,12 +1,12 @@
-package world.item.housing.hq.improvement
+package world.item.housing.improvement
 
 import world.item.housing.*
 import world.util.NaturalInt
 import world.util.PositiveInt
 
 /**
- * The Rent Reduction Improvement gives edgerunners who live in their HQ a break on the rent.
- * It also allows for expanding the occupancy of the HQ by adding additional beds through upgrades.
+ * The Rent Reduction Improvement gives edgerunners who live in their property a break on the rent.
+ * It also allows for expanding the occupancy of the property by adding additional beds through upgrades.
  */
 class RentReduction(
     /** The original maximum occupancy the housing unit had before improvements. */
@@ -14,19 +14,7 @@ class RentReduction(
     initialUpgradeLevel: NaturalInt = NaturalInt(0)
 ) : Improvement(
     maxUpgradeLevel = NaturalInt(originalMaxOccupancy.value),
-    benefitsTable = (0..originalMaxOccupancy.value).associateWith { level ->
-        val baseBenefit = "Refer to the $HOUSING_CATEGORIES table with the current housing class " +
-                "to calculate the new rent. This improvement treats the cost of rent as if it were one " +
-                "category lower (Cube Hotel rent drops to 100eb.). If the housing is not rented, " +
-                "this provides no benefit. If the current rent is already lower than the new reduced " +
-                "rent, keep the lower value."
-        if (level == 0) {
-            baseBenefit
-        } else {
-            "$baseBenefit Adds space for $level additional tenant(s) without increasing " +
-                    "the housing cost."
-        }
-    },
+    benefitsTable = Improvement.RENT_REDUCTION_BENEFITS(originalMaxOccupancy),
     initialUpgradeLevel = initialUpgradeLevel
 ) {
 

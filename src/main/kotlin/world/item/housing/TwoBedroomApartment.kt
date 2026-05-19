@@ -2,9 +2,7 @@ package world.item.housing
 
 import kotlin.reflect.KClass
 import world.character.Character
-import world.item.housing.hq.HQ
-import world.item.housing.hq.improvement.*
-import world.item.housing.implementable.SharableHousing
+import world.item.housing.improvement.*
 import world.util.NaturalInt
 import world.util.PositiveInt
 
@@ -21,14 +19,11 @@ class TwoBedroomApartment(
     size: NaturalInt = NaturalInt(5000),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(2500),
+    monthlyRentOrMaintenance: NaturalInt = NaturalInt(2500),
     isRented: Boolean,
-    override val maxOccupancy: PositiveInt = PositiveInt(3),
+    maxOccupancy: PositiveInt = PositiveInt(3),
     baseSecurityDV: Int = 15, // Advanced Electronic Lock
-    hq: HQ? = null,
-    owner: Character?,
-    override var monthlyRentOrHQMaintenanceContract: String = "Standard Rental Agreement",
-    override val tenants: SharableHousing.OccupancySet = SharableHousing.OccupancySet.create({ maxOccupancy })
+    owner: Character?
 ) : Housing(
     id,
     name,
@@ -38,13 +33,12 @@ class TwoBedroomApartment(
     size,
     descriptors,
     location,
-    monthlyRentOrHQMaintenance,
+    maxOccupancy,
+    monthlyRentOrMaintenance,
     isRented,
     baseSecurityDV,
-    hq,
     owner = owner
-),
-    SharableHousing {
+) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
         EvidenceWall::class,
         RentReduction::class,
@@ -57,6 +51,4 @@ class TwoBedroomApartment(
         ServerRoom::class
     )
     override val maxImprovements: NaturalInt = NaturalInt(5)
-
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, mutableListOf(), mutableSetOf())
 }

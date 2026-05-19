@@ -2,8 +2,7 @@ package world.item.housing
 
 import kotlin.reflect.KClass
 import world.character.Character
-import world.item.housing.hq.HQ
-import world.item.housing.hq.improvement.*
+import world.item.housing.improvement.*
 import world.util.NaturalInt
 import world.util.PositiveInt
 
@@ -20,11 +19,10 @@ class CargoContainer(
     size: NaturalInt = NaturalInt(1000),
     descriptors: MutableList<String>,
     location: String,
-    monthlyRentOrHQMaintenance: NaturalInt = NaturalInt(1000),
+    monthlyRentOrMaintenance: NaturalInt = NaturalInt(1000),
     isRented: Boolean,
-    val maxOccupancy: PositiveInt = PositiveInt(1),
+    maxOccupancy: PositiveInt = PositiveInt(1),
     baseSecurityDV: Int = 13, // Standard Electronic Lock
-    hq: HQ? = null,
     owner: Character?
 ) : Housing(
     id,
@@ -35,10 +33,10 @@ class CargoContainer(
     size,
     descriptors,
     location,
-    monthlyRentOrHQMaintenance,
+    maxOccupancy,
+    monthlyRentOrMaintenance,
     isRented,
     baseSecurityDV,
-    hq,
     owner = owner
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
@@ -47,6 +45,4 @@ class CargoContainer(
         Medbay::class
     )
     override val maxImprovements: NaturalInt = NaturalInt(2)
-
-    protected override fun generateNewHQForSelf(): HQ = HQ(this, mutableListOf(), mutableSetOf())
 }
