@@ -10,7 +10,7 @@ import world.util.PositiveInt
  * Represents a "Beaverville House" - a single-family home in an exclusive corporate suburb.
  * These are typically granted by corporations to valued employees and are heavily patrolled.
  */
-class BeavervilleHouse(
+open class BeavervilleHouse(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(200000),

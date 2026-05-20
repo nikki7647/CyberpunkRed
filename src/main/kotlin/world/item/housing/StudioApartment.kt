@@ -10,7 +10,7 @@ import world.util.PositiveInt
  * Represents a "Studio Apartment" - a single-room living space with a private kitchen and bathroom.
  * The standard choice for many Solo's and Netrunners in Night City.
  */
-class StudioApartment(
+open class StudioApartment(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(60000), // Purchase price estimate

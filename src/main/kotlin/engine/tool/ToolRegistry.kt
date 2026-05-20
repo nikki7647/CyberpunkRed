@@ -1,11 +1,13 @@
 package engine.tool
 
 import engine.tool.skill.SkillToolCategory
+import engine.tool.housing.HousingToolCategory
 
 object ToolRegistry {
-    // Future tool categories (like HousingTools) can be added to this list
+    // Tool categories — add new categories here to expose them to the AI
     private val categories: List<ToolCategory> = listOf(
-        SkillToolCategory
+        SkillToolCategory,
+        HousingToolCategory
     )
 
     private val toolsByName: Map<String, GameTool> = categories

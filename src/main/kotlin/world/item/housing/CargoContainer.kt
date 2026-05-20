@@ -10,7 +10,7 @@ import world.util.PositiveInt
  * Represents a "Cargo Container" - a standard shipping container converted into a living space.
  * A step up from a Cube, providing actual living space.
  */
-class CargoContainer(
+open class CargoContainer(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(40000), // Purchase price estimate

@@ -1,0 +1,25 @@
+# HOUSING CREATION RULES
+
+Whenever a specific housing property becomes mechanically or narratively relevant in the world, you have the authority to dynamically generate and instantiate that housing object in the engine. This applies to ANY situation where a property is introduced, such as (but not limited to): when the player explores Night City, looks for a place to crash, checks local Data Pool real estate listings, or interacts with Fixers regarding property.
+
+## 1. World Instantiation vs. Ownership
+- **World-Building Tool:** The `create_housing` tool ONLY instantiates the property in the engine's global registry. It does NOT transfer ownership, and it does NOT deduct Eddies from the player.
+- **Narrative Purpose:** Use this tool to give a property narrative persistence. If the player looks at an apartment but doesn't buy it, the apartment still exists in the world registry. If they return later, it's the exact same property.
+
+## 2. Using the Housing Tools
+- **Discovery:** Always use `get_housing_templates` if you are unsure of the baseline sizes, rent prices, and purchase prices for different housing categories (e.g., CargoContainer, StudioApartment, LuxuryPenthouse).
+- **Instantiation:** Call `create_housing` whenever a new housing property becomes relevant in the game world. Examples include:
+  - The player specifically asks what properties are available for rent/purchase in an area.
+  - The player explores a new neighborhood where a specific property catches their eye.
+  - A corporate apartment is offered as part of a contract.
+  - An NPC invites the player back to their personal safehouse.
+- **Customization:** You must provide narrative flair when calling `create_housing`. Provide a unique `id`, a descriptive `name` (e.g., "The Neon Roost"), sensory `flavor`, and appropriate `descriptors`. You can also override the base `value`, `monthly_rent_or_maintenance`, and `base_security_dv` if the location justifies it (e.g., a "Combat Zone" discount).
+
+## 3. Corporate Housing
+If a Corporation offers housing to the player (or an NPC):
+- Set `is_corp_owned` to `true`.
+- Optionally provide `monthly_cost_corp_owned` (which may be significantly lower than normal rent, or even 0, if subsidized).
+- Provide `contract_conditions` (e.g., "Must remain employed by Militech", "Subject to random security sweeps").
+
+## 4. Purchasing
+- Currently, you only use `create_housing` to populate the world. If the player decides to purchase or rent the property, narrate the transaction and interaction naturally. A separate ownership tool will be implemented in the future to handle the actual Eddie transfer and inventory registration. For now, rely on your Architect Authority to narrate that they "own" it after the transaction roleplay is complete.

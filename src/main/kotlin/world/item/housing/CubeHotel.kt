@@ -12,7 +12,7 @@ import world.util.PositiveInt
  * Represents a "Cube" - the most basic and cramped housing option in Night City.
  * Typically found in Coffin Hotels.
  */
-class CubeHotel(
+open class CubeHotel(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(5000), // Purchase price estimate

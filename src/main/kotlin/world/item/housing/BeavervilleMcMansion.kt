@@ -10,7 +10,7 @@ import world.util.PositiveInt
  * Represents a "Beaverville McMansion" - an enormous suburban estate with multiple floors, 
  * a private helipad, and built-in luxury entertainment systems.
  */
-class BeavervilleMcMansion(
+open class BeavervilleMcMansion(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(500000),

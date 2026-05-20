@@ -10,7 +10,7 @@ import world.util.PositiveInt
  * Represents a "Luxury Penthouse" - a massive, high-status dwelling at the top of a skyscraper.
  * Includes multiple rooms, custom amenities, and the best security money can buy.
  */
-class LuxuryPenthouse(
+open class LuxuryPenthouse(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(600000), // Purchase price estimate

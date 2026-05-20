@@ -10,7 +10,7 @@ import world.util.PositiveInt
  * Represents a "Two-Bedroom Apartment" - a standard middle-class dwelling in Night City.
  * Offers significantly more space and privacy than a studio or container.
  */
-class TwoBedroomApartment(
+open class TwoBedroomApartment(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(100000), // Purchase price estimate

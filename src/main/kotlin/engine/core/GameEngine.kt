@@ -9,11 +9,12 @@ class GameEngine(private val gameState: GameState) {
 
     fun processTurn(input: String): String {
         var currentInput = input
+        var currentToolResults: Map<String, String>? = null
         var accumulatedNarrative = ""
         var isSystemRetry = false
 
         while (true) {
-            if (currentInput == input && !isSystemRetry) {
+            if (currentInput == input && !isSystemRetry && currentToolResults == null) {
                 println("\n[DM is thinking...]")
             } else {
                 println("\n[DM is processing the result...]")
@@ -21,11 +22,14 @@ class GameEngine(private val gameState: GameState) {
 
             val response = if (isSystemRetry) {
                 GeminiClient.sendSystemFollowUp(currentInput, gameState)
+            } else if (currentToolResults != null) {
+                GeminiClient.sendToolResults(currentToolResults, gameState)
             } else {
                 GeminiClient.sendPrompt(currentInput, gameState)
             }
             
             isSystemRetry = false
+            currentToolResults = null
 
             if (response.text.isNotEmpty()) {
                 val (cleanText, systemFollowUp) = TagProcessor.process(response.text, gameState)
@@ -51,21 +55,8 @@ class GameEngine(private val gameState: GameState) {
                     toolResultsMap[toolCall.name] = result
                 }
                 
-                val followUpResponse = GeminiClient.sendToolResults(toolResultsMap, gameState)
-                
-                if (followUpResponse.text.isNotEmpty()) {
-                    val (cleanText, systemFollowUp) = TagProcessor.process(followUpResponse.text, gameState)
-                    if (cleanText.isNotEmpty()) {
-                        println("\n[DM]: $cleanText")
-                        accumulatedNarrative += cleanText
-                    }
-                    if (systemFollowUp != null) {
-                        currentInput = systemFollowUp
-                        isSystemRetry = true
-                        continue
-                    }
-                }
-                break // We assume a tool response resolves the turn unless it tags.
+                currentToolResults = toolResultsMap
+                continue
             }
             
             break

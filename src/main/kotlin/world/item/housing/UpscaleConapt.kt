@@ -10,7 +10,7 @@ import world.util.PositiveInt
  * Represents an "Upscale Conapt" - a high-end condominium in a secure zone.
  * Features protected parking, often with roof access for air vehicles.
  */
-class UpscaleConapt(
+open class UpscaleConapt(
     id: String,
     name: String,
     value: NaturalInt = NaturalInt(85000),

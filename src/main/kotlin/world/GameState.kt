@@ -5,8 +5,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 
-
-
 data class World(
         var location: String = "Night City - The Afterlife Bar",
         var time: LocalDateTime = LocalDateTime.of(2045, 1, 2, 20, 0),
@@ -30,3 +28,4 @@ data class GameState(
         var monthsPendingLifestyle: Int = 0,
         var pendingPurchase: PurchaseRequest? = null
 )
+
