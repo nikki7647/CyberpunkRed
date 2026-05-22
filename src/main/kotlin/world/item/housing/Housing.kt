@@ -51,7 +51,7 @@ abstract class Housing(
          * The internal volume available for storing items. Defaults to half of the building's
          * physical size.
          */
-        override var storageCapacity: NaturalInt = NaturalInt(size.value / 2),
+        override val storageCapacity: NaturalInt = NaturalInt(size.value / 2),
 
         /** The character who currently owns or leases this property. */
         var owner: Character?
@@ -203,5 +203,63 @@ abstract class Housing(
         check(_storage.remove(item)) {
             "Cannot remove item: ${item.name} was not found in storage."
         }
+    }
+
+    override fun toString(): String {
+        val sb = StringBuilder()
+
+        // Header
+        sb.appendLine("Housing: \"$name\" [ID: $id]")
+        sb.appendLine("Category: ${this::class.simpleName} | Corp-Owned: ${isCorpOwned()}")
+        sb.appendLine("Location: $location")
+        sb.appendLine("Flavor: $flavor")
+
+        // Ownership & Cost
+        sb.appendLine("\n--- Ownership & Cost ---")
+        sb.appendLine("Owner: ${owner?.role ?: "None (unoccupied)"}")
+        val statusLabel = if (isRented) "Rented" else "Owned"
+        sb.appendLine("Status: $statusLabel | Monthly Rent/Maintenance: ${monthlyRentOrMaintenance.value}eb | Effective Monthly Cost: ${getMonthlyCost().value}eb")
+        sb.appendLine("Tenants: ${tenants.size} / ${maxOccupancy.value} (max occupancy)")
+
+        if (this is CorpOwnedHousing) {
+            sb.appendLine("Corp Monthly Cost: ${monthlyCostCorpOwned.value}eb")
+            if (contractConditions.isNotEmpty()) {
+                sb.appendLine("Contract Conditions: ${contractConditions.joinToString("; ")}")
+            }
+        }
+
+        // Physical
+        sb.appendLine("\n--- Physical ---")
+        sb.appendLine("Purchase Value: ${value.value}eb | Size: ${size.value} | Storage Capacity: ${storageCapacity.value}")
+        sb.appendLine("Security DV: $baseSecurityDV")
+
+        // Improvements
+        sb.appendLine("\n--- Improvements (${improvements.size} / ${maxImprovements.value} max) ---")
+        if (improvements.isEmpty()) {
+            sb.appendLine("(none installed)")
+        } else {
+            improvements.forEachIndexed { i, imp ->
+                sb.appendLine("[${i + 1}] ${imp::class.simpleName} (Level ${imp.upgradeLevel.value})")
+                sb.appendLine("    Benefit: ${imp.getBenefit()}")
+            }
+        }
+
+        val remaining = maxImprovements.value - improvements.size
+        sb.appendLine("\n--- Available Improvement Slots ---")
+        sb.appendLine("Remaining: $remaining slot(s)")
+        val allowedNames = allowedImprovementTypes.mapNotNull { it.simpleName }.sorted()
+        sb.appendLine("Allowed Types: ${allowedNames.joinToString(", ")}")
+
+        if (descriptors.isNotEmpty()) {
+            sb.appendLine("\n--- Descriptors ---")
+            sb.appendLine(descriptors.joinToString(", "))
+        }
+
+        if (additionalMechanics.isNotEmpty()) {
+            sb.appendLine("\n--- Additional Mechanics ---")
+            additionalMechanics.forEach { sb.appendLine("- $it") }
+        }
+
+        return sb.toString().trim()
     }
 }

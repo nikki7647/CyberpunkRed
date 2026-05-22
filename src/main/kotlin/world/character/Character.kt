@@ -3,6 +3,7 @@ package world.character
 import kotlin.math.ceil
 import utils.DiceRollUtil
 import world.item.ItemDatabase
+import world.item.housing.Housing
 
 data class Character(
         var role: String = "Solo",
@@ -25,7 +26,9 @@ data class Character(
         var inventory: MutableList<String> = mutableListOf(),
         var eddies: Int = 1000,
         var lifestyle: Lifestyle = Lifestyle.KIBBLE,
-        var isStabilized: Boolean = true
+        var isStabilized: Boolean = true,
+        var ownedHousings: MutableList<String> = mutableListOf(),
+        var tenantOf: Housing? = null
 ) {
     private fun getEffectiveInt(): Int = maxOf(1, stats.getStatLevel(Stat.INT) - getWoundPenalty())
     private fun getEffectiveTech(): Int =

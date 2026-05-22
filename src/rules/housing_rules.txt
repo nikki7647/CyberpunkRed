@@ -23,3 +23,26 @@ If a Corporation offers housing to the player (or an NPC):
 
 ## 4. Purchasing
 - Currently, you only use `create_housing` to populate the world. If the player decides to purchase or rent the property, narrate the transaction and interaction naturally. A separate ownership tool will be implemented in the future to handle the actual Eddie transfer and inventory registration. For now, rely on your Architect Authority to narrate that they "own" it after the transaction roleplay is complete.
+
+## 5. Reading Housing State
+- **When to call `get_housing_info`:** Call this tool whenever you need to know the current mechanical state of a specific housing object before narrating or modifying it. Examples include:
+  - The player asks about the details of a property they own or are considering.
+  - You are about to call an update tool and need to confirm the current values first.
+  - An NPC references a property and you need its current security DV, tenants, or improvements.
+  - A month has passed and you need to confirm the effective monthly cost before deducting lifestyle expenses.
+- **Do NOT guess housing state from memory.** Housing objects can change during a session (security damaged in a raid, new improvements added, ownership transferred). Always call `get_housing_info` to get the ground truth from the engine before acting on it.
+- **Indexed lists are authoritative for list edits:** `get_housing_info` returns indexed entries for `descriptors`, `additional_mechanics`, and (if corp-owned) `contract_conditions`, plus a `Snapshot Token`. Use these indices for removals.
+- **Freshness rule for index-based edits:** If you plan to remove list entries by index, you MUST call `get_housing_info` immediately before `update_housing` and carry the returned `Snapshot Token` into the update call.
+- **ID requirement:** You must know the housing's world ID to call this tool. IDs are returned by `create_housing` at instantiation time. If you do not know the ID, use `get_all_housing` to list all registered properties (to be implemented).
+
+## 6. Updating Housing State (`update_housing`)
+- **Scope:** Use `update_housing` only for housing-local mutable fields (e.g., `name`, `flavor`, `location`, `is_rented`, `base_security_dv`, `value`, `monthly_rent_or_maintenance`, list fields). Do NOT use it for cross-object invariants like ownership transfers, tenant assignment, or improvements.
+- **Atomic behavior:** Treat each `update_housing` call as all-or-nothing. If one part is invalid, nothing changes.
+- **List operation modes:** For each list field (`descriptors`, `additional_mechanics`, `contract_conditions`), choose one mode per call:
+  - `*_set` (replace full list), OR
+  - `*_add` and/or `*_remove_indices` (incremental edit)
+  - Never mix `*_set` with `*_add`/`*_remove_indices` for the same field in one call.
+- **Index removal rules:** Indices are 1-based and come from `get_housing_info`. Remove by index only with `*_remove_indices`.
+- **Snapshot requirement for removals:** Any use of `*_remove_indices` requires `snapshot_token`. If the token is stale, re-run `get_housing_info` and retry.
+- **Corp-only contract conditions:** `contract_conditions_*` fields are valid only for corp-owned housing. Do not send those keys for non-corp properties.
+- **Post-update narration rule:** After a successful `update_housing` call, narrate using the returned updated state, not prior memory.

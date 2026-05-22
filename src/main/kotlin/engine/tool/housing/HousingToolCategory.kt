@@ -6,6 +6,8 @@ import engine.tool.ToolCategory
 object HousingToolCategory : ToolCategory {
     override val tools: List<GameTool> = listOf(
         GetHousingTemplatesTool,
+        GetHousingInfoTool,
+        UpdateHousingTool,
         CreateHousingTool
     )
 

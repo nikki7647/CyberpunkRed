@@ -26,7 +26,7 @@ abstract class Item(
      * The physical size/bulk of the item. 
      * 100 represents the total volume a standard player character can comfortably carry.
      */
-    var size: NaturalInt,
+    val size: NaturalInt,
 
     /** Whether the item can be concealed while carried. */
     var isConcealable: Boolean,
