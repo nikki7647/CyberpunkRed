@@ -2,7 +2,7 @@ package engine.tool.housing
 
 import engine.tool.GameTool
 import world.GameState
-import world.HousingKeyMap
+import world.registry.HousingRegistry
 
 object GetHousingInfoTool : GameTool {
     override val name = "get_housing_info"
@@ -23,7 +23,7 @@ object GetHousingInfoTool : GameTool {
 
     override fun execute(args: Map<String, Any>, gameState: GameState): String {
         val id = args["id"] as? String ?: return "Error: Missing 'id'."
-        val housing = HousingKeyMap.get(id) ?: return "Error: No housing found with id '$id'."
+        val housing = HousingRegistry.get(id) ?: return "Error: No housing found with id '$id'."
         return HousingInfoFormatter.format(housing).text
     }
 }

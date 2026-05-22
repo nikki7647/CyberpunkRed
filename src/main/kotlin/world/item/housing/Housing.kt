@@ -12,49 +12,37 @@ import world.item.housing.implementable.CorpOwnedHousing
 /**
  * Represents a housing instance in the world. Extends Item to allow it to be part of the world
  * state and economy.
+ *
+ * @param id Unique world ID for this housing instance.
+ * @param name Display name of the property.
+ * @param value Purchase value of the property in Eurobucks.
+ * @param flavor Narrative description used by the GM layer.
+ * @param additionalMechanics Supplemental rule/mechanic notes attached to this property.
+ * @param size Physical size/bulk of the structure.
+ * @param descriptors Tags and descriptors used for flavor and filtering.
+ * @param location World location label where this property exists.
+ * @param maxOccupancy Maximum number of tenant IDs that can be assigned.
+ * @param monthlyRentOrMaintenance Monthly rent or ongoing maintenance cost.
+ * @param isRented True when this property is currently rented rather than owned.
+ * @param baseSecurityDV Base DV to bypass or breach security.
+ * @param storageCapacity Total storage volume available for item storage.
+ * @param ownerId Owning character ID, or null when unowned/unassigned.
  */
 abstract class Housing(
         id: String,
         name: String,
-        /** In the context of housing, this is often the full purchase price. */
         value: NaturalInt,
         flavor: String,
         additionalMechanics: MutableList<String>,
-        /**
-         * The physical size/bulk of the building. By default, this is 2 times the internal
-         * storageCapacity.
-         */
         size: NaturalInt,
         descriptors: MutableList<String>,
         location: String,
-
-        /**
-         * The maximum number of people who can live here comfortably before overcrowding penalties
-         * apply.
-         */
         val maxOccupancy: PositiveInt,
-
-        /**
-         * The monthly cost required for rent or the ongoing maintenance of improvements.
-         * If the housing is owned (not rented) and has no improvements, the cost is 0.
-         * For corporate-owned housing, see `monthlyCostCorpOwned` instead.
-         */
         var monthlyRentOrMaintenance: NaturalInt,
-
-        /** Whether the property is currently being rented (true) or is owned (false). */
         var isRented: Boolean,
-
-        /** The base Difficulty Value (DV) required to bypass the property's security systems. */
         var baseSecurityDV: Int,
-
-        /**
-         * The internal volume available for storing items. Defaults to half of the building's
-         * physical size.
-         */
         override val storageCapacity: NaturalInt = NaturalInt(size.value / 2),
-
-        /** The character who currently owns or leases this property. */
-        var owner: Character?
+        var ownerId: String?
 ) :
         Item(
                 id,
@@ -70,11 +58,11 @@ abstract class Housing(
         Storage {
 
     /** Private backing field for tenants. */
-    private val _tenants: MutableSet<Character> = mutableSetOf()
+    private val _tenantIds: MutableSet<String> = mutableSetOf()
 
     /** A read-only view of the current tenants. */
-    val tenants: Set<Character>
-        get() = _tenants
+    val tenantIds: Set<String>
+        get() = _tenantIds
 
     /** Private backing field for storage. */
     private val _storage: MutableSet<Item> = mutableSetOf()
@@ -159,25 +147,38 @@ abstract class Housing(
      * Adds a character as a tenant.
      * @throws IllegalStateException if capacity restrictions are violated.
      */
-    fun addTenent(character: Character) {
-        check(_tenants.size < maxOccupancy.value) {
+    fun addTenant(character: Character) {
+        check(_tenantIds.size < maxOccupancy.value) {
             "Cannot add tenant: Housing has reached its maximum capacity of ${maxOccupancy.value} tenants."
         }
-        _tenants.add(character)
+        _tenantIds.add(character.id)
     }
 
     /**
      * Removes a character from the tenants.
      */
-    fun removeTenent(character: Character) {
-        _tenants.remove(character)
+    fun removeTenant(character: Character) {
+        _tenantIds.remove(character.id)
+    }
+
+    @Deprecated("Use addTenant(character) instead.")
+    fun addTenent(characterId: String) {
+        check(_tenantIds.size < maxOccupancy.value) {
+            "Cannot add tenant: Housing has reached its maximum capacity of ${maxOccupancy.value} tenants."
+        }
+        _tenantIds.add(characterId)
+    }
+
+    @Deprecated("Use removeTenant(character) instead.")
+    fun removeTenent(characterId: String) {
+        _tenantIds.remove(characterId)
     }
 
     /**
      * Removes all tenants from the housing.
      */
     fun removeAllTenents() {
-        _tenants.clear()
+        _tenantIds.clear()
     }
 
     /**
@@ -216,10 +217,11 @@ abstract class Housing(
 
         // Ownership & Cost
         sb.appendLine("\n--- Ownership & Cost ---")
-        sb.appendLine("Owner: ${owner?.role ?: "None (unoccupied)"}")
+        sb.appendLine("Owner ID: ${ownerId ?: "None (unoccupied)"}")
         val statusLabel = if (isRented) "Rented" else "Owned"
         sb.appendLine("Status: $statusLabel | Monthly Rent/Maintenance: ${monthlyRentOrMaintenance.value}eb | Effective Monthly Cost: ${getMonthlyCost().value}eb")
-        sb.appendLine("Tenants: ${tenants.size} / ${maxOccupancy.value} (max occupancy)")
+        sb.appendLine("Tenants: ${tenantIds.size} / ${maxOccupancy.value} (max occupancy)")
+        sb.appendLine("Tenant IDs: ${if (tenantIds.isEmpty()) "(none)" else tenantIds.joinToString(", ")}")
 
         if (this is CorpOwnedHousing) {
             sb.appendLine("Corp Monthly Cost: ${monthlyCostCorpOwned.value}eb")

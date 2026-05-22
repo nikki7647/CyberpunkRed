@@ -1,14 +1,27 @@
 package world.item.housing
 
 import kotlin.reflect.KClass
-import world.character.Character
 import world.item.housing.improvement.*
 import world.util.NaturalInt
 import world.util.PositiveInt
 
 /**
- * Represents a "Beaverville McMansion" - an enormous suburban estate with multiple floors, 
+ * Represents a "Beaverville McMansion" - an enormous suburban estate with multiple floors,
  * a private helipad, and built-in luxury entertainment systems.
+ *
+ * @param id Unique world ID.
+ * @param name Property display name.
+ * @param value Purchase value.
+ * @param flavor Narrative flavor text.
+ * @param additionalMechanics Supplemental mechanics notes.
+ * @param size Physical size value.
+ * @param descriptors Descriptor tags.
+ * @param location World location label.
+ * @param monthlyRentOrMaintenance Monthly recurring cost.
+ * @param isRented Whether the property is currently rented.
+ * @param maxOccupancy Maximum tenant capacity.
+ * @param baseSecurityDV Base security DV.
+ * @param ownerId Owning character ID, or null when unassigned.
  */
 open class BeavervilleMcMansion(
     id: String,
@@ -23,7 +36,7 @@ open class BeavervilleMcMansion(
     isRented: Boolean,
     maxOccupancy: PositiveInt = PositiveInt(6),
     baseSecurityDV: Int = 21, // Expert Security
-    owner: Character?
+    ownerId: String?
 ) : Housing(
     id,
     name,
@@ -37,7 +50,7 @@ open class BeavervilleMcMansion(
     monthlyRentOrMaintenance,
     isRented,
     baseSecurityDV,
-    owner = owner
+    ownerId = ownerId
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
         EvidenceWall::class,

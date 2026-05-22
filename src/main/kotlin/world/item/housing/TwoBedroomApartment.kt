@@ -1,7 +1,6 @@
 package world.item.housing
 
 import kotlin.reflect.KClass
-import world.character.Character
 import world.item.housing.improvement.*
 import world.util.NaturalInt
 import world.util.PositiveInt
@@ -9,6 +8,20 @@ import world.util.PositiveInt
 /**
  * Represents a "Two-Bedroom Apartment" - a standard middle-class dwelling in Night City.
  * Offers significantly more space and privacy than a studio or container.
+ *
+ * @param id Unique world ID.
+ * @param name Property display name.
+ * @param value Purchase value.
+ * @param flavor Narrative flavor text.
+ * @param additionalMechanics Supplemental mechanics notes.
+ * @param size Physical size value.
+ * @param descriptors Descriptor tags.
+ * @param location World location label.
+ * @param monthlyRentOrMaintenance Monthly recurring cost.
+ * @param isRented Whether the property is currently rented.
+ * @param maxOccupancy Maximum tenant capacity.
+ * @param baseSecurityDV Base security DV.
+ * @param ownerId Owning character ID, or null when unassigned.
  */
 open class TwoBedroomApartment(
     id: String,
@@ -23,7 +36,7 @@ open class TwoBedroomApartment(
     isRented: Boolean,
     maxOccupancy: PositiveInt = PositiveInt(3),
     baseSecurityDV: Int = 15, // Advanced Electronic Lock
-    owner: Character?
+    ownerId: String?
 ) : Housing(
     id,
     name,
@@ -37,7 +50,7 @@ open class TwoBedroomApartment(
     monthlyRentOrMaintenance,
     isRented,
     baseSecurityDV,
-    owner = owner
+    ownerId = ownerId
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
         EvidenceWall::class,

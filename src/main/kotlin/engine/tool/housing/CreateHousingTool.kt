@@ -2,13 +2,13 @@ package engine.tool.housing
 
 import engine.tool.GameTool
 import world.GameState
-import world.HousingKeyMap
 import world.item.housing.HousingFactory
+import world.registry.HousingRegistry
 
 object CreateHousingTool : GameTool {
     override val name = "create_housing"
     override val description = """
-        Creates a Housing object and registers it in the world housing registry (HousingKeyMap).
+        Creates a Housing object and registers it in the world housing registry.
         This tool ONLY instantiates the property — it does NOT transfer ownership, deduct Eddies,
         or add anything to the player's inventory. Use a separate ownership tool for that.
     """.trimIndent()
@@ -79,7 +79,7 @@ object CreateHousingTool : GameTool {
         val contractConditions = args["contract_conditions"] as? List<String> ?: listOf()
 
         // Prevent duplicate IDs in the world registry
-        if (HousingKeyMap.contains(id)) {
+        if (HousingRegistry.contains(id)) {
             return "Error: A housing with ID '$id' already exists in the world registry."
         }
 
@@ -92,7 +92,7 @@ object CreateHousingTool : GameTool {
                 descriptors              = descriptors,
                 location                 = location,
                 isRented                 = isRented,
-                owner                    = null, // No owner at creation time
+                ownerId                  = null, // No owner at creation time
                 value                    = valueOverride,
                 size                     = sizeOverride,
                 monthlyRentOrMaintenance = rentOverride,
@@ -105,7 +105,7 @@ object CreateHousingTool : GameTool {
             )
 
             // Register the new housing object in the global world registry
-            HousingKeyMap.register(housing)
+            HousingRegistry.register(housing)
 
             val corpFlag = if (isCorpOwned) " [Corporate-Owned]" else ""
             "Success: Housing '$name' ($category)$corpFlag has been created and registered in the world registry with ID '$id'. " +
