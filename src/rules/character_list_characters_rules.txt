@@ -1,0 +1,28 @@
+# CHARACTER LOOKUP RULES
+
+Use the `list_characters` tool to resolve character IDs before calling character-specific state tools.
+
+## 1. Purpose
+- `list_characters` returns persisted characters and their IDs.
+- Use it when you know a character name (or part of a name) but do not know the exact ID.
+
+## 2. Parameter Usage
+- `name_contains` is optional.
+- If you have a likely name from narrative context, pass it as `name_contains` for case-insensitive substring matching.
+- If you do not have a reliable name, call `list_characters` with no filter.
+
+## 3. Required Flow for Mechanical Actions
+- Before any mechanically consequential action targeting a person (theft, combat, inventory interaction, eddies transfer, injury/death updates), resolve their ID first.
+- If one match is returned, use that ID in subsequent tools.
+- If multiple matches are returned:
+  - You may choose directly only if you are highly confident from current narrative context.
+  - If not highly confident, call `get_character_info` on the matched candidate IDs until you can confidently identify the intended character.
+  - If still not confident after checking candidate details, ask a disambiguation question.
+- If zero matches are returned, or if confidence is still insufficient after candidate `get_character_info` checks, either:
+  - create the NPC with `create_npc` if this is a newly introduced character, or
+  - ask the user for clarification.
+
+## 4. Consistency Rules
+- Never fabricate character IDs.
+- Never assume two names refer to the same character without tool confirmation.
+- Use tool-backed character state, not memory alone, before narrating consequential outcomes.

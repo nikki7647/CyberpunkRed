@@ -29,6 +29,7 @@ object CreateHousingTool : GameTool {
                 ),
                 "location"  to mapOf("type" to "string",  "description" to "Location in Night City"),
                 "is_rented" to mapOf("type" to "boolean", "description" to "True if the property is a rental; false if purchasable outright"),
+                "is_corp_owned"           to mapOf("type" to "boolean", "description" to "True if this property is corp-sponsored; false otherwise."),
 
                 // Optional constructor overrides (1:1 with Housing fields)
                 "value"                       to mapOf("type" to "integer", "description" to "Optional: override purchase price in Eurobucks"),
@@ -43,7 +44,6 @@ object CreateHousingTool : GameTool {
                 ),
 
                 // Optional corporate configuration
-                "is_corp_owned"           to mapOf("type" to "boolean", "description" to "Optional: true if this property is corp-sponsored"),
                 "monthly_cost_corp_owned" to mapOf("type" to "integer", "description" to "Optional: monthly cost under the corporate contract"),
                 "contract_conditions"     to mapOf(
                     "type" to "array",
@@ -51,7 +51,7 @@ object CreateHousingTool : GameTool {
                     "description" to "Optional: narrative obligations/conditions of the corporate contract"
                 )
             ),
-            "required" to listOf("id", "category", "name", "flavor", "descriptors", "location", "is_rented")
+            "required" to listOf("id", "category", "name", "flavor", "descriptors", "location", "is_rented", "is_corp_owned")
         )
     }
 
@@ -74,7 +74,7 @@ object CreateHousingTool : GameTool {
         val additionalMechanics = args["additional_mechanics"] as? List<String> ?: listOf()
 
         // Optional corporate configuration
-        val isCorpOwned        = args["is_corp_owned"] as? Boolean ?: false
+        val isCorpOwned        = args["is_corp_owned"] as? Boolean ?: return "Error: Missing 'is_corp_owned'."
         val corpCostOverride   = (args["monthly_cost_corp_owned"] as? Number)?.toInt()
         val contractConditions = args["contract_conditions"] as? List<String> ?: listOf()
 
@@ -92,7 +92,6 @@ object CreateHousingTool : GameTool {
                 descriptors              = descriptors,
                 location                 = location,
                 isRented                 = isRented,
-                ownerId                  = null, // No owner at creation time
                 value                    = valueOverride,
                 size                     = sizeOverride,
                 monthlyRentOrMaintenance = rentOverride,

@@ -4,10 +4,11 @@ import kotlin.reflect.KClass
 import world.character.Character
 import world.item.Item
 import world.item.implementable.Storage
+import world.item.housing.improvement.HQ
+import world.item.housing.corpOwnership.CorpOwnership
 import world.item.housing.improvement.Improvement
 import world.util.NaturalInt
 import world.util.PositiveInt
-import world.item.housing.implementable.CorpOwnedHousing
 
 /**
  * Represents a housing instance in the world. Extends Item to allow it to be part of the world
@@ -26,7 +27,6 @@ import world.item.housing.implementable.CorpOwnedHousing
  * @param isRented True when this property is currently rented rather than owned.
  * @param baseSecurityDV Base DV to bypass or breach security.
  * @param storageCapacity Total storage volume available for item storage.
- * @param ownerId Owning character ID, or null when unowned/unassigned.
  */
 abstract class Housing(
         id: String,
@@ -41,8 +41,7 @@ abstract class Housing(
         var monthlyRentOrMaintenance: NaturalInt,
         var isRented: Boolean,
         var baseSecurityDV: Int,
-        override val storageCapacity: NaturalInt = NaturalInt(size.value / 2),
-        var ownerId: String?
+        override val storageCapacity: NaturalInt = NaturalInt(size.value / 2)
 ) :
         Item(
                 id,
@@ -57,12 +56,17 @@ abstract class Housing(
         ),
         Storage {
 
+    /** Current owning character, if assigned. */
+    var owner: Character? = null
+    /** Corporate ownership contract details, or null when not corp-owned. */
+    var corpOwnership: CorpOwnership? = null
+
     /** Private backing field for tenants. */
-    private val _tenantIds: MutableSet<String> = mutableSetOf()
+    private val _tenants: MutableSet<Character> = mutableSetOf()
 
     /** A read-only view of the current tenants. */
-    val tenantIds: Set<String>
-        get() = _tenantIds
+    val tenants: Set<Character>
+        get() = _tenants
 
     /** Private backing field for storage. */
     private val _storage: MutableSet<Item> = mutableSetOf()
@@ -74,33 +78,30 @@ abstract class Housing(
     /**
      * Checks if this housing instance is corporate-owned.
      */
-    fun isCorpOwned(): Boolean = this is CorpOwnedHousing
+    fun isCorpOwned(): Boolean = corpOwnership != null
 
     /**
      * Calculates the total monthly cost of this housing based on ownership and improvements.
      *
      * Logic:
-     * - If the housing is corporate-owned ([CorpOwnedHousing]), it returns the corporate contract cost ([CorpOwnedHousing.monthlyCostCorpOwned]).
+     * - If the housing is corporate-owned, it returns the corporate contract monthly cost.
      * - If the housing is rented, or if it is fully owned but has installed improvements, it returns the standard [monthlyRentOrMaintenance] cost.
      * - If the housing is fully owned (not rented) and has no improvements, there is no monthly cost (returns 0).
      */
     fun getMonthlyCost(): NaturalInt {
-        if (this is CorpOwnedHousing) {
-            return this.monthlyCostCorpOwned
+        val corp = corpOwnership
+        if (corp != null) {
+            return corp.monthlyCost
         }
-        return if (isRented || improvements.isNotEmpty()) {
+        return if (isRented || HQ != null) {
             monthlyRentOrMaintenance
         } else {
             NaturalInt(0)
         }
     }
 
-    /** Private backing field for improvements. */
-    private val _improvements: MutableList<Improvement> = mutableListOf()
-
-    /** A read-only view of the currently installed improvements. */
-    val improvements: List<Improvement>
-        get() = _improvements
+    /** Improvement container. Null means no improvements are installed. */
+    var HQ: HQ? = null
 
     /**
      * The types of improvements allowed in this specific housing category.
@@ -118,11 +119,13 @@ abstract class Housing(
      * @throws IllegalArgumentException if the improvement type is not allowed for this housing.
      */
     fun addImprovement(improvement: Improvement) {
-        check(_improvements.size < maxImprovements.value) {
+        val improvementList = ensureHQ().improvements
+
+        check(improvementList.size < maxImprovements.value) {
             "Cannot add improvement: Housing has reached its maximum capacity of ${maxImprovements.value} improvements."
         }
 
-        check(_improvements.none { it::class == improvement::class }) {
+        check(improvementList.none { it::class == improvement::class }) {
             "Cannot add improvement: This housing already contains a ${improvement::class.simpleName}."
         }
 
@@ -130,7 +133,7 @@ abstract class Housing(
             "Cannot add improvement: ${improvement::class.simpleName} is not allowed in this type of housing (${this::class.simpleName})."
         }
 
-        _improvements.add(improvement)
+        improvementList.add(improvement)
     }
 
     /**
@@ -138,9 +141,24 @@ abstract class Housing(
      * @throws IllegalStateException if the improvement was not found.
      */
     fun removeImprovement(improvement: Improvement) {
-        check(_improvements.remove(improvement)) {
+        val improvementList = HQ?.improvements
+            ?: throw IllegalStateException("Cannot remove improvement: no improvements are installed in this housing.")
+
+        check(improvementList.remove(improvement)) {
             "Cannot remove improvement: ${improvement::class.simpleName} was not found in this housing."
         }
+
+        if (improvementList.isEmpty()) {
+            HQ = null
+        }
+    }
+
+    private fun ensureHQ(): HQ {
+        val current = HQ
+        if (current != null) return current
+        val created = world.item.housing.improvement.HQ()
+        HQ = created
+        return created
     }
 
     /**
@@ -148,37 +166,38 @@ abstract class Housing(
      * @throws IllegalStateException if capacity restrictions are violated.
      */
     fun addTenant(character: Character) {
-        check(_tenantIds.size < maxOccupancy.value) {
+        check(_tenants.size < maxOccupancy.value) {
             "Cannot add tenant: Housing has reached its maximum capacity of ${maxOccupancy.value} tenants."
         }
-        _tenantIds.add(character.id)
+        _tenants.add(character)
     }
 
     /**
      * Removes a character from the tenants.
      */
     fun removeTenant(character: Character) {
-        _tenantIds.remove(character.id)
+        _tenants.remove(character)
     }
 
     @Deprecated("Use addTenant(character) instead.")
     fun addTenent(characterId: String) {
-        check(_tenantIds.size < maxOccupancy.value) {
-            "Cannot add tenant: Housing has reached its maximum capacity of ${maxOccupancy.value} tenants."
-        }
-        _tenantIds.add(characterId)
+        throw UnsupportedOperationException(
+            "addTenent(characterId) is unsupported. Resolve Character via CharacterRegistry and call addTenant(character)."
+        )
     }
 
     @Deprecated("Use removeTenant(character) instead.")
     fun removeTenent(characterId: String) {
-        _tenantIds.remove(characterId)
+        throw UnsupportedOperationException(
+            "removeTenent(characterId) is unsupported. Resolve Character via CharacterRegistry and call removeTenant(character)."
+        )
     }
 
     /**
      * Removes all tenants from the housing.
      */
     fun removeAllTenents() {
-        _tenantIds.clear()
+        _tenants.clear()
     }
 
     /**
@@ -217,16 +236,16 @@ abstract class Housing(
 
         // Ownership & Cost
         sb.appendLine("\n--- Ownership & Cost ---")
-        sb.appendLine("Owner ID: ${ownerId ?: "None (unoccupied)"}")
+        sb.appendLine("Owner ID: ${owner?.id ?: "None (unoccupied)"}")
         val statusLabel = if (isRented) "Rented" else "Owned"
         sb.appendLine("Status: $statusLabel | Monthly Rent/Maintenance: ${monthlyRentOrMaintenance.value}eb | Effective Monthly Cost: ${getMonthlyCost().value}eb")
-        sb.appendLine("Tenants: ${tenantIds.size} / ${maxOccupancy.value} (max occupancy)")
-        sb.appendLine("Tenant IDs: ${if (tenantIds.isEmpty()) "(none)" else tenantIds.joinToString(", ")}")
+        sb.appendLine("Tenants: ${tenants.size} / ${maxOccupancy.value} (max occupancy)")
+        sb.appendLine("Tenant IDs: ${if (tenants.isEmpty()) "(none)" else tenants.joinToString(", ") { it.id }}")
 
-        if (this is CorpOwnedHousing) {
-            sb.appendLine("Corp Monthly Cost: ${monthlyCostCorpOwned.value}eb")
-            if (contractConditions.isNotEmpty()) {
-                sb.appendLine("Contract Conditions: ${contractConditions.joinToString("; ")}")
+        corpOwnership?.let { corp ->
+            sb.appendLine("Corp Monthly Cost: ${corp.monthlyCost.value}eb")
+            if (corp.contractConditions.isNotEmpty()) {
+                sb.appendLine("Contract Conditions: ${corp.contractConditions.joinToString("; ")}")
             }
         }
 
@@ -236,17 +255,18 @@ abstract class Housing(
         sb.appendLine("Security DV: $baseSecurityDV")
 
         // Improvements
-        sb.appendLine("\n--- Improvements (${improvements.size} / ${maxImprovements.value} max) ---")
-        if (improvements.isEmpty()) {
+        val improvementList = HQ?.improvements ?: emptyList()
+        sb.appendLine("\n--- Improvements (${improvementList.size} / ${maxImprovements.value} max) ---")
+        if (improvementList.isEmpty()) {
             sb.appendLine("(none installed)")
         } else {
-            improvements.forEachIndexed { i, imp ->
+            improvementList.forEachIndexed { i, imp ->
                 sb.appendLine("[${i + 1}] ${imp::class.simpleName} (Level ${imp.upgradeLevel.value})")
                 sb.appendLine("    Benefit: ${imp.getBenefit()}")
             }
         }
 
-        val remaining = maxImprovements.value - improvements.size
+        val remaining = maxImprovements.value - improvementList.size
         sb.appendLine("\n--- Available Improvement Slots ---")
         sb.appendLine("Remaining: $remaining slot(s)")
         val allowedNames = allowedImprovementTypes.mapNotNull { it.simpleName }.sorted()

@@ -24,6 +24,6 @@ object GetHousingInfoTool : GameTool {
     override fun execute(args: Map<String, Any>, gameState: GameState): String {
         val id = args["id"] as? String ?: return "Error: Missing 'id'."
         val housing = HousingRegistry.get(id) ?: return "Error: No housing found with id '$id'."
-        return HousingInfoFormatter.format(housing).text
+        return housing.toString()
     }
 }

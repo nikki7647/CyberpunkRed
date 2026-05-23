@@ -1,0 +1,26 @@
+# CHARACTER INFO READ RULES
+
+Use the `get_character_info` tool to read authoritative character state from the engine by ID.
+
+## 1. Purpose
+- `get_character_info` returns the full current state of a character.
+- Use it before narrating or resolving any mechanically consequential action that depends on character state.
+
+## 2. Input Requirement
+- `id` is required.
+- If you do not know the ID, call `list_characters` first (optionally with `name_contains`) to resolve it.
+
+## 3. Required Flow
+- Resolve target character ID.
+- Call `get_character_info` with that ID.
+- Use returned state as source of truth for narration and tool decisions.
+
+## 4. When It Is Mandatory
+- Theft, looting, inventory interaction, or eddies transfer.
+- Combat consequences, injury/death consequences, or status-sensitive outcomes.
+- Any decision that depends on `location`, `is_alive`, `cyberware`, `inventory`, `eddies`, or disposition.
+
+## 5. Consistency Rules
+- Do not guess character state from memory if the action is consequential.
+- Do not fabricate values that can be read from `get_character_info`.
+- If `get_character_info` returns not found, either resolve a different ID via `list_characters` or create the NPC with `create_npc` if the character is newly introduced.

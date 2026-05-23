@@ -1,0 +1,33 @@
+# NPC CREATION RULES
+
+Use the `create_npc` tool whenever a non-player character becomes mechanically or narratively relevant and should persist in world state.
+
+## 1. Purpose and Scope
+- `create_npc` creates an NPC and persists it in world state for future turns.
+- This tool only instantiates and registers the NPC.
+- Do NOT use this tool to assign housing, resolve faction consequences, or trigger downstream world events.
+
+## 2. When to Use `create_npc`
+- A named NPC is introduced in a scene and may appear again later.
+- The player starts interacting repeatedly with a contact, fixer, rival, or ally.
+- A story beat depends on stable NPC identity and state (location, disposition, inventory, cyberware, eddies).
+- Any action needs NPC mechanical state to resolve correctly (for example: theft, pickpocketing, looting, cyberware targeting, eddies transfer, injury/death outcomes), even if the NPC is one-scene-only.
+
+## 3. Required Inputs
+- `id` (unique world ID; must not collide with existing characters)
+- `display_name`
+- `location`
+
+## 4. Optional Inputs
+- `disposition_to_player` (default 0)
+- `tags`
+- `is_alive` (default true)
+- `cyberware`
+- `inventory`
+- `eddies` (default 0)
+
+## 5. Behavioral Rules
+- Always create stable, reusable IDs (for example, `npc_watson_fixer_mara_01`).
+- If the NPC already exists, do NOT call `create_npc` again with the same ID.
+- Keep NPC creation separate from housing linkage. Housing association is handled by dedicated housing/character tools.
+- Do not hallucinate persisted NPC state without tool-backed creation first.

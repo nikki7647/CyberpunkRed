@@ -3,6 +3,7 @@ package world.character
 import kotlin.math.ceil
 import utils.DiceRollUtil
 import world.item.ItemDatabase
+import world.item.housing.Housing
 
 /**
  * Player-controlled character with full mechanical detail for stats, skills,
@@ -24,7 +25,7 @@ import world.item.ItemDatabase
  * @param cyberware Installed cyberware identifiers.
  * @param inventory Item identifiers carried by the player.
  * @param eddies Current Eurodollar balance.
- * @param ownedHousings Housing IDs currently owned by the player.
+ * @param tenantOf Housing this player is currently associated with (tenant/owner occupant model).
  */
 class Player(
     override val id: String = PLAYER_ID,
@@ -43,16 +44,15 @@ class Player(
     override var cyberware: MutableList<String> = mutableListOf(),
     override var inventory: MutableList<String> = mutableListOf(),
     override var eddies: Int = 1000,
-    override var ownedHousings: MutableList<String> = mutableListOf(),
+    override var tenantOf: Housing? = null
 ) : Character(
     id = id,
     displayName = displayName,
     isAlive = hp > 0,
     cyberware = cyberware,
     inventory = inventory,
-    eddies = eddies,
-    ownedHousings = ownedHousings,
-) {
+    eddies = eddies
+), CharacterWithHousingInfo {
     /** Reserved canonical ID for the single active player character. */
     companion object {
         const val PLAYER_ID: String = "player"
@@ -283,5 +283,43 @@ class Player(
             bonus += ItemDatabase.cyberwareStats[cyber]?.healingBonus ?: 0
         }
         return bonus
+    }
+
+    override fun toString(): String {
+        val sb = StringBuilder()
+
+        sb.appendLine("Player: \"$displayName\" [ID: $id]")
+        sb.appendLine("Type: ${this::class.simpleName}")
+
+        sb.appendLine("\n--- Core State ---")
+        sb.appendLine("Alive: $isAlive")
+        sb.appendLine("Role: $role (Rank $roleRank)")
+        sb.appendLine("HP: $hp / $maxHp")
+        sb.appendLine("Humanity: $humanity / $maxHumanity")
+        sb.appendLine("Lifestyle: $lifestyle")
+        sb.appendLine("Stabilized: $isStabilized")
+        sb.appendLine("Eddies: $eddies")
+        sb.appendLine("Tenant Of Housing ID: ${tenantOf?.id ?: "(none)"}")
+
+        sb.appendLine("\n--- Equipment ---")
+        sb.appendLine("Equipped Armor: ${equippedArmor ?: "(none)"}")
+
+        sb.appendLine("\n--- Stats ---")
+        Stat.entries.forEach { stat ->
+            sb.appendLine("${stat.name}: ${stats.getStatLevel(stat)}")
+        }
+
+        sb.appendLine("\n--- Skills ---")
+        Skill.entries.forEach { skill ->
+            sb.appendLine("${skill.name}: ${skills.getSkillLevel(skill)}")
+        }
+
+        sb.appendLine("\n--- Cyberware (${cyberware.size}) ---")
+        sb.appendLine(if (cyberware.isEmpty()) "(none installed)" else cyberware.joinToString(", "))
+
+        sb.appendLine("\n--- Inventory (${inventory.size}) ---")
+        sb.appendLine(if (inventory.isEmpty()) "(empty)" else inventory.joinToString(", "))
+
+        return sb.toString().trim()
     }
 }

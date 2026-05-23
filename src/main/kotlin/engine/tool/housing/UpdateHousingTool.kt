@@ -3,7 +3,6 @@ package engine.tool.housing
 import engine.tool.GameTool
 import world.GameState
 import world.item.housing.Housing
-import world.item.housing.implementable.CorpOwnedHousing
 import world.registry.HousingRegistry
 import world.util.NaturalInt
 
@@ -22,11 +21,6 @@ object UpdateHousingTool : GameTool {
                 "type" to "string",
                 "description" to "Housing world ID."
             ),
-            "snapshot_token" to mapOf(
-                "type" to "string",
-                "description" to "Required for any *_remove_indices operation."
-            ),
-
             "name" to mapOf("type" to "string"),
             "flavor" to mapOf("type" to "string"),
             "location" to mapOf("type" to "string"),
@@ -41,11 +35,7 @@ object UpdateHousingTool : GameTool {
 
             "additional_mechanics_set" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
             "additional_mechanics_add" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
-            "additional_mechanics_remove_indices" to mapOf("type" to "array", "items" to mapOf("type" to "integer")),
-
-            "contract_conditions_set" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
-            "contract_conditions_add" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
-            "contract_conditions_remove_indices" to mapOf("type" to "array", "items" to mapOf("type" to "integer"))
+            "additional_mechanics_remove_indices" to mapOf("type" to "array", "items" to mapOf("type" to "integer"))
         ),
         "required" to listOf("id")
     )
@@ -59,19 +49,9 @@ object UpdateHousingTool : GameTool {
             if (!plan.hasChanges()) {
                 return "Error: No update fields provided."
             }
-            plan.validate(housing)
-            val snapshot = HousingSnapshot.capture(housing)
-            try {
-                val diffSummary = plan.apply(housing)
-                val rendered = HousingInfoFormatter.format(housing).text
-                "Success: Updated housing '$id'.\n" +
-                    "Changed Fields: ${plan.changedFields.joinToString(", ")}\n\n" +
-                    "$diffSummary\n\n" +
-                    rendered
-            } catch (e: Exception) {
-                snapshot.restore(housing)
-                throw e
-            }
+            plan.validate()
+            plan.apply(housing)
+            housing.toString()
         } catch (e: Exception) {
             "Error updating housing '$id': ${e.message}"
         }
@@ -99,12 +79,7 @@ object UpdateHousingTool : GameTool {
         lists.additionalMechanicsAdd = readStringList(args, "additional_mechanics_add")
         lists.additionalMechanicsRemoveIndices = readIntList(args, "additional_mechanics_remove_indices")
 
-        lists.contractConditionsSet = readStringList(args, "contract_conditions_set")
-        lists.contractConditionsAdd = readStringList(args, "contract_conditions_add")
-        lists.contractConditionsRemoveIndices = readIntList(args, "contract_conditions_remove_indices")
-
-        val snapshotToken = args["snapshot_token"] as? String
-        return UpdatePlan(scalar, lists, snapshotToken, housing)
+        return UpdatePlan(scalar, lists, housing)
     }
 
     private fun readStringList(args: Map<String, Any>, key: String): List<String>? {
@@ -127,7 +102,6 @@ object UpdateHousingTool : GameTool {
     private class UpdatePlan(
         private val scalar: ScalarUpdates,
         private val lists: ListUpdates,
-        private val snapshotToken: String?,
         private val housing: Housing
     ) {
         val changedFields = mutableListOf<String>()
@@ -136,11 +110,9 @@ object UpdateHousingTool : GameTool {
             return scalar.hasChanges() || lists.hasChanges()
         }
 
-        fun validate(housing: Housing) {
+        fun validate() {
             validateScalar()
             validateListModeConflicts()
-            validateCorpOnly()
-            validateSnapshotTokenIfNeeded(housing)
             validateIndices()
         }
 
@@ -195,18 +167,6 @@ object UpdateHousingTool : GameTool {
                 removeIndices = lists.additionalMechanicsRemoveIndices,
                 diffLines = diffLines
             )?.let { changedFields.add("additional_mechanics") }
-
-            if (housing is CorpOwnedHousing) {
-                applyListChanges(
-                    label = "Contract Conditions",
-                    prefix = "C",
-                    target = housing.contractConditions,
-                    setValues = lists.contractConditionsSet,
-                    addValues = lists.contractConditionsAdd,
-                    removeIndices = lists.contractConditionsRemoveIndices,
-                    diffLines = diffLines
-                )?.let { changedFields.add("contract_conditions") }
-            }
 
             if (diffLines.isEmpty()) {
                 return "List Diffs: none"
@@ -293,12 +253,6 @@ object UpdateHousingTool : GameTool {
                 addValues = lists.additionalMechanicsAdd,
                 removeIndices = lists.additionalMechanicsRemoveIndices
             )
-            validateNoSetMix(
-                field = "contract_conditions",
-                setValues = lists.contractConditionsSet,
-                addValues = lists.contractConditionsAdd,
-                removeIndices = lists.contractConditionsRemoveIndices
-            )
         }
 
         private fun validateNoSetMix(
@@ -314,32 +268,6 @@ object UpdateHousingTool : GameTool {
             }
         }
 
-        private fun validateCorpOnly() {
-            val hasContractOps = lists.contractConditionsSet != null ||
-                lists.contractConditionsAdd != null ||
-                lists.contractConditionsRemoveIndices != null
-            if (hasContractOps && housing !is CorpOwnedHousing) {
-                throw IllegalArgumentException("contract_conditions_* only valid for corp-owned housing.")
-            }
-        }
-
-        private fun validateSnapshotTokenIfNeeded(housing: Housing) {
-            val needsSnapshot = !lists.descriptorsRemoveIndices.isNullOrEmpty() ||
-                !lists.additionalMechanicsRemoveIndices.isNullOrEmpty() ||
-                !lists.contractConditionsRemoveIndices.isNullOrEmpty()
-
-            if (!needsSnapshot) return
-
-            require(!snapshotToken.isNullOrBlank()) {
-                "snapshot_token is required for *_remove_indices operations."
-            }
-
-            val current = HousingInfoFormatter.computeSnapshotToken(housing)
-            require(snapshotToken == current) {
-                "stale snapshot_token. Re-run get_housing_info and retry with the latest token."
-            }
-        }
-
         private fun validateIndices() {
             validateIndexRange("descriptors_remove_indices", lists.descriptorsRemoveIndices, housing.descriptors.size)
             validateIndexRange(
@@ -347,13 +275,6 @@ object UpdateHousingTool : GameTool {
                 lists.additionalMechanicsRemoveIndices,
                 housing.additionalMechanics.size
             )
-            if (housing is CorpOwnedHousing) {
-                validateIndexRange(
-                    "contract_conditions_remove_indices",
-                    lists.contractConditionsRemoveIndices,
-                    housing.contractConditions.size
-                )
-            }
         }
 
         private fun validateIndexRange(field: String, indices: List<Int>?, size: Int) {
@@ -398,20 +319,13 @@ object UpdateHousingTool : GameTool {
         var additionalMechanicsAdd: List<String>? = null
         var additionalMechanicsRemoveIndices: List<Int>? = null
 
-        var contractConditionsSet: List<String>? = null
-        var contractConditionsAdd: List<String>? = null
-        var contractConditionsRemoveIndices: List<Int>? = null
-
         fun hasChanges(): Boolean {
             return descriptorsSet != null ||
                 descriptorsAdd != null ||
                 descriptorsRemoveIndices != null ||
                 additionalMechanicsSet != null ||
                 additionalMechanicsAdd != null ||
-                additionalMechanicsRemoveIndices != null ||
-                contractConditionsSet != null ||
-                contractConditionsAdd != null ||
-                contractConditionsRemoveIndices != null
+                additionalMechanicsRemoveIndices != null
         }
     }
 
@@ -419,61 +333,5 @@ object UpdateHousingTool : GameTool {
         val seen = linkedSetOf<String>()
         values.forEach { seen.add(it) }
         return seen.toList()
-    }
-
-    private data class HousingSnapshot(
-        val name: String,
-        val flavor: String,
-        val location: String,
-        val isRented: Boolean,
-        val baseSecurityDv: Int,
-        val value: NaturalInt,
-        val monthlyRentOrMaintenance: NaturalInt,
-        val descriptors: List<String>,
-        val additionalMechanics: List<String>,
-        val contractConditions: List<String>?
-    ) {
-        fun restore(housing: Housing) {
-            housing.name = name
-            housing.flavor = flavor
-            housing.location = location
-            housing.isRented = isRented
-            housing.baseSecurityDV = baseSecurityDv
-            housing.value = value
-            housing.monthlyRentOrMaintenance = monthlyRentOrMaintenance
-
-            housing.descriptors.clear()
-            housing.descriptors.addAll(descriptors)
-
-            housing.additionalMechanics.clear()
-            housing.additionalMechanics.addAll(additionalMechanics)
-
-            if (housing is CorpOwnedHousing && contractConditions != null) {
-                housing.contractConditions.clear()
-                housing.contractConditions.addAll(contractConditions)
-            }
-        }
-
-        companion object {
-            fun capture(housing: Housing): HousingSnapshot {
-                val contracts = if (housing is CorpOwnedHousing) {
-                    housing.contractConditions.toList()
-                } else {
-                    null
-                }
-                return HousingSnapshot(
-                    name = housing.name,
-                    flavor = housing.flavor,
-                    location = housing.location,
-                    isRented = housing.isRented,
-                    baseSecurityDv = housing.baseSecurityDV,
-                    value = housing.value,
-                    monthlyRentOrMaintenance = housing.monthlyRentOrMaintenance,
-                    descriptors = housing.descriptors.toList(),
-                    additionalMechanics = housing.additionalMechanics.toList(),
-                    contractConditions = contracts
-                )
-            }
-        }
     }
 }

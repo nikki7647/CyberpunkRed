@@ -15,7 +15,6 @@ package world.character
  * @param cyberware Installed cyberware identifiers.
  * @param inventory Item identifiers currently carried by the NPC.
  * @param eddies Current Eurodollar balance.
- * @param ownedHousings Housing IDs currently owned by this NPC.
  */
 class NPC(
     override val id: String,
@@ -26,14 +25,36 @@ class NPC(
     override var isAlive: Boolean = true,
     override var cyberware: MutableList<String> = mutableListOf(),
     override var inventory: MutableList<String> = mutableListOf(),
-    override var eddies: Int = 0,
-    override var ownedHousings: MutableList<String> = mutableListOf()
+    override var eddies: Int = 0
 ) : Character(
     id = id,
     displayName = displayName,
     isAlive = isAlive,
     cyberware = cyberware,
     inventory = inventory,
-    eddies = eddies,
-    ownedHousings = ownedHousings
-)
+    eddies = eddies
+) {
+    override fun toString(): String {
+        val sb = StringBuilder()
+
+        sb.appendLine("NPC: \"$displayName\" [ID: $id]")
+        sb.appendLine("Type: ${this::class.simpleName}")
+
+        sb.appendLine("\n--- Core State ---")
+        sb.appendLine("Alive: $isAlive")
+        sb.appendLine("Location: $location")
+        sb.appendLine("Disposition To Player: $dispositionToPlayer")
+        sb.appendLine("Eddies: $eddies")
+
+        sb.appendLine("\n--- Tags (${tags.size}) ---")
+        sb.appendLine(if (tags.isEmpty()) "(none)" else tags.sorted().joinToString(", "))
+
+        sb.appendLine("\n--- Cyberware (${cyberware.size}) ---")
+        sb.appendLine(if (cyberware.isEmpty()) "(none installed)" else cyberware.joinToString(", "))
+
+        sb.appendLine("\n--- Inventory (${inventory.size}) ---")
+        sb.appendLine(if (inventory.isEmpty()) "(empty)" else inventory.joinToString(", "))
+
+        return sb.toString().trim()
+    }
+}

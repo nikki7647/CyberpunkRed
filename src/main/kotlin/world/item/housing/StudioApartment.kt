@@ -21,7 +21,6 @@ import world.util.PositiveInt
  * @param isRented Whether the property is currently rented.
  * @param maxOccupancy Maximum tenant capacity.
  * @param baseSecurityDV Base security DV.
- * @param ownerId Owning character ID, or null when unassigned.
  */
 open class StudioApartment(
     id: String,
@@ -35,8 +34,7 @@ open class StudioApartment(
     monthlyRentOrMaintenance: NaturalInt = NaturalInt(1500),
     isRented: Boolean,
     maxOccupancy: PositiveInt = PositiveInt(2),
-    baseSecurityDV: Int = 13, // Standard Electronic Lock
-    ownerId: String?
+    baseSecurityDV: Int = 13 // Standard Electronic Lock
 ) : Housing(
     id,
     name,
@@ -49,8 +47,7 @@ open class StudioApartment(
     maxOccupancy,
     monthlyRentOrMaintenance,
     isRented,
-    baseSecurityDV,
-    ownerId = ownerId
+    baseSecurityDV
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
         EvidenceWall::class,
