@@ -5,6 +5,7 @@ Whenever a specific housing property becomes mechanically or narratively relevan
 ## 1. World Instantiation vs. Ownership
 - **World-Building Tool:** The `create_housing` tool ONLY instantiates the property in the engine's global registry. It does NOT transfer ownership, and it does NOT deduct Eddies from the player.
 - **Narrative Purpose:** Use this tool to give a property narrative persistence. If the player looks at an apartment but doesn't buy it, the apartment still exists in the world registry. If they return later, it's the exact same property.
+- **Ownership Transfer Tool:** Use `set_housing_owner` to set, transfer, or clear housing ownership. This tool enforces housing/tenant linkage in engine state and must be used instead of narrating ownership changes from memory.
 
 ## 2. Using the Housing Tools
 - **Discovery:** Always use `get_housing_templates` if you are unsure of the baseline sizes, rent prices, and purchase prices for different housing categories (e.g., CargoContainer, StudioApartment, LuxuryPenthouse).
@@ -14,6 +15,11 @@ Whenever a specific housing property becomes mechanically or narratively relevan
   - A corporate apartment is offered as part of a contract.
   - An NPC invites the player back to their personal safehouse.
 - **Customization:** You must provide narrative flair when calling `create_housing`. Provide a unique `id`, a descriptive `name` (e.g., "The Neon Roost"), sensory `flavor`, and appropriate `descriptors`. You can also override the base `value`, `monthly_rent_or_maintenance`, and `base_security_dv` if the location justifies it (e.g., a "Combat Zone" discount).
+- **Owner assignment after creation:** `create_housing` cannot initialize owner. If you create a housing and want it to be owned by someone, call `set_housing_owner` right after `create_housing` using the new `housing_id` and that character's ID.
+- Example pattern:
+  1) AI introduces Steve's house in the narrative.
+  2) Call `create_housing` to instantiate the house object.
+  3) Call `set_housing_owner` with `housing_id=<new_house_id>` and `new_owner_character_id=<steve_id>`.
 
 ## 3. Corporate Housing
 If a Corporation offers housing to the player (or an NPC):
@@ -22,7 +28,14 @@ If a Corporation offers housing to the player (or an NPC):
 - Provide `contract_conditions` (e.g., "Must remain employed by Militech", "Subject to random security sweeps").
 
 ## 4. Purchasing
-- Currently, you only use `create_housing` to populate the world. If the player decides to purchase or rent the property, narrate the transaction and interaction naturally. A separate ownership tool will be implemented in the future to handle the actual Eddie transfer and inventory registration. For now, rely on your Architect Authority to narrate that they "own" it after the transaction roleplay is complete.
+- Use `create_housing` to ensure the property exists in the world registry.
+- Whenever ownership changes for any reason, call `set_housing_owner` with:
+  - `housing_id`
+  - `new_owner_character_id` (the new owner)
+- To de-own a housing (set unowned), call `set_housing_owner` with `housing_id` only (or `new_owner_character_id` as null/blank).
+- After a successful `set_housing_owner` call, narrate the result using the returned updated housing state.
+- `set_housing_owner` handles ownership and tenant linkage only. It does NOT deduct Eddies; economy changes should be handled separately.
+- This applies to all ownership-change scenarios (including purchase/sale, gifts, seizure, inheritance outcomes, and world-state corrections), not only purchases.
 
 ## 5. Reading Housing State
 - **When to call `get_housing_info`:** Call this tool whenever you need to know the current mechanical state of a specific housing object before narrating or modifying it. Examples include:

@@ -1,15 +1,17 @@
 package world.character.capability
 
+import world.item.housing.Housing
+
 /**
  * Represents a character's housing association capability.
  *
- * @param tenantOfHousingId Housing ID this character is associated with.
+ * @param tenantOf Housing this character is associated with.
  */
 data class HousingCapability(
-    var tenantOfHousingId: String
+    var tenantOf: Housing?
 ) {
     override fun toString(): String {
-        val housingId = tenantOfHousingId.ifBlank { "(none)" }
+        val housingId = tenantOf?.id ?: "(none)"
         return "Housing Capability: tenant_of_housing_id=$housingId"
     }
 }

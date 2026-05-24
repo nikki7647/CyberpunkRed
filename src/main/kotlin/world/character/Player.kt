@@ -13,6 +13,7 @@ import world.character.capability.RoleCapability
 import world.character.capability.SkillCapability
 import world.character.capability.StatCapability
 import world.item.ItemDatabase
+import world.registry.HousingRegistry
 
 /**
  * Player-controlled character with full mechanical detail for stats, skills,
@@ -53,7 +54,7 @@ class Player(
     isStabilized: Boolean = true,
     cyberware: MutableList<String> = mutableListOf(),
     inventory: MutableList<String> = mutableListOf(),
-    eddies: Int = 1000,
+    eddies: Int = 5000000,
     tenantOfHousingId: String? = null
 ) : Character(
     id = id,
@@ -67,7 +68,7 @@ class Player(
     }
 
     init {
-        housingCapability = tenantOfHousingId?.let { HousingCapability(it) } ?: HousingCapability("")
+        housingCapability = HousingCapability(tenantOfHousingId?.let { HousingRegistry.get(it) })
         combatCapability = CombatCapability(hp = hp, maxHp = maxHp, isStabilized = isStabilized)
         cyberwareCapability = CyberwareCapability(installed = cyberware)
         economyCapability = EconomyCapability(eddies = eddies, inventory = inventory)
@@ -188,11 +189,10 @@ class Player(
 
     var tenantOfHousingId: String?
         get() {
-            val value = requiredHousingCapability.tenantOfHousingId
-            return if (value.isBlank()) null else value
+            return requiredHousingCapability.tenantOf?.id
         }
         set(value) {
-            requiredHousingCapability.tenantOfHousingId = value ?: ""
+            requiredHousingCapability.tenantOf = value?.let { HousingRegistry.get(it) }
         }
 
     private fun getEffectiveInt(): Int = maxOf(1, stats.getStatLevel(Stat.INT) - getWoundPenalty())

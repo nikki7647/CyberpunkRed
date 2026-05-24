@@ -7,6 +7,7 @@ object HousingToolCategory : ToolCategory {
     override val tools: List<GameTool> = listOf(
         GetHousingTemplatesTool,
         GetHousingInfoTool,
+        SetHousingOwnerTool,
         UpdateHousingTool,
         CreateHousingTool
     )
