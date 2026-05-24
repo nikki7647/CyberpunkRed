@@ -67,12 +67,12 @@ object CreateNpcTool : GameTool {
         val displayName = args["display_name"] as? String ?: return "Error: Missing 'display_name'."
         val location = args["location"] as? String ?: return "Error: Missing 'location'."
 
-        val dispositionToPlayer = (args["disposition_to_player"] as? Number)?.toInt() ?: 0
-        val tags = args["tags"] as? List<String> ?: listOf()
-        val isAlive = args["is_alive"] as? Boolean ?: true
-        val cyberware = args["cyberware"] as? List<String> ?: listOf()
-        val inventory = args["inventory"] as? List<String> ?: listOf()
-        val eddies = (args["eddies"] as? Number)?.toInt() ?: 0
+        val dispositionToPlayer = (args["disposition_to_player"] as? Number)?.toInt()
+        val tags = args["tags"] as? List<String>
+        val isAlive = args["is_alive"] as? Boolean
+        val cyberware = args["cyberware"] as? List<String>
+        val inventory = args["inventory"] as? List<String>
+        val eddies = (args["eddies"] as? Number)?.toInt()
 
         if (CharacterRegistry.contains(id)) {
             return "Error: A character with ID '$id' already exists in the world registry."
@@ -93,9 +93,13 @@ object CreateNpcTool : GameTool {
 
             CharacterRegistry.register(npc)
 
+            val dispositionValue = npc.dispositionCapability?.dispositionToPlayer?.toString() ?: "(unset)"
+            val tagCount = npc.dispositionCapability?.tags?.size?.toString() ?: "(unset)"
+            val eddiesValue = npc.economyCapability?.eddies?.toString() ?: "(unset)"
+
             "Success: NPC '$displayName' has been created and registered in the world registry with ID '$id'. " +
-            "Location: ${npc.location}, Disposition: ${npc.dispositionToPlayer}, " +
-            "Tags: ${npc.tags.size}, Eddies: ${npc.eddies}."
+            "Location: ${npc.location}, Disposition: $dispositionValue, " +
+            "Tags: $tagCount, Eddies: $eddiesValue."
         } catch (e: Exception) {
             "Error creating NPC: ${e.message}"
         }

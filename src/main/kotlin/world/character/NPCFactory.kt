@@ -1,5 +1,9 @@
 package world.character
 
+import world.character.capability.DispositionCapability
+import world.character.capability.CyberwareCapability
+import world.character.capability.EconomyCapability
+
 /**
  * Factory for creating NPC instances with validated defaults and optional overrides.
  */
@@ -14,25 +18,47 @@ object NPCFactory {
         id: String,
         displayName: String,
         location: String,
-        dispositionToPlayer: Int = 0,
-        tags: List<String> = listOf(),
-        isAlive: Boolean = true,
-        cyberware: List<String> = listOf(),
-        inventory: List<String> = listOf(),
-        eddies: Int = 0
+        dispositionToPlayer: Int?,
+        tags: List<String>?,
+        isAlive: Boolean?,
+        cyberware: List<String>?,
+        inventory: List<String>?,
+        eddies: Int?
     ): NPC {
-        require(eddies >= 0) { "eddies must be >= 0." }
+        if (eddies != null) {
+            require(eddies >= 0) { "eddies must be >= 0." }
+        }
+
+        val dispositionCapability = if (dispositionToPlayer != null || tags != null) {
+            DispositionCapability(
+                dispositionToPlayer = dispositionToPlayer ?: 0,
+                tags = tags?.toMutableSet() ?: mutableSetOf()
+            )
+        } else {
+            null
+        }
+
+        val cyberwareCapability = cyberware?.let {
+            CyberwareCapability(installed = it.toMutableList())
+        }
+
+        val economyCapability = if (eddies != null || inventory != null) {
+            EconomyCapability(
+                eddies = eddies ?: 0,
+                inventory = inventory?.toMutableList() ?: mutableListOf()
+            )
+        } else {
+            null
+        }
 
         return NPC(
             id = id,
             displayName = displayName,
             location = location,
-            dispositionToPlayer = dispositionToPlayer,
-            tags = tags.toMutableSet(),
-            isAlive = isAlive,
-            cyberware = cyberware.toMutableList(),
-            inventory = inventory.toMutableList(),
-            eddies = eddies
+            dispositionCapability = dispositionCapability,
+            isAlive = isAlive ?: true,
+            cyberwareCapability = cyberwareCapability,
+            economyCapability = economyCapability
         )
     }
 }

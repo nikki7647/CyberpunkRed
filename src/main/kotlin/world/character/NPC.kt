@@ -1,60 +1,74 @@
 package world.character
 
+import world.character.capability.ArmorCapability
+import world.character.capability.CombatCapability
+import world.character.capability.CyberwareCapability
+import world.character.capability.DispositionCapability
+import world.character.capability.EconomyCapability
+import world.character.capability.HousingCapability
+import world.character.capability.HumanityCapability
+import world.character.capability.LifestyleCapability
+import world.character.capability.RoleCapability
+import world.character.capability.SkillCapability
+import world.character.capability.StatCapability
+
 /**
  * Non-player character model used for world actors outside player control.
- *
- * This class intentionally stays lightweight and can be extended later with
- * richer NPC tiers or specialized behaviors.
  *
  * @param id Stable unique ID used as the registry key.
  * @param displayName Human-readable NPC name.
  * @param location Current world location label for this NPC.
- * @param dispositionToPlayer Scalar relationship value toward the player.
- * @param tags Lightweight metadata tags for routing/filtering NPC behavior.
  * @param isAlive Whether the NPC is currently alive.
- * @param cyberware Installed cyberware identifiers.
- * @param inventory Item identifiers currently carried by the NPC.
- * @param eddies Current Eurodollar balance.
+ * @param dispositionCapability NPC-specific social disposition/tag capability.
+ * @param housingCapability Character housing capability (nullable).
+ * @param combatCapability Character combat capability (nullable).
+ * @param cyberwareCapability Character cyberware capability (nullable).
+ * @param economyCapability Character economy capability (nullable).
+ * @param roleCapability Character role capability (nullable).
+ * @param statCapability Character stat capability (nullable).
+ * @param skillCapability Character skill capability (nullable).
+ * @param humanityCapability Character humanity capability (nullable).
+ * @param armorCapability Character armor capability (nullable).
+ * @param lifestyleCapability Character lifestyle capability (nullable).
  */
 class NPC(
     override val id: String,
     override var displayName: String,
-    var location: String,
-    var dispositionToPlayer: Int = 0,
-    var tags: MutableSet<String> = mutableSetOf(),
+    override var location: String,
     override var isAlive: Boolean = true,
-    override var cyberware: MutableList<String> = mutableListOf(),
-    override var inventory: MutableList<String> = mutableListOf(),
-    override var eddies: Int = 0
+    dispositionCapability: DispositionCapability? = null,
+    override var housingCapability: HousingCapability? = null,
+    override var combatCapability: CombatCapability? = null,
+    override var cyberwareCapability: CyberwareCapability? = null,
+    override var economyCapability: EconomyCapability? = null,
+    override var roleCapability: RoleCapability? = null,
+    override var statCapability: StatCapability? = null,
+    override var skillCapability: SkillCapability? = null,
+    override var humanityCapability: HumanityCapability? = null,
+    override var armorCapability: ArmorCapability? = null,
+    override var lifestyleCapability: LifestyleCapability? = null
 ) : Character(
     id = id,
     displayName = displayName,
+    location = location,
     isAlive = isAlive,
-    cyberware = cyberware,
-    inventory = inventory,
-    eddies = eddies
+    housingCapability = housingCapability,
+    combatCapability = combatCapability,
+    cyberwareCapability = cyberwareCapability,
+    economyCapability = economyCapability,
+    roleCapability = roleCapability,
+    statCapability = statCapability,
+    skillCapability = skillCapability,
+    humanityCapability = humanityCapability,
+    armorCapability = armorCapability,
+    lifestyleCapability = lifestyleCapability
 ) {
+    var dispositionCapability: DispositionCapability? = dispositionCapability
+
     override fun toString(): String {
-        val sb = StringBuilder()
-
-        sb.appendLine("NPC: \"$displayName\" [ID: $id]")
-        sb.appendLine("Type: ${this::class.simpleName}")
-
-        sb.appendLine("\n--- Core State ---")
-        sb.appendLine("Alive: $isAlive")
-        sb.appendLine("Location: $location")
-        sb.appendLine("Disposition To Player: $dispositionToPlayer")
-        sb.appendLine("Eddies: $eddies")
-
-        sb.appendLine("\n--- Tags (${tags.size}) ---")
-        sb.appendLine(if (tags.isEmpty()) "(none)" else tags.sorted().joinToString(", "))
-
-        sb.appendLine("\n--- Cyberware (${cyberware.size}) ---")
-        sb.appendLine(if (cyberware.isEmpty()) "(none installed)" else cyberware.joinToString(", "))
-
-        sb.appendLine("\n--- Inventory (${inventory.size}) ---")
-        sb.appendLine(if (inventory.isEmpty()) "(empty)" else inventory.joinToString(", "))
-
-        return sb.toString().trim()
+        return buildString {
+            appendLine(super@NPC.toString())
+            appendLine(dispositionCapability?.toString() ?: "Disposition Capability: (not established)")
+        }.trim()
     }
 }

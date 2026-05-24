@@ -2,8 +2,17 @@ package world.character
 
 import kotlin.math.ceil
 import utils.DiceRollUtil
+import world.character.capability.ArmorCapability
+import world.character.capability.CombatCapability
+import world.character.capability.CyberwareCapability
+import world.character.capability.EconomyCapability
+import world.character.capability.HousingCapability
+import world.character.capability.HumanityCapability
+import world.character.capability.LifestyleCapability
+import world.character.capability.RoleCapability
+import world.character.capability.SkillCapability
+import world.character.capability.StatCapability
 import world.item.ItemDatabase
-import world.item.housing.Housing
 
 /**
  * Player-controlled character with full mechanical detail for stats, skills,
@@ -25,38 +34,166 @@ import world.item.housing.Housing
  * @param cyberware Installed cyberware identifiers.
  * @param inventory Item identifiers carried by the player.
  * @param eddies Current Eurodollar balance.
- * @param tenantOf Housing this player is currently associated with (tenant/owner occupant model).
+ * @param tenantOfHousingId Housing ID this player is currently associated with.
  */
 class Player(
     override val id: String = PLAYER_ID,
     override var displayName: String = "Player",
-    var role: String = "Solo",
-    var roleRank: Int = 4,
-    var stats: Stats = Stats(),
-    var skills: Skills = Skills(),
-    var maxHumanity: Int = stats.getStatLevel(Stat.EMP) * 10,
-    var humanity: Int = maxHumanity,
-    var maxHp: Int = 10 + 5 * ceil((stats.getStatLevel(Stat.BODY) + stats.getStatLevel(Stat.WILL)) / 2.0).toInt(),
-    var hp: Int = maxHp,
-    var equippedArmor: String? = null,
-    var lifestyle: Lifestyle = Lifestyle.KIBBLE,
-    var isStabilized: Boolean = true,
-    override var cyberware: MutableList<String> = mutableListOf(),
-    override var inventory: MutableList<String> = mutableListOf(),
-    override var eddies: Int = 1000,
-    override var tenantOf: Housing? = null
+    override var location: String = "Night City",
+    role: String = "Solo",
+    roleRank: Int = 4,
+    stats: Stats = Stats(),
+    skills: Skills = Skills(),
+    maxHumanity: Int = stats.getStatLevel(Stat.EMP) * 10,
+    humanity: Int = maxHumanity,
+    maxHp: Int = 10 + 5 * ceil((stats.getStatLevel(Stat.BODY) + stats.getStatLevel(Stat.WILL)) / 2.0).toInt(),
+    hp: Int = maxHp,
+    equippedArmor: String? = null,
+    lifestyle: Lifestyle = Lifestyle.KIBBLE,
+    isStabilized: Boolean = true,
+    cyberware: MutableList<String> = mutableListOf(),
+    inventory: MutableList<String> = mutableListOf(),
+    eddies: Int = 1000,
+    tenantOfHousingId: String? = null
 ) : Character(
     id = id,
     displayName = displayName,
-    isAlive = hp > 0,
-    cyberware = cyberware,
-    inventory = inventory,
-    eddies = eddies
-), CharacterWithHousingInfo {
+    location = location,
+    isAlive = hp > 0
+) {
     /** Reserved canonical ID for the single active player character. */
     companion object {
         const val PLAYER_ID: String = "player"
     }
+
+    init {
+        housingCapability = tenantOfHousingId?.let { HousingCapability(it) } ?: HousingCapability("")
+        combatCapability = CombatCapability(hp = hp, maxHp = maxHp, isStabilized = isStabilized)
+        cyberwareCapability = CyberwareCapability(installed = cyberware)
+        economyCapability = EconomyCapability(eddies = eddies, inventory = inventory)
+        roleCapability = RoleCapability(role = role, roleRank = roleRank)
+        statCapability = StatCapability(stats = stats)
+        skillCapability = SkillCapability(skills = skills)
+        humanityCapability = HumanityCapability(maxHumanity = maxHumanity, humanity = humanity)
+        armorCapability = ArmorCapability(equippedArmor = equippedArmor)
+        lifestyleCapability = LifestyleCapability(lifestyle = lifestyle)
+    }
+
+    private val requiredHousingCapability: HousingCapability
+        get() = requireNotNull(housingCapability) { "Player requires housingCapability." }
+    private val requiredCombatCapability: CombatCapability
+        get() = requireNotNull(combatCapability) { "Player requires combatCapability." }
+    private val requiredCyberwareCapability: CyberwareCapability
+        get() = requireNotNull(cyberwareCapability) { "Player requires cyberwareCapability." }
+    private val requiredEconomyCapability: EconomyCapability
+        get() = requireNotNull(economyCapability) { "Player requires economyCapability." }
+    private val requiredRoleCapability: RoleCapability
+        get() = requireNotNull(roleCapability) { "Player requires roleCapability." }
+    private val requiredStatCapability: StatCapability
+        get() = requireNotNull(statCapability) { "Player requires statCapability." }
+    private val requiredSkillCapability: SkillCapability
+        get() = requireNotNull(skillCapability) { "Player requires skillCapability." }
+    private val requiredHumanityCapability: HumanityCapability
+        get() = requireNotNull(humanityCapability) { "Player requires humanityCapability." }
+    private val requiredArmorCapability: ArmorCapability
+        get() = requireNotNull(armorCapability) { "Player requires armorCapability." }
+    private val requiredLifestyleCapability: LifestyleCapability
+        get() = requireNotNull(lifestyleCapability) { "Player requires lifestyleCapability." }
+
+    var role: String
+        get() = requiredRoleCapability.role
+        set(value) {
+            requiredRoleCapability.role = value
+        }
+
+    var roleRank: Int
+        get() = requiredRoleCapability.roleRank
+        set(value) {
+            requiredRoleCapability.roleRank = value
+        }
+
+    var stats: Stats
+        get() = requiredStatCapability.stats
+        set(value) {
+            requiredStatCapability.stats = value
+        }
+
+    var skills: Skills
+        get() = requiredSkillCapability.skills
+        set(value) {
+            requiredSkillCapability.skills = value
+        }
+
+    var maxHumanity: Int
+        get() = requiredHumanityCapability.maxHumanity
+        set(value) {
+            requiredHumanityCapability.maxHumanity = value
+        }
+
+    var humanity: Int
+        get() = requiredHumanityCapability.humanity
+        set(value) {
+            requiredHumanityCapability.humanity = value
+        }
+
+    var maxHp: Int
+        get() = requiredCombatCapability.maxHp
+        set(value) {
+            requiredCombatCapability.maxHp = value
+        }
+
+    var hp: Int
+        get() = requiredCombatCapability.hp
+        set(value) {
+            requiredCombatCapability.hp = value
+        }
+
+    var equippedArmor: String?
+        get() = requiredArmorCapability.equippedArmor
+        set(value) {
+            requiredArmorCapability.equippedArmor = value
+        }
+
+    var lifestyle: Lifestyle
+        get() = requiredLifestyleCapability.lifestyle
+        set(value) {
+            requiredLifestyleCapability.lifestyle = value
+        }
+
+    var isStabilized: Boolean
+        get() = requiredCombatCapability.isStabilized
+        set(value) {
+            requiredCombatCapability.isStabilized = value
+        }
+
+    var cyberware: MutableList<String>
+        get() = requiredCyberwareCapability.installed
+        set(value) {
+            requiredCyberwareCapability.installed.clear()
+            requiredCyberwareCapability.installed.addAll(value)
+        }
+
+    var inventory: MutableList<String>
+        get() = requiredEconomyCapability.inventory
+        set(value) {
+            requiredEconomyCapability.inventory.clear()
+            requiredEconomyCapability.inventory.addAll(value)
+        }
+
+    var eddies: Int
+        get() = requiredEconomyCapability.eddies
+        set(value) {
+            requiredEconomyCapability.eddies = value
+        }
+
+    var tenantOfHousingId: String?
+        get() {
+            val value = requiredHousingCapability.tenantOfHousingId
+            return if (value.isBlank()) null else value
+        }
+        set(value) {
+            requiredHousingCapability.tenantOfHousingId = value ?: ""
+        }
 
     private fun getEffectiveInt(): Int = maxOf(1, stats.getStatLevel(Stat.INT) - getWoundPenalty())
 
@@ -299,7 +436,7 @@ class Player(
         sb.appendLine("Lifestyle: $lifestyle")
         sb.appendLine("Stabilized: $isStabilized")
         sb.appendLine("Eddies: $eddies")
-        sb.appendLine("Tenant Of Housing ID: ${tenantOf?.id ?: "(none)"}")
+        sb.appendLine("Tenant Of Housing ID: ${tenantOfHousingId ?: "(none)"}")
 
         sb.appendLine("\n--- Equipment ---")
         sb.appendLine("Equipped Armor: ${equippedArmor ?: "(none)"}")
