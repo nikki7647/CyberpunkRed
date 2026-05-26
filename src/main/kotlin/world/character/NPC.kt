@@ -1,16 +1,10 @@
 package world.character
 
 import world.character.capability.ArmorCapability
-import world.character.capability.CombatCapability
 import world.character.capability.CyberwareCapability
 import world.character.capability.DispositionCapability
 import world.character.capability.EconomyCapability
 import world.character.capability.HousingCapability
-import world.character.capability.HumanityCapability
-import world.character.capability.LifestyleCapability
-import world.character.capability.RoleCapability
-import world.character.capability.SkillCapability
-import world.character.capability.StatCapability
 
 /**
  * Non-player character model used for world actors outside player control.
@@ -36,34 +30,38 @@ class NPC(
     override var displayName: String,
     override var location: String,
     override var isAlive: Boolean = true,
-    dispositionCapability: DispositionCapability? = null,
-    override var housingCapability: HousingCapability? = null,
-    override var combatCapability: CombatCapability? = null,
-    override var cyberwareCapability: CyberwareCapability? = null,
-    override var economyCapability: EconomyCapability? = null,
-    override var roleCapability: RoleCapability? = null,
-    override var statCapability: StatCapability? = null,
-    override var skillCapability: SkillCapability? = null,
-    override var humanityCapability: HumanityCapability? = null,
-    override var armorCapability: ArmorCapability? = null,
-    override var lifestyleCapability: LifestyleCapability? = null
+    dispositionToPlayer: Int? = null,
+    dispositionTags: Set<String>? = null,
+    cyberware: List<String>? = null,
+    inventory: List<String>? = null,
+    eddies: Int? = null
 ) : Character(
     id = id,
     displayName = displayName,
     location = location,
-    isAlive = isAlive,
-    housingCapability = housingCapability,
-    combatCapability = combatCapability,
-    cyberwareCapability = cyberwareCapability,
-    economyCapability = economyCapability,
-    roleCapability = roleCapability,
-    statCapability = statCapability,
-    skillCapability = skillCapability,
-    humanityCapability = humanityCapability,
-    armorCapability = armorCapability,
-    lifestyleCapability = lifestyleCapability
+    isAlive = isAlive
 ) {
-    var dispositionCapability: DispositionCapability? = dispositionCapability
+    var dispositionCapability: DispositionCapability? = null
+
+    init {
+        if (dispositionToPlayer != null || dispositionTags != null) {
+            dispositionCapability = DispositionCapability(
+                character = this,
+                dispositionToPlayer = dispositionToPlayer ?: 0,
+                tags = dispositionTags?.toMutableSet() ?: mutableSetOf()
+            )
+        }
+        if (cyberware != null) {
+            cyberwareCapability = CyberwareCapability(this, installed = cyberware.toMutableList())
+        }
+        if (eddies != null || inventory != null) {
+            economyCapability = EconomyCapability(
+                character = this,
+                eddies = eddies ?: 0,
+                inventory = inventory?.toMutableList() ?: mutableListOf()
+            )
+        }
+    }
 
     override fun toString(): String {
         return buildString {

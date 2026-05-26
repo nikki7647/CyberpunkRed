@@ -8,6 +8,9 @@ object HousingToolCategory : ToolCategory {
         GetHousingTemplatesTool,
         GetHousingInfoTool,
         SetHousingOwnerTool,
+        AddHousingTenantTool,
+        RemoveHousingTenantTool,
+        ClearHousingTenantsTool,
         UpdateHousingTool,
         CreateHousingTool
     )

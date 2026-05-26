@@ -11,6 +11,7 @@ object SetHousingOwnerTool : GameTool {
     override val description: String = """
         Sets, transfers, or clears ownership of a housing object and synchronizes tenant/housing links.
         Requires housing_id. If new_owner_character_id is omitted/null/blank, the housing becomes unowned.
+        Optional stale-write guard: expected_current_owner_id must match the current owner (or be blank/null for unowned).
     """.trimIndent()
 
     override fun getParametersSchema(): Map<String, Any> = mapOf(
@@ -23,6 +24,11 @@ object SetHousingOwnerTool : GameTool {
             "new_owner_character_id" to mapOf(
                 "type" to "string",
                 "description" to "Character ID of the new owner. Omit or pass null/blank to set housing as unowned."
+            ),
+            "expected_current_owner_id" to mapOf(
+                "type" to "string",
+                "description" to "Optional stale-write guard. If provided, this must match the current owner ID. " +
+                    "Pass null/blank to assert the housing is currently unowned."
             )
         ),
         "required" to listOf("housing_id")
@@ -33,6 +39,8 @@ object SetHousingOwnerTool : GameTool {
         val housing = HousingRegistry.get(housingId)
             ?: return "Error: No housing found with id '$housingId'."
         val requestedOwnerId = (args["new_owner_character_id"] as? String)?.trim()?.ifBlank { null }
+        val hasExpectedOwnerArg = args.containsKey("expected_current_owner_id")
+        val expectedOwnerId = (args["expected_current_owner_id"] as? String)?.trim()?.ifBlank { null }
         val newOwner = requestedOwnerId?.let { ownerId ->
             CharacterRegistry.get(ownerId)
                 ?: return "Error: No character found with id '$ownerId'."
@@ -40,6 +48,17 @@ object SetHousingOwnerTool : GameTool {
 
         return try {
             val oldOwner = housing.owner
+            if (hasExpectedOwnerArg) {
+                val actualOwnerId = oldOwner?.id
+                if (actualOwnerId != expectedOwnerId) {
+                    val expectedLabel = expectedOwnerId ?: "(none)"
+                    val actualLabel = actualOwnerId ?: "(none)"
+                    return "Error: Stale ownership state for housing '$housingId'. " +
+                        "Expected current owner '$expectedLabel', but actual is '$actualLabel'. " +
+                        "Re-run get_housing_info and retry."
+                }
+            }
+
             oldOwner?.let { owner ->
                 housing.removeTenant(owner)
                 val ownerHousing = owner.housingCapability?.tenantOf
@@ -54,7 +73,7 @@ object SetHousingOwnerTool : GameTool {
                 return "Success: Housing '$housingId' is now unowned. Previous owner: $oldOwnerId. Updated housing state:\n${housing}"
             }
 
-            val housingCapability = newOwner.housingCapability ?: HousingCapability(null).also {
+            val housingCapability = newOwner.housingCapability ?: HousingCapability(newOwner, null).also {
                 newOwner.housingCapability = it
             }
             val previousHousing = housingCapability.tenantOf

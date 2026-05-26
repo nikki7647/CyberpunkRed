@@ -6,6 +6,7 @@ Whenever a specific housing property becomes mechanically or narratively relevan
 - **World-Building Tool:** The `create_housing` tool ONLY instantiates the property in the engine's global registry. It does NOT transfer ownership, and it does NOT deduct Eddies from the player.
 - **Narrative Purpose:** Use this tool to give a property narrative persistence. If the player looks at an apartment but doesn't buy it, the apartment still exists in the world registry. If they return later, it's the exact same property.
 - **Ownership Transfer Tool:** Use `set_housing_owner` to set, transfer, or clear housing ownership. This tool enforces housing/tenant linkage in engine state and must be used instead of narrating ownership changes from memory.
+- **Tenant Management Tools:** Use `add_housing_tenant`, `remove_housing_tenant`, and `clear_housing_tenants` for tenancy-only changes that do not change ownership.
 
 ## 2. Using the Housing Tools
 - **Discovery:** Always use `get_housing_templates` if you are unsure of the baseline sizes, rent prices, and purchase prices for different housing categories (e.g., CargoContainer, StudioApartment, LuxuryPenthouse).
@@ -27,15 +28,35 @@ If a Corporation offers housing to the player (or an NPC):
 - Optionally provide `monthly_cost_corp_owned` (which may be significantly lower than normal rent, or even 0, if subsidized).
 - Provide `contract_conditions` (e.g., "Must remain employed by Militech", "Subject to random security sweeps").
 
-## 4. Purchasing
+## 4. Ownership changing
 - Use `create_housing` to ensure the property exists in the world registry.
 - Whenever ownership changes for any reason, call `set_housing_owner` with:
   - `housing_id`
   - `new_owner_character_id` (the new owner)
+- `set_housing_owner` supports optional stale-write guard `expected_current_owner_id`:
+  - Pass current owner ID to assert expected owner.
+  - Pass null/blank to assert currently unowned.
+  - If mismatch occurs, the call fails with a stale-state error and no mutation.
 - To de-own a housing (set unowned), call `set_housing_owner` with `housing_id` only (or `new_owner_character_id` as null/blank).
 - After a successful `set_housing_owner` call, narrate the result using the returned updated housing state.
 - `set_housing_owner` handles ownership and tenant linkage only. It does NOT deduct Eddies; economy changes should be handled separately.
 - This applies to all ownership-change scenarios (including purchase/sale, gifts, seizure, inheritance outcomes, and world-state corrections), not only purchases.
+
+## 4.1 Tenant changes
+- **Use the dedicated tenant tools for residency-only changes:**
+  - `add_housing_tenant` to add or move a tenant.
+  - `remove_housing_tenant` to remove a non-owner tenant.
+  - `clear_housing_tenants` to remove all non-owner tenants from a housing.
+- **Owner tenancy is mandatory:** A housing owner must always be a tenant of that same housing.
+  - `remove_housing_tenant` fails when the target is the current owner.
+  - `clear_housing_tenants` always skips owner removal.
+- **Owner cross-housing restriction:** If a character owns a housing, they cannot be tenant of a different housing.
+  - `add_housing_tenant` fails if attempting to tenant an owner into another housing.
+- **One-housing tenancy rule:** A character can tenant at most one housing. When valid, `add_housing_tenant` moves them from previous tenancy to target tenancy.
+- **Tenancy stale-write guard:** `add_housing_tenant` supports `expected_current_housing_id`:
+  - Pass current tenant housing ID to assert expected tenancy.
+  - Pass null/blank to assert currently no tenancy.
+  - On mismatch, the call fails with stale-state error and no mutation.
 
 ## 5. Reading Housing State
 - **When to call `get_housing_info`:** Call this tool whenever you need to know the current mechanical state of a specific housing object before narrating or modifying it. Examples include:
@@ -46,6 +67,10 @@ If a Corporation offers housing to the player (or an NPC):
 - **Do NOT guess housing state from memory.** Housing objects can change during a session (security damaged in a raid, new improvements added, ownership transferred). Always call `get_housing_info` to get the ground truth from the engine before acting on it.
 - **Indexed lists are authoritative for list edits:** `get_housing_info` returns indexed entries for `descriptors` and `additional_mechanics`, plus a `Snapshot Token`. Use these indices for removals.
 - **Freshness rule for index-based edits:** If you plan to remove list entries by index, you MUST call `get_housing_info` immediately before `update_housing` and carry the returned `Snapshot Token` into the update call.
+- **Freshness rule for ownership edits:** Before `set_housing_owner` when ownership may have changed, call `get_housing_info`, read current `Owner ID`, and pass it as `expected_current_owner_id`.
+- **Retry rule for ownership stale-state:** If `set_housing_owner` returns a stale ownership error, re-run `get_housing_info` and retry once with updated expected owner state.
+- **Freshness rule for tenancy edits:** Before `add_housing_tenant` when tenancy may have changed, call `get_character_info` (preferred) or `get_housing_info`, read current tenant housing, and pass it as `expected_current_housing_id`.
+- **Retry rule for tenancy stale-state:** If `add_housing_tenant` returns stale tenancy error, re-run state reads and retry once with updated expected tenancy.
 - **ID requirement:** You must know the housing's world ID to call this tool. IDs are returned by `create_housing` at instantiation time. If you do not know the ID, use `get_all_housing` to list all registered properties (to be implemented).
 
 ## 6. Updating Housing State (`update_housing`)

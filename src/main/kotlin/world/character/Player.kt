@@ -68,16 +68,16 @@ class Player(
     }
 
     init {
-        housingCapability = HousingCapability(tenantOfHousingId?.let { HousingRegistry.get(it) })
-        combatCapability = CombatCapability(hp = hp, maxHp = maxHp, isStabilized = isStabilized)
-        cyberwareCapability = CyberwareCapability(installed = cyberware)
-        economyCapability = EconomyCapability(eddies = eddies, inventory = inventory)
-        roleCapability = RoleCapability(role = role, roleRank = roleRank)
-        statCapability = StatCapability(stats = stats)
-        skillCapability = SkillCapability(skills = skills)
-        humanityCapability = HumanityCapability(maxHumanity = maxHumanity, humanity = humanity)
-        armorCapability = ArmorCapability(equippedArmor = equippedArmor)
-        lifestyleCapability = LifestyleCapability(lifestyle = lifestyle)
+        housingCapability = HousingCapability(this, tenantOfHousingId?.let { HousingRegistry.get(it) })
+        combatCapability = CombatCapability(this, hp = hp, maxHp = maxHp, isStabilized = isStabilized)
+        cyberwareCapability = CyberwareCapability(this, installed = cyberware)
+        economyCapability = EconomyCapability(this, eddies = eddies, inventory = inventory)
+        roleCapability = RoleCapability(this, role = role, roleRank = roleRank)
+        statCapability = StatCapability(this, stats = stats)
+        skillCapability = SkillCapability(this, skills = skills)
+        humanityCapability = HumanityCapability(this, maxHumanity = maxHumanity, humanity = humanity)
+        armorCapability = ArmorCapability(this, equippedArmor = equippedArmor)
+        lifestyleCapability = LifestyleCapability(this, lifestyle = lifestyle)
     }
 
     private val requiredHousingCapability: HousingCapability

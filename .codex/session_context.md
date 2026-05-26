@@ -4,93 +4,72 @@ inclusion: always
 
 # Session Context
 
-Updated: 2026-05-21 (America/Los_Angeles)
+Updated: 2026-05-24 (America/Los_Angeles)
 
 ## What We Did This Session
 
-1. Loaded prior session context and resumed from post-`update_housing` baseline.
+1. Implemented `set_housing_owner` tool end-to-end in housing tool pipeline.
+- Added `src/main/kotlin/engine/tool/housing/SetHousingOwnerTool.kt`.
+- Registered it in `HousingToolCategory` so it is exposed through `ToolRegistry`.
+- Supports both:
+  - ownership transfer (`housing_id` + `new_owner_character_id`)
+  - de-own/unowned (`housing_id` only, or null/blank `new_owner_character_id`).
 
-2. Refactored character model into inheritance:
-- Replaced monolithic `Character` data class with abstract `Character`.
-- Added concrete `Player` class (migrated prior player mechanics/methods).
-- Added concrete `NPC` class (lean baseline for future tiering).
-- Added `Player.PLAYER_ID` constant and switched `GameState.player` to `Player`.
+2. Enforced bidirectional consistency during owner changes.
+- On ownership change:
+  - old owner is removed from housing tenants
+  - old owner `housingCapability.tenantOf` is nulled if it points at that housing
+  - new owner is attached as tenant and owner
+  - new owner previous housing is detached; if they owned previous housing, previous housing owner is nulled.
+- If new owner has no `housingCapability`, tool creates one.
 
-3. Shifted housing ownership/tenancy to ID-based links:
-- `Housing.owner` -> `ownerId: String?`
-- Tenant storage -> `tenantIds: Set<String>` (backed by mutable ID set).
-- `Housing.toString()` now prints `Owner ID` and `Tenant IDs`.
-- Kept `addTenant/removeTenant` with `Character` arguments to enforce existence at call sites.
-- Left deprecated compatibility typos (`addTenent/removeTenent`) as wrappers.
+3. Refactored housing capability model to object reference.
+- `HousingCapability` changed from `tenantOfHousingId: String` to `tenantOf: Housing?`.
+- `HousingCapability.toString()` still prints only housing ID for AI readability.
+- `Player` compatibility accessors updated so `tenantOfHousingId` still works via `HousingRegistry` lookup.
 
-4. Propagated ID-based ownership signatures across housing constructors/factory:
-- Updated all housing subclasses and corp-owned variants.
-- Updated `HousingFactory.createInstance(...)` to use `ownerId`.
-- Updated housing creation tool call site to pass `ownerId = null`.
+4. Updated AI rule guidance for housing ownership workflows.
+- `src/rules/housing_rules.txt` now explicitly states:
+  - ownership changes must use `set_housing_owner` in all scenarios (not only purchase)
+  - creating housing does not set owner
+  - if AI wants newly created housing to be owned, call `set_housing_owner` immediately after `create_housing`
+  - de-own behavior is available through `set_housing_owner`.
 
-5. Introduced registry architecture and centralized registry management:
-- Added `world.registry` package:
-  - `AnyEntityRegistry`, `EntityRegistry<K,V>`
-  - `RegistryManager`
-  - `HousingRegistry`
-  - `CharacterRegistry`
-- Registered player in `GameState` init via `CharacterRegistry` (idempotent check).
-
-6. Removed KeyMap wrappers and moved call sites to registries directly:
-- Deleted `HousingKeyMap` and `CharacterKeyMap`.
-- Updated housing tools to use `HousingRegistry` directly:
+5. Ran gameplay verification in `--debug` mode with transcript capture.
+- Verified actual tool calls in runtime logs:
+  - `create_npc`
   - `create_housing`
-  - `get_housing_info`
-  - `update_housing`
+  - `set_housing_owner` to NPC
+  - `set_housing_owner` transfer to player after sale agreement
+- Verified purchase flow deducted eddies (`5,000,000 -> 4,940,000`).
+- Added captured runs:
+  - `tmp/debug_run_output.txt`
+  - `tmp/debug_run_transfer_output.txt`
+  - `tmp/debug_run_with_input.txt`
+  - `tmp/debug_run_with_input_sale_complete.txt`
 
-7. Documentation cleanup and standardization:
-- Added KDocs for all registry classes/interfaces.
-- Expanded KDocs for `Character`, `Player`, `NPC` with explicit `@param` docs.
-- Refactored KDocs in `world/item/housing` to proper `@param` style:
-  - `Housing`, all concrete housing classes, corp-owned variants, and factory APIs.
-- Fixed KDoc formatting inconsistencies while preserving behavior.
+6. Committed all related code/rule updates.
+- Commit: `77524d4`
+- Message: `Add set_housing_owner transfer/de-own flow and update housing rules`
 
-8. Verification:
-- Repeatedly ran `./gradlew compileKotlin --console=plain` after each major refactor.
-- Final state compiles successfully.
+7. Verification
+- `./gradlew compileKotlin --console=plain` passes after tool and model updates.
 
 ## Where We Left Off
 
-Core data model and infrastructure are now ready for cross-object housing tools:
-- Character hierarchy in place (`Character`/`Player`/`NPC`).
-- ID-based housing links in place (`ownerId`, `tenantIds`).
-- Centralized singleton registries in place with manager visibility.
-- Housing tools now target `HousingRegistry` directly.
-
-Cross-object housing workflows remain pending, but now have correct primitives.
+Housing ownership pipeline is now operational in tools + rules:
+- AI can create NPC/housing and assign owner.
+- AI can transfer ownership to another character.
+- AI can de-own housing.
+- Character-housing linkage is synchronized during ownership changes.
 
 ## Planned Next (Future Work)
 
-1. `set_housing_owner`
-- Implement using `HousingRegistry` + `CharacterRegistry`.
-- Enforce atomic cross-object updates:
-  - `housing.ownerId`
-  - owner character `ownedHousings`
-- Include stale-state guard option (`expected_current_owner_id`) to prevent race/stale writes.
-
-2. `assign_tenant` / `remove_tenant`
-- Implement via character IDs but validate through registries.
-- Keep `tenantIds` in housing and `tenantOf`/future `tenantOfHousingId` on character coherent.
-
-3. Improvement tools
-- `add_housing_improvement`
-- `upgrade_housing_improvement`
-- `remove_housing_improvement`
-- Must use existing validated `Housing`/`Improvement` methods.
-
-4. `get_player_housing`
-- Read from `Player.ownedHousings` and/or `HousingRegistry` for authoritative snapshots.
-
-5. `list_housing_by_location` (optional high value)
-- Better discovery when player asks what exists in a district; straightforward now with registry scan.
+1. Optional: add stale-write guard to `set_housing_owner` (`expected_current_owner_id`).
+2. Optional: add dedicated housing tenant tools if needed beyond owner-driven tenancy.
+3. Continue character capability/tool expansions as requested.
 
 ## Important Notes
 
-- Transaction framework for all tools (global memento model) was discussed and intentionally deferred.
-- `update_housing` currently targets housing-local fields only; cross-object invariants should remain in dedicated tools.
-- Registry manager currently tracks initialized registries; both character and housing registries are now actively used.
+- `set_housing_owner` currently handles ownership/tenant linkage only; money movement remains separate.
+- `update_housing` remains scoped to housing-local mutable fields.

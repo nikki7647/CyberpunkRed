@@ -2,6 +2,7 @@ package world.character.capability
 
 import world.character.Skills
 import world.character.Skill
+import world.character.Character
 
 /**
  * Represents skills capability.
@@ -9,8 +10,9 @@ import world.character.Skill
  * @param skills Skill block.
  */
 data class SkillCapability(
+    override val character: Character,
     var skills: Skills
-) {
+) : CharacterCapability(character) {
     override fun toString(): String {
         val pairs = Skill.entries.joinToString(", ") { "${it.name}=${skills.getSkillLevel(it)}" }
         return "Skill Capability: $pairs"
