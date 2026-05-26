@@ -1,7 +1,6 @@
 package engine.processor
 
 import world.GameState
-import world.PurchaseRequest
 import world.character.Skill
 import world.character.HazardType
 import world.character.CyberwareCategory
@@ -157,55 +156,7 @@ object TagProcessor {
             cleanText = cleanText.replace(match.value, "")
         }
 
-        // 5. Update Eddies (Legacy / Trust Model)
-        val eddiesRegex = Regex("\\[EDDIES:\\s*([+-]?\\d+)\\]")
-        eddiesRegex.findAll(cleanText).forEach { match ->
-            val amount = match.groupValues[1].toInt()
-            gameState.player.eddies += amount
-            println(
-                    "\n[System] Eddies changed by $amount. " +
-                            "Current Balance: ${gameState.player.eddies}"
-            )
-            cleanText = cleanText.replace(match.value, "")
-        }
-
-        // 5b. Process Purchase Tag (Handshake Model)
-        val purchaseRegex = Regex("\\[PURCHASE:\\s*(.*)", RegexOption.DOT_MATCHES_ALL)
-        purchaseRegex.findAll(cleanText).forEach { match ->
-            val fullMatch = match.value
-            val content = match.groupValues[1]
-            val firstBracket = content.indexOf('{')
-            val lastBracket = content.lastIndexOf('}')
-            
-            if (firstBracket != -1 && lastBracket != -1 && lastBracket > firstBracket) {
-                val jsonContent = content.substring(firstBracket, lastBracket + 1)
-                try {
-                    val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
-                    val typeRef = object : 
-                        com.fasterxml.jackson.core.type.TypeReference<Map<String, Any>>() {}
-                    val data: Map<String, Any> = mapper.readValue(jsonContent, typeRef)
-                    
-                    val item = data["item"] as? String ?: "Unknown Item"
-                    val price = (data["price"] as? Number)?.toInt() ?: 0
-                    val addToInventory = data["add_to_inventory"] as? Boolean ?: true
-                    
-                    gameState.pendingPurchase = PurchaseRequest(item, price, addToInventory)
-                    
-                    // Clean up the tag from text
-                    val actualTagEndIndex = content.indexOf(']', lastBracket + 1)
-                    val finalTag = if (actualTagEndIndex != -1) {
-                        fullMatch.substring(0, fullMatch.indexOf(content) + actualTagEndIndex + 1)
-                    } else {
-                        fullMatch.substring(0, fullMatch.indexOf(jsonContent) + jsonContent.length)
-                    }
-                    cleanText = cleanText.replace(finalTag, "")
-                } catch (e: Exception) {
-                    println("\n[System Warning] Failed to parse purchase JSON: ${e.message}")
-                }
-            }
-        }
-
-        // 6. Update HP
+        // 5. Update HP
         val hpRegex = Regex("\\[HP:\\s*([+-]?\\d+)\\]")
         hpRegex.findAll(cleanText).forEach { match ->
             val amount = match.groupValues[1].toInt()
@@ -218,7 +169,7 @@ object TagProcessor {
             cleanText = cleanText.replace(match.value, "")
         }
 
-        // 7. Apply Hazard
+        // 6. Apply Hazard
         val hazardRegex =
                 Regex("\\[APPLY_HAZARD:\\s*(.+?),\\s*TYPE:\\s*(.+?),\\s*DV:\\s*(\\d+)\\]")
         hazardRegex.findAll(cleanText).forEach { match ->
@@ -270,9 +221,7 @@ object TagProcessor {
             cleanText = cleanText.replace(match.value, "")
         }
 
-        // 8. Propose Skill Choices - Wait, this is a tool, not a tag, but previously was partially parsed?
-        // Wait, looking at StateManager, `propose_skill_choices` is parsed as a TAG here?
-        // Ah, in earlier versions it might have been both. Let me check the original StateManager.
+        // 7. Propose Skill Choices
         val proposeRegex = Regex("\\[PROPOSE_SKILL_CHOICES:\\s*(.*)", RegexOption.DOT_MATCHES_ALL)
         proposeRegex.findAll(cleanText).forEach { match ->
             val fullMatch = match.value

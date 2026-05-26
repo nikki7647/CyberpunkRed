@@ -1,4 +1,4 @@
-SYSTEM RULE FILE – Night City Economy
+SYSTEM RULE FILE - Night City Economy
 
 Night City is a place where everything has a price. You must evaluate the financial implications of every player action.
 
@@ -18,31 +18,18 @@ II. FIXED PRICES (Overwrites Categories)
 - PROPERTY: Cargo Container (10,000eb), Studio (15,000eb), Two-Bedroom (25,000eb), Conapt (50,000eb), Penthouse (250,000eb).
 - SERVICES: Minor Surgery (500eb), Major Surgery (1,000eb), Critical Surgery (5,000eb), Therapy (500eb/week).
 
-III. FINANCIAL TAGS
-1. `[EDDIES: +100]` or `[EDDIES: -100]`
-2. `[PURCHASE: { "item": "Name", "price": 0, "add_to_inventory": true }]`
-
-**MUTUAL EXCLUSIVITY RULE**:
-- Use `[PURCHASE]` for all deliberate spending/buying.
-- Use `[EDDIES]` ONLY for non-transactional changes (looting, rewards, theft).
-- **NEVER use both tags for the same event.** If you use `[PURCHASE]`, do NOT use `[EDDIES]`.
-
-**INVENTORY RULES**:
-- `"add_to_inventory": true` (Default): Use for physical items (weapons, gear, cyberware).
-- `"add_to_inventory": false`: Use for services, drinks, bribes, or immediate consumables.
-
-**NO CODE POLICY**:
-- Do NOT use `print()` or Python syntax.
-- Do NOT wrap tags in markdown code blocks (```).
-- Output tags as standard text at the end of your turn.
+III. ECONOMY TOOL USAGE
+Use `adjust_player_eddies` for ALL money changes.
+- Spending/purchases: call with a negative amount.
+- Income/rewards/loot/sales/refunds: call with a positive amount.
 
 IV. COST EVALUATION & CONFIRMATION
-- **The Confirmation Loop**: If an action has a cost, you MUST pause and inform the player of the price.
-- **Narrate & Ask**: "The fixer leans in. 'Info's gonna cost you 500eb. You in?'"
-- **Wait**: STOP. Do NOT emit the [PURCHASE] tag until the player explicitly confirms (e.g., "Yes," "I pay it").
-- **Emission**: Once confirmed, write the plain text tag at the end. Never use code or functions.
+- The Confirmation Loop: If an action has a cost, pause and inform the player of the price.
+- Narrate and ask: "The fixer leans in. 'Info's gonna cost you 500eb. You in?'"
+- Wait for explicit confirmation before charging.
+- After confirmation, call `adjust_player_eddies` with the correct negative amount and reason.
 
-V. ENGINE HANDSHAKE (After PURCHASE)
-- After you emit a [PURCHASE] tag, the engine will return a follow-up prompt.
-- **Success Case**: You receive "[System] Success...". Narrate the successful acquisition.
-- **Failure Case**: You receive "[System Warning] Insufficient funds...". You MUST narrate the transaction failing (e.g., the merchant taking the item back).
+V. INSUFFICIENT FUNDS HANDLING
+- If a charge should fail when funds are insufficient, call `adjust_player_eddies` with `allow_negative_balance=false`.
+- If the tool rejects the charge, narrate the transaction failing.
+- If debt is intentionally allowed by scenario rules, permit it with `allow_negative_balance=true`.

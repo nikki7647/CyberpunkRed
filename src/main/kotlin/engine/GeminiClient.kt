@@ -251,13 +251,13 @@ object GeminiClient {
             CRITICAL MECHANICAL RULE (TAGS):
             For state-only changes where no tool exists, use square-bracket tags:
             - `[TIME_PASSED: X]` (Minutes)
-            - `[PURCHASE: {JSON}]` (Transactions)
-            - `[EDDIES: +/-X]` (Loot/Rewards)
             - `[HP: +/-X]` (Damage/Healing)
             - `[HUMANITY: +/-X]` (Therapy/Trauma)
             - `[EQUIP_ARMOR: Name]`, `[INSTALL_CYBERWARE: Name]`, etc.
             
-            **ECONOMY RULE**: Never use both [EDDIES] and [PURCHASE] for the same event.
+            CRITICAL MECHANICAL RULE (ECONOMY TOOL):
+            Use `adjust_player_eddies` for all money changes, including purchases,
+            rewards, loot, theft, fines, and direct transfers. Do not use [EDDIES] or [PURCHASE] tags.
         """.trimIndent()
     }
 

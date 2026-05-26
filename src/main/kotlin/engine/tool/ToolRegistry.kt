@@ -3,13 +3,15 @@ package engine.tool
 import engine.tool.character.CharacterToolCategory
 import engine.tool.skill.SkillToolCategory
 import engine.tool.housing.HousingToolCategory
+import engine.tool.economy.EconomyToolCategory
 
 object ToolRegistry {
     // Tool categories — add new categories here to expose them to the AI
     private val categories: List<ToolCategory> = listOf(
         SkillToolCategory,
         HousingToolCategory,
-        CharacterToolCategory
+        CharacterToolCategory,
+        EconomyToolCategory
     )
 
     private val toolsByName: Map<String, GameTool> = categories

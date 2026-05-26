@@ -18,15 +18,12 @@ data class World(
 
 data class SkillChoice(val id: Int, val skill: String, val dv: Int, val desc: String)
 
-data class PurchaseRequest(val item: String, val price: Int, val addToInventory: Boolean = true)
-
 data class GameState(
         val player: Player = Player(),
         val world: World = World(),
         var pendingSkillChoices: List<SkillChoice>? = null,
         var daysPendingHealing: Int = 0,
-        var monthsPendingLifestyle: Int = 0,
-        var pendingPurchase: PurchaseRequest? = null
+        var monthsPendingLifestyle: Int = 0
 ) {
     init {
         if (!CharacterRegistry.contains(player.id)) {

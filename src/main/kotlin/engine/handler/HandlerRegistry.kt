@@ -11,7 +11,6 @@ object HandlerRegistry {
     fun init() {
         register(LifestyleChoiceHandler)
         register(SkillChoiceHandler)
-        register(PurchaseHandler)
         register(NaturalHealingHandler)
         register(HpHandler)
 

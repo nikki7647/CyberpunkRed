@@ -12,5 +12,5 @@ I. LIFESTYLE TIERS
 II. ADJUDICATION GUIDELINES
 - When the player attempts a minor purchase or uses a service, check their current Lifestyle (provided in the system prompt).
 - If the action fits the descriptive "standard" of their tier, narrate it as free/included.
-- If the action exceeds their tier (e.g., a Kibble character taking a taxi), emit the `[EDDIES: -X]` tag with an appropriate cost.
+- If the action exceeds their tier (e.g., a Kibble character taking a taxi), call `adjust_player_eddies` with a negative amount and a short reason.
 - High-end lifestyles often grant narrative bonuses to social standing or comfort, while low-end lifestyles may lead to social friction or physical discomfort.
