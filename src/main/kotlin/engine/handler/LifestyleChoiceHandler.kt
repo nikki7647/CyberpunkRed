@@ -1,7 +1,7 @@
 package engine.handler
 
 import world.GameState
-import world.character.Lifestyle
+import world.lifestyle.Lifestyle
 import engine.GeminiClient
 import java.util.Scanner
 

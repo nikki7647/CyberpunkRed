@@ -2,6 +2,7 @@ package world.character
 
 import kotlin.math.ceil
 import utils.DiceRollUtil
+import world.lifestyle.Lifestyle
 import world.character.capability.ArmorCapability
 import world.character.capability.CombatCapability
 import world.character.capability.CyberwareCapability

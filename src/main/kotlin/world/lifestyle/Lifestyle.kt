@@ -1,4 +1,4 @@
-package world.character
+package world.lifestyle
 
 enum class Lifestyle(val cost: Int) {
     KIBBLE(100),

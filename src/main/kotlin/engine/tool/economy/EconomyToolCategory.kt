@@ -5,7 +5,8 @@ import engine.tool.ToolCategory
 
 object EconomyToolCategory : ToolCategory {
     override val tools: List<GameTool> = listOf(
-        AdjustPlayerEddiesTool
+        IncreasePlayerEddiesTool,
+        DecreasePlayerEddiesTool
     )
 
     override fun getFunctionDeclarations(): List<Map<String, Any>> {

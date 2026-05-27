@@ -1,7 +1,7 @@
 package world.character.capability
 
 import world.character.Character
-import world.character.Lifestyle
+import world.lifestyle.Lifestyle
 
 /**
  * Represents lifestyle tier capability.

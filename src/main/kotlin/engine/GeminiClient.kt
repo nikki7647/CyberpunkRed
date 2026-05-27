@@ -256,8 +256,8 @@ object GeminiClient {
             - `[EQUIP_ARMOR: Name]`, `[INSTALL_CYBERWARE: Name]`, etc.
             
             CRITICAL MECHANICAL RULE (ECONOMY TOOL):
-            Use `adjust_player_eddies` for all money changes, including purchases,
-            rewards, loot, theft, fines, and direct transfers. Do not use [EDDIES] or [PURCHASE] tags.
+            Use `increase_player_eddies` for money gains and `decrease_player_eddies`
+            for money spending/losses. Do not use [EDDIES] or [PURCHASE] tags.
         """.trimIndent()
     }
 
