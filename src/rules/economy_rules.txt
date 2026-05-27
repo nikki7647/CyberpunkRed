@@ -13,10 +13,11 @@ For items not listed below, identify their category and use the standard price:
 - Luxury: 5,000eb
 - Super Luxury: 10,000eb
 
-II. FIXED PRICES (Overwrites Categories)
-- VEHICLES: Groundcar (20,000eb), Luxury Groundcar (50,000eb), Supercar (100,000eb), AV-4 (200,000eb).
-- PROPERTY: Cargo Container (10,000eb), Studio (15,000eb), Two-Bedroom (25,000eb), Conapt (50,000eb), Penthouse (250,000eb).
-- SERVICES: Minor Surgery (500eb), Major Surgery (1,000eb), Critical Surgery (5,000eb), Therapy (500eb/week).
+II. PRICING SOURCE RULE
+When you need a value or price to apply an economy change:
+- First, use engine state/tools to fetch the real value (items, housing, services, or any other mechanic tracked by the engine).
+- If no tool/state value is available, fall back to PRICE CATEGORIES and pick the best matching category.
+- Do not invent numbers when a tool can provide the value.
 
 III. ECONOMY TOOL USAGE
 Use `adjust_player_eddies` for ALL money changes.
