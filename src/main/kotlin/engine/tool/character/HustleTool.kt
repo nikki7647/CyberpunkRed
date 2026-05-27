@@ -60,7 +60,8 @@ object HustleTool : GameTool {
             val newTime = gameState.world.getFormattedTime()
             "Hustle Success: character_id='$characterId', role='$role', rank=$rank, roll=${result.roll}, " +
                 "flavor='${result.narrativeKey}', payout_eb=${result.payoutEb.value}, " +
-                "old_eddies=$oldEddies, new_eddies=$newEddies, old_time='$oldTime', new_time='$newTime'. Narrate the outcome."
+                "old_eddies=$oldEddies, new_eddies=$newEddies, old_time='$oldTime', new_time='$newTime'. " +
+                "Narrate the outcome only. Do NOT pass additional time. Do NOT change eddies again."
         } catch (e: IllegalStateException) {
             if (!e.message.orEmpty().contains("missing capabilities:")) {
                 "Hustle failed for '$characterId': ${e.message ?: "unknown error"}"

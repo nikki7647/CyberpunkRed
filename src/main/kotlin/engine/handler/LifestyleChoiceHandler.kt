@@ -29,7 +29,7 @@ object LifestyleChoiceHandler : InterruptionHandler {
             println("==================================================")
             println("Current Balance: ${gameState.player.eddies}eb")
             println("\nChoose your Lifestyle for this month:")
-            
+
             val options = Lifestyle.entries.filter { it.cost <= gameState.player.eddies }
             if (options.isEmpty()) {
                 val oldBalance = gameState.player.eddies
@@ -68,7 +68,7 @@ object LifestyleChoiceHandler : InterruptionHandler {
             val selectedLifestyle = options[choice - 1]
             gameState.player.lifestyle = selectedLifestyle
             gameState.player.eddies -= selectedLifestyle.cost
-            
+
             summaryResults.add("${selectedLifestyle.name.replace("_", " ")} (${selectedLifestyle.cost}eb)")
         }
 
@@ -77,8 +77,8 @@ object LifestyleChoiceHandler : InterruptionHandler {
         val summaryString = summaryResults.joinToString(", ")
         val finalResult = "A total of $totalMonthsToPay months passed. Player " +
                 "settled expenses for: $summaryString. Current Balance: " +
-                "${gameState.player.eddies}eb. Narrate the passage of time and how the " +
-                "player's lifestyle choices impacted their life during this period."
+                "${gameState.player.eddies}eb. Concisely narrate the consequences of the " +
+                "player's lifestyle choices and status changes."
         println("\n$finalResult")
 
         return finalResult

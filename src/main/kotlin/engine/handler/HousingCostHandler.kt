@@ -81,7 +81,7 @@ object HousingCostHandler : InterruptionHandler {
 
         val result = "Housing cost processing complete for $totalMonths month(s). " +
             "${summary.joinToString(" ")} Current Balance: ${player.eddies}eb. " +
-            "Narrate consequences of housing payments and status changes."
+            "Concisely narrate consequences of housing payments and status changes."
         println("\n$result")
         return result
     }

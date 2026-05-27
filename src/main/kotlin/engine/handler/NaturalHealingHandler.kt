@@ -24,7 +24,7 @@ object NaturalHealingHandler : InterruptionHandler {
         val bonus = character.getNaturalHealingBonus()
         val healPerDay = body + bonus
         
-        val result = if (!character.isStabilized) {
+        val resultMessage = if (!character.isStabilized) {
             "$days day(s) passed, but you are not Stabilized. " +
                     "No natural healing occurred. Narrate the continuing danger."
         } else if (character.hp >= character.maxHp) {
@@ -44,7 +44,7 @@ object NaturalHealingHandler : InterruptionHandler {
         // Cleanup
         gameState.daysPendingHealing = 0
 
-        println("\n$result")
-        return result
+        println("\n$resultMessage")
+        return null
     }
 }

@@ -2,6 +2,7 @@ package engine
 
 import engine.tool.ToolRegistry
 import engine.core.GeminiResponse
+import engine.core.GeminiRetryPolicy
 import world.GameState
 import world.character.Stat
 import com.fasterxml.jackson.databind.DeserializationFeature
@@ -348,11 +349,30 @@ object GeminiClient {
             .build()
 
         try {
-            val bodyString = client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    val errorBody = response.body?.string() ?: "No error body"
-                    if (!isRetry && (response.code == 400 || response.code == 403 || response.code == 404)) {
-                        println("[DM] API returned ${response.code} (File Expired/Missing). Re-uploading rules and retrying...")
+            var attempt = 1
+            var bodyString: String? = null
+            while (true) {
+                try {
+                    val outcome = client.newCall(request).execute().use { response ->
+                        if (response.isSuccessful) {
+                            return@use Triple(true, response.body?.string() ?: "", "")
+                        }
+                        val errorBody = response.body?.string() ?: "No error body"
+                        val retryAfter = response.header("Retry-After")
+                        return@use Triple(false, "${response.code}\n$errorBody", retryAfter ?: "")
+                    }
+
+                    if (outcome.first) {
+                        bodyString = outcome.second
+                        break
+                    }
+
+                    val code = outcome.second.substringBefore('\n').toIntOrNull() ?: -1
+                    val errorBody = outcome.second.substringAfter('\n', "No error body")
+                    val retryAfterHeader = outcome.third.ifBlank { null }
+
+                    if (!isRetry && (code == 400 || code == 403 || code == 404)) {
+                        println("[DM] API returned $code (File Expired/Missing). Re-uploading rules and retrying...")
                         uploadAllRules(File("src/rules"))
                         // Need to backtrack history for retry
                         for (i in 0 until newTurns.size) {
@@ -360,12 +380,35 @@ object GeminiClient {
                         }
                         return executeApiCall(newTurns, gameState, isRetry = true)
                     }
-                    return GeminiResponse("API Call Failed: ${response.code}\n$errorBody", emptyList())
+
+                    if (GeminiRetryPolicy.isRetryableStatus(code) && attempt < GeminiRetryPolicy.maxAttempts) {
+                        val delayMs = GeminiRetryPolicy.computeDelayMs(attempt, retryAfterHeader)
+                        println(
+                            "[System] Gemini retry ${attempt + 1}/${GeminiRetryPolicy.maxAttempts}: " +
+                                "HTTP $code. Retrying in ${delayMs}ms..."
+                        )
+                        Thread.sleep(delayMs)
+                        attempt++
+                        continue
+                    }
+
+                    return GeminiResponse("API Call Failed: $code\n$errorBody", emptyList())
+                } catch (e: Exception) {
+                    if (GeminiRetryPolicy.isRetryableException(e) && attempt < GeminiRetryPolicy.maxAttempts) {
+                        val delayMs = GeminiRetryPolicy.computeDelayMs(attempt, null)
+                        println(
+                            "[System] Gemini retry ${attempt + 1}/${GeminiRetryPolicy.maxAttempts}: " +
+                                "Exception ${e::class.simpleName}. Retrying in ${delayMs}ms..."
+                        )
+                        Thread.sleep(delayMs)
+                        attempt++
+                        continue
+                    }
+                    return GeminiResponse("Network Exception: ${e.message}", emptyList())
                 }
-                response.body?.string() ?: return GeminiResponse("Empty response", emptyList())
             }
 
-            val rootNode = mapper.readTree(bodyString)
+            val rootNode = mapper.readTree(bodyString ?: return GeminiResponse("Empty response", emptyList()))
             val contentNode = rootNode.path("candidates").get(0)?.path("content")
             val parts = contentNode?.path("parts")
 

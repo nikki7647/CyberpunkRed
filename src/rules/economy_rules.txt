@@ -19,26 +19,37 @@ When you need a value or price to apply an economy change:
 - If no tool/state value is available, fall back to PRICE CATEGORIES and pick the best matching category.
 - Do not invent numbers when a tool can provide the value.
 
-III. ECONOMY TOOL USAGE
+III. INCOME SOURCES RULE
+- Canonical money paths in this engine are exactly:
+  - `JOB`
+  - `SELL`
+  - `HUSTLE`
+- If the player asks about, implies, or otherwise wonders how to make money, explicitly explain these 3 paths and offer one concrete next step.
+
+IV. ECONOMY TOOL USAGE
 Use `increase_player_eddies` and `decrease_player_eddies` for ALL money changes.
 - Income/rewards/loot/sales/refunds: call `increase_player_eddies`.
 - Spending/purchases/losses: call `decrease_player_eddies`.
-- `increase_player_eddies` must include `source_type` with one of: `JOB`, `HUSTLE`, `SELL`.
+- Hustle income is resolved by the `hustle` tool, not by `increase_player_eddies`.
+- `increase_player_eddies` must include `source_type` with one of: `JOB`, `SELL`.
 - Source type meanings:
   - `JOB`: payment for a contracted gig/run with a fixer or client, including agreed rewards and bonuses.
-  - `HUSTLE`: small-scale edgerunner side income from downtime work; not long-term business simulation.
   - `SELL`: money from selling items/assets the character already has access to (loot, gear, goods).
+- Canonical money paths in this engine are exactly:
+  - `JOB` (via `increase_player_eddies`)
+  - `SELL` (via `increase_player_eddies`)
+  - `HUSTLE` (via `hustle` tool)
 - Enforcement rule:
-  - Do not re-label unrelated income models as `JOB`, `HUSTLE`, or `SELL` (for example: opening/running a business, passive investing, salary-career simulation, rent-empire income).
-  - If the player attempts those, narrate why they are not a valid money engine here and redirect to an edgerunner path (job lead, hustle opportunity, or sale/fence deal).
+  - Do not re-label unrelated income models as `JOB` or `SELL` (for example: opening/running a business, passive investing, salary-career simulation, rent-empire income).
+  - If the player attempts those, narrate why they are not a valid money engine here and redirect to a valid path (job lead, hustle action via `hustle`, or sale/fence deal).
 
-IV. COST EVALUATION & CONFIRMATION
+V. COST EVALUATION & CONFIRMATION
 - The Confirmation Loop: If an action has a cost, pause and inform the player of the price.
 - Narrate and ask: "The fixer leans in. 'Info's gonna cost you 500eb. You in?'"
 - Wait for explicit confirmation before charging.
 - After confirmation, call `decrease_player_eddies` with the correct amount and reason.
 
-V. INSUFFICIENT FUNDS HANDLING
+VI. INSUFFICIENT FUNDS HANDLING
 - If a charge should fail when funds are insufficient, call `decrease_player_eddies` with `allow_negative_balance=false`.
 - If the tool rejects the charge, narrate the transaction failing.
 - If debt is intentionally allowed by scenario rules, permit it with `allow_negative_balance=true`.

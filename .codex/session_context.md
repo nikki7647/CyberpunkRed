@@ -8,82 +8,104 @@ Updated: 2026-05-27 (America/Los_Angeles)
 
 ## What We Did This Session
 
-1. Migrated economy mutations from tags to tools and then split into two tools.
-- Removed `[EDDIES]` and `[PURCHASE]` tag processing paths from engine state mutation.
-- Removed purchase handshake path (`pendingPurchase`, `PurchaseHandler`, handler registration).
-- Added:
-  - `increase_player_eddies`
-  - `decrease_player_eddies`
-- Current policy:
-  - `increase_player_eddies` requires `source_type` in `JOB | HUSTLE | SELL`.
-  - `decrease_player_eddies` supports `allow_negative_balance` and no longer requires `source_type`.
+1. Role and hustle domain model introduced.
+- Added `world/character/role/Role.kt` with:
+  - `RoleType` enum
+  - `RoleRank` (1..10)
+  - `Role` with `ipCostForNextRank()`
+- Added `world/hustle/HustleResult.kt` and `world/hustle/RoleAbilityResolver.kt`.
+- `RoleAbilityResolver` changed from interface to object and uses corebook hustle payout tables.
 
-2. Updated economy/GM/lifestyle rules to match engine-first tool flow.
-- Reworked `src/rules/economy_rules.txt` to:
-  - engine-first pricing lookup, category fallback
-  - explicit meanings for `JOB/HUSTLE/SELL`
-  - guardrail against re-labeling non-edgerunner income as allowed source types
-- Updated `gm_rules.txt` and `lifestyle_rules.txt` references from old economy tool naming to new tools.
+2. Character capability refactor.
+- Added `IPCapability`.
+- Split `EconomyCapability` into:
+  - `EddiesCapability` (now `Int`, allows negative)
+  - `InventoryCapability`
+- Updated `Character`, `Player`, `NPCFactory`, and related tool references accordingly.
 
-3. Added housing monthly billing interruption flow.
-- Added `HousingCostHandler` and registered it.
-- Added `monthsPendingHousingCost` in `GameState`.
-- Month rollover now sets both `monthsPendingLifestyle` and `monthsPendingHousingCost` in `TagProcessor`.
-- Handler order updated so `HousingCostHandler` runs before `LifestyleChoiceHandler`.
-- `processInterruptions` now aggregates all handler results and sends the combined follow-up to AI.
+3. NPC tooling expanded.
+- Added `update_npc` tool:
+  - scalar updates, list set/add/remove by indices
+  - `eddies_set` vs `eddies_change` (mutually exclusive)
+  - `role` + `role_level` paired updates
+- `NPCFactory.createInstance()` now supports optional role/roleLevel.
+- `create_npc` schema updated to accept `role` + `role_level`.
 
-4. Added HQ maintenance payment state.
-- `HQ` now has `isMaintenancePaid` (default `true`).
-- Housing payment outcomes update this flag for owner scenarios.
-- If owner housing cost is `0`, flow auto-sets `isMaintenancePaid=true` (reset behavior).
+4. Player ID clarity added.
+- System instruction now states canonical player character ID: `player` (`Player.PLAYER_ID`).
+- Added `src/rules/character_player_rules.txt`.
 
-5. Improved lifestyle selection affordability handling.
-- `LifestyleChoiceHandler` now only shows options the player can afford.
-- If no lifestyle is affordable, immediate game-over path triggers.
+5. Hustle tool workflow implemented.
+- Added `hustle` tool (`HustleTool`), registered under character tools.
+- On success:
+  - resolves hustle
+  - adds payout to target character eddies
+  - advances world time by 7 days
+  - returns narration payload
+- Missing capability handling:
+  - aggregated missing-capability message (`RoleCapability`, `EddiesCapability`)
+  - one remediation retry tracked inside `HustleTool`
+  - second failure returns terminal message with “do not retry”.
+- Added guard text on success:
+  - “Narrate only, do not pass additional time, do not change eddies again.”
 
-6. Added startup housing bootstrap for player tenancy.
-- On `GameState` init:
-  - creates/registers starter rented Cargo Container if missing
-  - assigns player as tenant
-- Shared tenancy logic extracted and reused.
+6. Message prefix normalization centralized.
+- Added `engine/core/SystemMessageUtil.ensureSystemPrefix()`.
+- `ToolProcessor` now prefixes tool results centrally.
+- `Main.processInterruptions()` now prefixes handler follow-ups centrally.
+- Removed hardcoded `[System]` prefixes from tool/handler return payloads.
 
-7. Consolidated util packages and moved housing tenancy helper.
-- Consolidated `world/util` into `utils` (`MathTypes` now in `utils` package/path).
-- Replaced `HousingTenancyService` with `utils.HousingUtil` and updated references.
+7. Gemini API transient retry/backoff added.
+- Added `engine/core/GeminiRetryPolicy.kt`.
+- `GeminiClient.executeApiCall()` now retries transient failures:
+  - HTTP 429/500/502/503/504
+  - retryable network exceptions
+  - exponential backoff + jitter + Retry-After support
+- Existing 400/403/404 rule-file reupload logic preserved.
+- Retry logs now explicitly print retry number + error code/type.
 
-8. Moved lifestyle model package.
-- `Lifestyle` moved from `world.character` to `world.lifestyle`.
-- Updated imports across handlers/capabilities/player.
+8. Rules updates.
+- Added `src/rules/hustle_rules.txt` (AI-facing usage guidance for any character).
+- Updated `src/rules/economy_rules.txt`:
+  - Hustle no longer uses `increase_player_eddies`
+  - canonical income paths are `JOB`, `SELL`, `HUSTLE`
+  - guidance to explain these when player wonders how to make money.
+- Updated `src/rules/character_npc_rules.txt` for `update_npc`/`hustle`.
 
-9. Verification
-- Repeated `./gradlew compileKotlin` checks passed after each major change set.
+9. Natural healing handler behavior changed.
+- `NaturalHealingHandler` now always returns `null`.
+- Healing message is printed to console only (no AI follow-up string).
 
-10. Commits made during this session
-- `17024fa` - Replace EDDIES/PURCHASE tags with economy tool flow
-- `a2e65ba` - Add housing cost interruption flow and aggregate interruption results
-- `a022eea` - Consolidate util packages and move tenancy helper to HousingUtil
-- `93e8a95` - Refine economy pricing rules to engine-first with category fallback
-- `35e4bc0` - Move Lifestyle model to world.lifestyle package
+10. Commits made in this phase
+- `f480eb1` - Add NPC update tool and player ID rules
+- `d1b3dd6` - Refine hustle flow messaging and add concise hustle usage rules
+- `a00496a` - Refine AI/system messaging and hush natural healing follow-up
 
 ## Where We Left Off
 
 Current state:
-- Economy now uses `increase_player_eddies` / `decrease_player_eddies` tools (no EDDIES/PURCHASE tags).
-- Income source-type restriction is on `increase_player_eddies`.
-- Housing monthly billing interruption is active and integrated with month rollovers.
-- Player starts with rented starter cargo-container tenancy at GameState initialization.
+- Tool/handler AI-facing prefixing is centralized through `SystemMessageUtil`.
+- Hustle has engine-side resolution and retry/remediation flow.
+- Economy rules now separate hustle from `increase_player_eddies`.
+- Natural healing no longer sends AI follow-up prompts.
+
+Known issue still observed in live run:
+- Possible double time progression during hustle turn (tool time advance + additional time path).  
+  Guard text added, but hard engine-side suppression for same-turn duplicate time mutation is not yet implemented.
 
 ## Planned Next (Future Work)
 
-1. Add targeted tests for:
-- housing billing flow (owner/non-owner, insufficient funds, zero-cost reset behavior),
-- interruption aggregation behavior,
-- split economy tools and source_type validation semantics.
-2. Reconcile any rule wording drift with current tool contracts after future economy refactors.
-3. Continue integrating edgerunner-income enforcement as needed with stricter engine-side workflows.
+1. Add hard engine guard to prevent duplicate time/eddies mutation in a hustle-resolved turn.
+2. Add tests for:
+- hustle success/retry/fail flow
+- aggregated missing-capability errors
+- tool/handler centralized `[System]` prefix behavior
+- double-time regression case
+3. Optional cleanup:
+- remove minor Kotlin warnings (unchecked casts / redundant initializer).
 
 ## Important Notes
 
-- `decrease_player_eddies` currently enforces balance policy via `allow_negative_balance`.
-- `increase_player_eddies` currently enforces source type policy (`JOB/HUSTLE/SELL`).
-- Existing older entries in commit history may include unrelated staged workspace changes, as commits were requested “as-is”.
+- `EddiesCapability` is intentionally signed (`Int`) to permit debt/negative balances.
+- `hustle` can target any character in registry; player default ID is `player`.
+- `update_npc` is now the remediation path for missing NPC role/eddies capabilities.
