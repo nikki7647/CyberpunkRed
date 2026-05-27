@@ -4,6 +4,8 @@ package utils
  * Utility for Cyberpunk RED dice mechanics.
  */
 object DiceRollUtil {
+    fun roll1d6(): Int = (1..6).random()
+
     /**
      * Performs a standard Cyberpunk RED 1d10 roll with exploding (10) and imploding (1) logic.
      * Returns a Pair of (Total including base, Breakdown string).

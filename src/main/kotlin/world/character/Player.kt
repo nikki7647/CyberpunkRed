@@ -6,13 +6,17 @@ import world.lifestyle.Lifestyle
 import world.character.capability.ArmorCapability
 import world.character.capability.CombatCapability
 import world.character.capability.CyberwareCapability
-import world.character.capability.EconomyCapability
+import world.character.capability.EddiesCapability
 import world.character.capability.HousingCapability
 import world.character.capability.HumanityCapability
+import world.character.capability.InventoryCapability
 import world.character.capability.LifestyleCapability
 import world.character.capability.RoleCapability
 import world.character.capability.SkillCapability
 import world.character.capability.StatCapability
+import world.character.role.Role
+import world.character.role.RoleRank
+import world.character.role.RoleType
 import world.item.ItemDatabase
 import world.registry.HousingRegistry
 
@@ -72,8 +76,16 @@ class Player(
         housingCapability = HousingCapability(this, tenantOfHousingId?.let { HousingRegistry.get(it) })
         combatCapability = CombatCapability(this, hp = hp, maxHp = maxHp, isStabilized = isStabilized)
         cyberwareCapability = CyberwareCapability(this, installed = cyberware)
-        economyCapability = EconomyCapability(this, eddies = eddies, inventory = inventory)
-        roleCapability = RoleCapability(this, role = role, roleRank = roleRank)
+        eddiesCapability = EddiesCapability(this, eddies = eddies)
+        inventoryCapability = InventoryCapability(this, inventory = inventory)
+        roleCapability = RoleCapability(
+            this,
+            role = Role(
+                role = RoleType.fromString(role)
+                    ?: error("Unknown role type '$role'."),
+                rank = RoleRank(roleRank)
+            )
+        )
         statCapability = StatCapability(this, stats = stats)
         skillCapability = SkillCapability(this, skills = skills)
         humanityCapability = HumanityCapability(this, maxHumanity = maxHumanity, humanity = humanity)
@@ -87,8 +99,10 @@ class Player(
         get() = requireNotNull(combatCapability) { "Player requires combatCapability." }
     private val requiredCyberwareCapability: CyberwareCapability
         get() = requireNotNull(cyberwareCapability) { "Player requires cyberwareCapability." }
-    private val requiredEconomyCapability: EconomyCapability
-        get() = requireNotNull(economyCapability) { "Player requires economyCapability." }
+    private val requiredEddiesCapability: EddiesCapability
+        get() = requireNotNull(eddiesCapability) { "Player requires eddiesCapability." }
+    private val requiredInventoryCapability: InventoryCapability
+        get() = requireNotNull(inventoryCapability) { "Player requires inventoryCapability." }
     private val requiredRoleCapability: RoleCapability
         get() = requireNotNull(roleCapability) { "Player requires roleCapability." }
     private val requiredStatCapability: StatCapability
@@ -103,15 +117,20 @@ class Player(
         get() = requireNotNull(lifestyleCapability) { "Player requires lifestyleCapability." }
 
     var role: String
-        get() = requiredRoleCapability.role
+        get() = requiredRoleCapability.role.role.name
         set(value) {
-            requiredRoleCapability.role = value
+            requiredRoleCapability.role = requiredRoleCapability.role.copy(
+                role = RoleType.fromString(value)
+                    ?: error("Unknown role type '$value'.")
+            )
         }
 
     var roleRank: Int
-        get() = requiredRoleCapability.roleRank
+        get() = requiredRoleCapability.role.rank.value
         set(value) {
-            requiredRoleCapability.roleRank = value
+            requiredRoleCapability.role = requiredRoleCapability.role.copy(
+                rank = RoleRank(value)
+            )
         }
 
     var stats: Stats
@@ -176,16 +195,16 @@ class Player(
         }
 
     var inventory: MutableList<String>
-        get() = requiredEconomyCapability.inventory
+        get() = requiredInventoryCapability.inventory
         set(value) {
-            requiredEconomyCapability.inventory.clear()
-            requiredEconomyCapability.inventory.addAll(value)
+            requiredInventoryCapability.inventory.clear()
+            requiredInventoryCapability.inventory.addAll(value)
         }
 
     var eddies: Int
-        get() = requiredEconomyCapability.eddies
+        get() = requiredEddiesCapability.eddies
         set(value) {
-            requiredEconomyCapability.eddies = value
+            requiredEddiesCapability.eddies = value
         }
 
     var tenantOfHousingId: String?

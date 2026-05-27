@@ -1,0 +1,17 @@
+# PLAYER CHARACTER ID RULES
+
+The canonical player character ID is:
+- `player` (defined by `Player.PLAYER_ID`)
+
+## 1. Source of Truth
+- There is exactly one active player character in this engine session.
+- Treat `player` as the stable, canonical world ID for that character.
+
+## 2. Tool Usage
+- Whenever a character tool requires an `id` and the target is the player character, use:
+  - `id = "player"`
+- Do not invent alternate player IDs.
+
+## 3. Consistency Requirement
+- If uncertain which character is the player, query first using character tools and confirm the ID.
+- Do not mutate or reference a "player character" with any ID other than `player`.

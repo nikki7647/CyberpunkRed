@@ -4,71 +4,86 @@ inclusion: always
 
 # Session Context
 
-Updated: 2026-05-25 (America/Los_Angeles)
+Updated: 2026-05-27 (America/Los_Angeles)
 
 ## What We Did This Session
 
-1. Added stale-write guard to ownership transfer tool.
-- `set_housing_owner` now supports optional `expected_current_owner_id`.
-- If provided and mismatched against actual owner, tool fails with a stale-state error and performs no mutation.
-- Existing behavior remains unchanged when the field is omitted.
-
-2. Implemented dedicated tenant management tools.
+1. Migrated economy mutations from tags to tools and then split into two tools.
+- Removed `[EDDIES]` and `[PURCHASE]` tag processing paths from engine state mutation.
+- Removed purchase handshake path (`pendingPurchase`, `PurchaseHandler`, handler registration).
 - Added:
-  - `src/main/kotlin/engine/tool/housing/AddHousingTenantTool.kt`
-  - `src/main/kotlin/engine/tool/housing/RemoveHousingTenantTool.kt`
-  - `src/main/kotlin/engine/tool/housing/ClearHousingTenantsTool.kt`
-- Registered all three in `HousingToolCategory`.
+  - `increase_player_eddies`
+  - `decrease_player_eddies`
+- Current policy:
+  - `increase_player_eddies` requires `source_type` in `JOB | HUSTLE | SELL`.
+  - `decrease_player_eddies` supports `allow_negative_balance` and no longer requires `source_type`.
 
-3. Enforced owner/tenant invariants in tool logic.
-- Owner cannot be removed as tenant via tenant tools.
-- `clear_housing_tenants` always preserves owner tenancy.
-- If a character owns a housing, they cannot be added as tenant to a different housing.
-- Character tenancy remains max-1; valid `add_housing_tenant` moves tenancy from previous housing to target.
-- `add_housing_tenant` supports optional stale-write guard `expected_current_housing_id`.
+2. Updated economy/GM/lifestyle rules to match engine-first tool flow.
+- Reworked `src/rules/economy_rules.txt` to:
+  - engine-first pricing lookup, category fallback
+  - explicit meanings for `JOB/HUSTLE/SELL`
+  - guardrail against re-labeling non-edgerunner income as allowed source types
+- Updated `gm_rules.txt` and `lifestyle_rules.txt` references from old economy tool naming to new tools.
 
-4. Refactored capability model to shared parent class.
-- Added `src/main/kotlin/world/character/capability/CharacterCapability.kt` with `val character: Character`.
-- All `*Capability` classes now subclass `CharacterCapability`.
-- `HousingCapability.toString()` now includes:
-  - `tenant_of_housing_id`
-  - `owned_housing_id` (or `(not owner)`).
+3. Added housing monthly billing interruption flow.
+- Added `HousingCostHandler` and registered it.
+- Added `monthsPendingHousingCost` in `GameState`.
+- Month rollover now sets both `monthsPendingLifestyle` and `monthsPendingHousingCost` in `TagProcessor`.
+- Handler order updated so `HousingCostHandler` runs before `LifestyleChoiceHandler`.
+- `processInterruptions` now aggregates all handler results and sends the combined follow-up to AI.
 
-5. Rewired character capability construction to support bidirectional references.
-- `Player` now constructs all capabilities with `this`.
-- `NPC` now constructs its capabilities in `init` with `this`.
-- `NPCFactory` now passes raw capability inputs into `NPC` constructor instead of prebuilding capability instances.
-- `SetHousingOwnerTool` now creates missing housing capability via `HousingCapability(newOwner, null)`.
+4. Added HQ maintenance payment state.
+- `HQ` now has `isMaintenancePaid` (default `true`).
+- Housing payment outcomes update this flag for owner scenarios.
+- If owner housing cost is `0`, flow auto-sets `isMaintenancePaid=true` (reset behavior).
 
-6. Updated housing AI rules.
-- `src/rules/housing_rules.txt` now documents:
-  - tenant tool responsibilities
-  - mandatory owner-tenancy behavior
-  - owner cross-housing restriction
-  - stale-write/retry guidance for both ownership and tenancy changes.
+5. Improved lifestyle selection affordability handling.
+- `LifestyleChoiceHandler` now only shows options the player can afford.
+- If no lifestyle is affordable, immediate game-over path triggers.
 
-7. Verification
-- `./gradlew compileKotlin --console=plain` passed after changes.
+6. Added startup housing bootstrap for player tenancy.
+- On `GameState` init:
+  - creates/registers starter rented Cargo Container if missing
+  - assigns player as tenant
+- Shared tenancy logic extracted and reused.
 
-8. Committed the full change set.
-- Commit: `70190cc`
-- Message: `Add tenant management tools and character capability base class`
+7. Consolidated util packages and moved housing tenancy helper.
+- Consolidated `world/util` into `utils` (`MathTypes` now in `utils` package/path).
+- Replaced `HousingTenancyService` with `utils.HousingUtil` and updated references.
+
+8. Moved lifestyle model package.
+- `Lifestyle` moved from `world.character` to `world.lifestyle`.
+- Updated imports across handlers/capabilities/player.
+
+9. Verification
+- Repeated `./gradlew compileKotlin` checks passed after each major change set.
+
+10. Commits made during this session
+- `17024fa` - Replace EDDIES/PURCHASE tags with economy tool flow
+- `a2e65ba` - Add housing cost interruption flow and aggregate interruption results
+- `a022eea` - Consolidate util packages and move tenancy helper to HousingUtil
+- `93e8a95` - Refine economy pricing rules to engine-first with category fallback
+- `35e4bc0` - Move Lifestyle model to world.lifestyle package
 
 ## Where We Left Off
 
-Housing ownership + tenancy pipeline is now operational in tools + rules:
-- AI can set/transfer/clear ownership with stale-write protection.
-- AI can add/remove/clear non-owner tenants through dedicated tenant tools.
-- Owner-tenancy and cross-housing ownership constraints are enforced at tool level.
-- Character capability model now has back-reference (`CharacterCapability.character`) and housing ownership visibility in `HousingCapability.toString()`.
+Current state:
+- Economy now uses `increase_player_eddies` / `decrease_player_eddies` tools (no EDDIES/PURCHASE tags).
+- Income source-type restriction is on `increase_player_eddies`.
+- Housing monthly billing interruption is active and integrated with month rollovers.
+- Player starts with rented starter cargo-container tenancy at GameState initialization.
 
 ## Planned Next (Future Work)
 
-1. Add targeted tests for tenant tool invariants and stale-write guard paths.
-2. Optionally add stale-write guard for tenant removal/clear operations if concurrency pressure rises.
-3. Continue housing/economy integration work (ownership changes still do not transfer money automatically).
+1. Add targeted tests for:
+- housing billing flow (owner/non-owner, insufficient funds, zero-cost reset behavior),
+- interruption aggregation behavior,
+- split economy tools and source_type validation semantics.
+2. Reconcile any rule wording drift with current tool contracts after future economy refactors.
+3. Continue integrating edgerunner-income enforcement as needed with stricter engine-side workflows.
 
 ## Important Notes
 
-- `set_housing_owner` and tenant tools handle linkage/state invariants only; money movement remains separate.
-- `update_housing` remains scoped to housing-local mutable fields.
+- `decrease_player_eddies` currently enforces balance policy via `allow_negative_balance`.
+- `increase_player_eddies` currently enforces source type policy (`JOB/HUSTLE/SELL`).
+- Existing older entries in commit history may include unrelated staged workspace changes, as commits were requested “as-is”.

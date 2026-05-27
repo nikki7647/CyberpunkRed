@@ -1,19 +1,18 @@
 package world.character.capability
 
 import world.character.Character
+import world.character.role.Role
 
 /**
  * Represents role progression capability.
  *
- * @param role Role/archetype name.
- * @param roleRank Rank within role.
+ * @param role Role identity and progression state.
  */
 data class RoleCapability(
     override val character: Character,
-    var role: String,
-    var roleRank: Int
+    var role: Role
 ) : CharacterCapability(character) {
     override fun toString(): String {
-        return "Role Capability: role=$role | role_rank=$roleRank"
+        return "Role Capability: role=${role.role} | role_rank=${role.rank.value}"
     }
 }

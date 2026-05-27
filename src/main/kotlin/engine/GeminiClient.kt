@@ -208,6 +208,7 @@ object GeminiClient {
             established in 2045 lore.
             
             Current Game State:
+            Canonical Player Character ID: player (Player.PLAYER_ID)
             Player Profile: ${gameState.player.role} (Rank ${gameState.player.roleRank})
             Stats (Scale 2-8): INT:${gameState.player.getEffectiveStat(Stat.INT)}, 
             REF:${gameState.player.getEffectiveStat(Stat.REF)}, 

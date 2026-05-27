@@ -6,6 +6,7 @@ import engine.tool.ToolCategory
 object CharacterToolCategory : ToolCategory {
     override val tools: List<GameTool> = listOf(
         CreateNpcTool,
+        UpdateNpcTool,
         ListCharactersTool,
         GetCharacterInfoTool
     )

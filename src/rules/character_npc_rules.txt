@@ -1,6 +1,7 @@
 # NPC CREATION RULES
 
 Use the `create_npc` tool whenever a non-player character becomes mechanically or narratively relevant and should persist in world state.
+Use `update_npc` to mutate an existing NPC's persisted fields and capabilities.
 
 ## 1. Purpose and Scope
 - `create_npc` creates an NPC and persists it in world state for future turns.
@@ -25,8 +26,26 @@ Use the `create_npc` tool whenever a non-player character becomes mechanically o
 - `cyberware`
 - `inventory`
 - `eddies` (default 0)
+- `role` and `role_level` (must be supplied together if either is present)
 
-## 5. Behavioral Rules
+## 5. Updating Existing NPCs (`update_npc`)
+- Use `update_npc` for any NPC state mutation after creation (identity, location, alive state, role, eddies, tags, cyberware, inventory).
+- Required input: `id`.
+- Eddies fields:
+  - `eddies_set` sets absolute balance.
+  - `eddies_change` applies a delta.
+  - Never send both in the same call.
+- Role fields:
+  - `role` and `role_level` must be provided together.
+  - `role_level` must be 1..10.
+- List fields (`disposition_tags`, `cyberware`, `inventory`) support:
+  - `_set` (replace entire list),
+  - `_add` (append unique values),
+  - `_remove_indices` (1-based index removals).
+  - `_set` cannot be combined with `_add` or `_remove_indices` for the same list in one call.
+- If a required capability for the requested update is missing, the engine will create it during update.
+
+## 6. Behavioral Rules
 - Always create stable, reusable IDs (for example, `npc_watson_fixer_mara_01`).
 - If the NPC already exists, do NOT call `create_npc` again with the same ID.
 - Keep NPC creation separate from housing linkage. Housing association is handled by dedicated housing/character tools.

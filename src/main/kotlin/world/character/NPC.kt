@@ -1,9 +1,7 @@
 package world.character
 
 import world.character.capability.ArmorCapability
-import world.character.capability.CyberwareCapability
 import world.character.capability.DispositionCapability
-import world.character.capability.EconomyCapability
 import world.character.capability.HousingCapability
 
 /**
@@ -17,7 +15,8 @@ import world.character.capability.HousingCapability
  * @param housingCapability Character housing capability (nullable).
  * @param combatCapability Character combat capability (nullable).
  * @param cyberwareCapability Character cyberware capability (nullable).
- * @param economyCapability Character economy capability (nullable).
+ * @param eddiesCapability Character eddies capability (nullable).
+ * @param inventoryCapability Character inventory capability (nullable).
  * @param roleCapability Character role capability (nullable).
  * @param statCapability Character stat capability (nullable).
  * @param skillCapability Character skill capability (nullable).
@@ -29,12 +28,7 @@ class NPC(
     override val id: String,
     override var displayName: String,
     override var location: String,
-    override var isAlive: Boolean = true,
-    dispositionToPlayer: Int? = null,
-    dispositionTags: Set<String>? = null,
-    cyberware: List<String>? = null,
-    inventory: List<String>? = null,
-    eddies: Int? = null
+    override var isAlive: Boolean = true
 ) : Character(
     id = id,
     displayName = displayName,
@@ -42,26 +36,6 @@ class NPC(
     isAlive = isAlive
 ) {
     var dispositionCapability: DispositionCapability? = null
-
-    init {
-        if (dispositionToPlayer != null || dispositionTags != null) {
-            dispositionCapability = DispositionCapability(
-                character = this,
-                dispositionToPlayer = dispositionToPlayer ?: 0,
-                tags = dispositionTags?.toMutableSet() ?: mutableSetOf()
-            )
-        }
-        if (cyberware != null) {
-            cyberwareCapability = CyberwareCapability(this, installed = cyberware.toMutableList())
-        }
-        if (eddies != null || inventory != null) {
-            economyCapability = EconomyCapability(
-                character = this,
-                eddies = eddies ?: 0,
-                inventory = inventory?.toMutableList() ?: mutableListOf()
-            )
-        }
-    }
 
     override fun toString(): String {
         return buildString {

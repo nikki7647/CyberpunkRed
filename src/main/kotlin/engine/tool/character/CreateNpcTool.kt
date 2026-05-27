@@ -55,6 +55,14 @@ object CreateNpcTool : GameTool {
                 "eddies" to mapOf(
                     "type" to "integer",
                     "description" to "Optional: starting Eurodollar balance (default 0)"
+                ),
+                "role" to mapOf(
+                    "type" to "string",
+                    "description" to "Optional role name (for example SOLO, FIXER). Must be paired with role_level."
+                ),
+                "role_level" to mapOf(
+                    "type" to "integer",
+                    "description" to "Optional role rank 1..10. Must be paired with role."
                 )
             ),
             "required" to listOf("id", "display_name", "location")
@@ -73,6 +81,8 @@ object CreateNpcTool : GameTool {
         val cyberware = args["cyberware"] as? List<String>
         val inventory = args["inventory"] as? List<String>
         val eddies = (args["eddies"] as? Number)?.toInt()
+        val role = args["role"] as? String
+        val roleLevel = (args["role_level"] as? Number)?.toInt()
 
         if (CharacterRegistry.contains(id)) {
             return "Error: A character with ID '$id' already exists in the world registry."
@@ -88,14 +98,16 @@ object CreateNpcTool : GameTool {
                 isAlive = isAlive,
                 cyberware = cyberware,
                 inventory = inventory,
-                eddies = eddies
+                eddies = eddies,
+                role = role,
+                roleLevel = roleLevel
             )
 
             CharacterRegistry.register(npc)
 
             val dispositionValue = npc.dispositionCapability?.dispositionToPlayer?.toString() ?: "(unset)"
             val tagCount = npc.dispositionCapability?.tags?.size?.toString() ?: "(unset)"
-            val eddiesValue = npc.economyCapability?.eddies?.toString() ?: "(unset)"
+            val eddiesValue = npc.eddiesCapability?.eddies?.toString() ?: "(unset)"
 
             "Success: NPC '$displayName' has been created and registered in the world registry with ID '$id'. " +
             "Location: ${npc.location}, Disposition: $dispositionValue, " +
