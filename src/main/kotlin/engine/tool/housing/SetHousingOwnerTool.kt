@@ -2,6 +2,7 @@ package engine.tool.housing
 
 import engine.tool.GameTool
 import world.GameState
+import world.character.Player
 import world.character.capability.HousingCapability
 import world.registry.CharacterRegistry
 import world.registry.HousingRegistry
@@ -12,6 +13,9 @@ object SetHousingOwnerTool : GameTool {
         Sets, transfers, or clears ownership of a housing object and synchronizes tenant/housing links.
         Requires housing_id. If new_owner_character_id is omitted/null/blank, the housing becomes unowned.
         Optional stale-write guard: expected_current_owner_id must match the current owner (or be blank/null for unowned).
+        Ownership conflict policy when the new owner already owns another housing:
+        - AUTO (default): block if new owner is player; auto-liquidate previous owned housing if new owner is NPC.
+        - REVOKE: always revoke previous owned housing without liquidation.
     """.trimIndent()
 
     override fun getParametersSchema(): Map<String, Any> = mapOf(
@@ -29,6 +33,11 @@ object SetHousingOwnerTool : GameTool {
                 "type" to "string",
                 "description" to "Optional stale-write guard. If provided, this must match the current owner ID. " +
                     "Pass null/blank to assert the housing is currently unowned."
+            ),
+            "ownership_conflict_mode" to mapOf(
+                "type" to "string",
+                "description" to "Optional ownership conflict policy when new owner already owns another housing. " +
+                    "Allowed values: AUTO (default), REVOKE."
             )
         ),
         "required" to listOf("housing_id")
@@ -41,6 +50,10 @@ object SetHousingOwnerTool : GameTool {
         val requestedOwnerId = (args["new_owner_character_id"] as? String)?.trim()?.ifBlank { null }
         val hasExpectedOwnerArg = args.containsKey("expected_current_owner_id")
         val expectedOwnerId = (args["expected_current_owner_id"] as? String)?.trim()?.ifBlank { null }
+        val conflictMode = (args["ownership_conflict_mode"] as? String)?.trim()?.uppercase().orEmpty().ifBlank { "AUTO" }
+        if (conflictMode != "AUTO" && conflictMode != "REVOKE") {
+            return "Error: Invalid 'ownership_conflict_mode' '$conflictMode'. Allowed values: AUTO, REVOKE."
+        }
         val newOwner = requestedOwnerId?.let { ownerId ->
             CharacterRegistry.get(ownerId)
                 ?: return "Error: No character found with id '$ownerId'."
@@ -77,10 +90,40 @@ object SetHousingOwnerTool : GameTool {
                 newOwner.housingCapability = it
             }
             val previousHousing = housingCapability.tenantOf
+            val transferNotes = mutableListOf<String>()
 
             if (previousHousing != null && previousHousing.id != housing.id) {
+                val newOwnerOwnedPreviousHousing = previousHousing.owner?.id == newOwner.id
+                if (newOwnerOwnedPreviousHousing) {
+                    if (conflictMode == "AUTO" && newOwner is Player) {
+                        return "Error: Ownership transfer blocked. Player '${newOwner.id}' already owns housing '${previousHousing.id}'. " +
+                            "Player must liquidate or relinquish old housing before acquiring '$housingId'."
+                    }
+
+                    if (conflictMode == "AUTO" && newOwner !is Player) {
+                        val saleAmount = previousHousing.value.value
+                        val currentNpcBalance = newOwner.eddiesCapability?.eddies
+                        if (currentNpcBalance != null) {
+                            newOwner.eddiesCapability?.eddies = currentNpcBalance + saleAmount
+                            transferNotes.add(
+                                "NPC auto-liquidation: '${newOwner.id}' sold '${previousHousing.id}' for ${saleAmount}eb. " +
+                                    "NPC balance ${currentNpcBalance}eb -> ${currentNpcBalance + saleAmount}eb."
+                            )
+                        } else {
+                            transferNotes.add(
+                                "NPC auto-liquidation: '${newOwner.id}' sold '${previousHousing.id}' for ${saleAmount}eb. " +
+                                    "No EddiesCapability present; sale tracked narratively only."
+                            )
+                        }
+                    } else if (conflictMode == "REVOKE") {
+                        transferNotes.add(
+                            "Ownership revoked: '${newOwner.id}' lost ownership of previous housing '${previousHousing.id}' with no liquidation payout."
+                        )
+                    }
+                }
+
                 previousHousing.removeTenant(newOwner)
-                if (previousHousing.owner?.id == newOwner.id) {
+                if (newOwnerOwnedPreviousHousing) {
                     previousHousing.owner = null
                 }
             }
@@ -92,9 +135,10 @@ object SetHousingOwnerTool : GameTool {
             val previousOwnerId = oldOwner?.id ?: "(none)"
             val previousHousingId = previousHousing?.id ?: "(none)"
 
-            "Success: Housing '$housingId' owner set to '${newOwner.id}'. " +
+                "Success: Housing '$housingId' owner set to '${newOwner.id}'. " +
                 "Previous owner: $previousOwnerId. " +
                 "New owner's previous housing: $previousHousingId. " +
+                (if (transferNotes.isEmpty()) "" else transferNotes.joinToString(" ", postfix = " ")) +
                 "Updated housing state:\n${housing}"
         } catch (e: Exception) {
             "Error setting housing owner for '$housingId': ${e.message}"

@@ -26,3 +26,4 @@ The game engine uses a simplified skill list where several Corebook skills are m
 - **Occupancy Values**: Standard limits are set as follows: Cube/Cargo Container (1), Studio (2), Two-Bedroom (3), Upscale Conapt (4), Beaverville/Penthouse (5), McMansion (6).
 - **Flat Improvement Costs**: All HQ improvements and upgrades have a standardized flat cost of 40 eb, regardless of complexity.
 - **Garage Improvement (Level 0)**: The benefit of receiving a free "Ground Car" upon purchasing the Garage improvement has been removed. The improvement only provides the parking capacity and workspace.
+- **Ownership Transfer Conflict Policy**: When `set_housing_owner` is called and the new owner already owns a different housing, `AUTO` mode blocks player transfers (player must liquidate/relinquish first) but auto-liquidates NPC-owned previous housing at full listed value before transfer. `REVOKE` mode clears previous ownership without liquidation.
