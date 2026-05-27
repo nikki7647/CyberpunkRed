@@ -1,6 +1,9 @@
 package engine.tool.character
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.NPC
 import world.character.capability.CyberwareCapability
@@ -45,21 +48,21 @@ object UpdateNpcTool : GameTool {
         "required" to listOf("id")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val id = args["id"] as? String ?: return "Error: Missing 'id'."
-        val character = CharacterRegistry.get(id) ?: return "Error: No character found with id '$id'."
-        val npc = character as? NPC ?: return "Error: Character '$id' is not an NPC."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val id = args["id"] as? String ?: return ToolResult.Failure("Missing 'id'.", ToolResultCode.VALIDATION_ERROR)
+        val character = CharacterRegistry.get(id) ?: return ToolResult.Failure("No character found with id '$id'.", ToolResultCode.NOT_FOUND)
+        val npc = character as? NPC ?: return ToolResult.Failure("Character '$id' is not an NPC.", ToolResultCode.VALIDATION_ERROR)
 
         return try {
             val plan = buildPlan(args)
             if (!plan.hasChanges()) {
-                return "Error: No update fields provided."
+                return ToolResult.Failure("No update fields provided.", ToolResultCode.VALIDATION_ERROR)
             }
             plan.validate(npc)
             val summary = plan.apply(npc)
-            "Success: Updated NPC '$id'. $summary"
+            ToolResult.Success("Updated NPC '$id'. $summary")
         } catch (e: Exception) {
-            "Error updating npc '$id': ${e.message}"
+            ToolResult.Failure("Error updating npc '$id': ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 
@@ -287,3 +290,6 @@ object UpdateNpcTool : GameTool {
         }
     }
 }
+
+
+

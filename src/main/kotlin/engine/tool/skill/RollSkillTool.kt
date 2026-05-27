@@ -1,6 +1,9 @@
 package engine.tool.skill
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.Skill
 import utils.DiceRollUtil
@@ -26,22 +29,27 @@ object RollSkillTool : GameTool {
         )
     }
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val skillName = args["skill_name"] as? String ?: return "Error: Missing skill_name"
-        val dv = (args["dv"] as? Number)?.toInt() ?: return "Error: Missing dv"
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val skillName = args["skill_name"] as? String
+            ?: return ToolResult.Failure("Missing skill_name", ToolResultCode.VALIDATION_ERROR)
+        val dv = (args["dv"] as? Number)?.toInt()
+            ?: return ToolResult.Failure("Missing dv", ToolResultCode.VALIDATION_ERROR)
         
         val skill = Skill.fromString(skillName)
         return if (skill != null) {
             val (total, breakdown) = gameState.player.rollSkill(skill)
             val isSuccess = total >= dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "Player rolled ${skill.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+            ToolResult.Success("Player rolled ${skill.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result.")
         } else {
             val fallbackBase = (5..14).random()
             val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(fallbackBase)
             val isSuccess = total >= dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "Player rolled hallucinated skill '$skillName' against DV $dv. FallbackBase($fallbackBase) + $breakdown = $total. Outcome: $outcome. Narrate the result."
+            ToolResult.Success("Player rolled hallucinated skill '$skillName' against DV $dv. FallbackBase($fallbackBase) + $breakdown = $total. Outcome: $outcome. Narrate the result.")
         }
     }
 }
+
+
+

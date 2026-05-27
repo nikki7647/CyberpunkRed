@@ -1,6 +1,9 @@
 package engine.tool.skill
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.Skill
 import utils.DiceRollUtil
@@ -30,10 +33,10 @@ object ContestedRollTool : GameTool {
         )
     }
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val pSkill = args["player_skill"] as? String ?: return "Error: Missing player_skill"
-        val nSkill = args["npc_skill"] as? String ?: return "Error: Missing npc_skill"
-        val nBase = (args["npc_base"] as? Number)?.toInt() ?: return "Error: Missing npc_base"
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val pSkill = args["player_skill"] as? String ?: return ToolResult.Failure("Missing player_skill", ToolResultCode.VALIDATION_ERROR)
+        val nSkill = args["npc_skill"] as? String ?: return ToolResult.Failure("Missing npc_skill", ToolResultCode.VALIDATION_ERROR)
+        val nBase = (args["npc_base"] as? Number)?.toInt() ?: return ToolResult.Failure("Missing npc_base", ToolResultCode.VALIDATION_ERROR)
         
         val skill = Skill.fromString(pSkill)
         return if (skill != null) {
@@ -41,9 +44,12 @@ object ContestedRollTool : GameTool {
             val (npcTotal, npcDiceBreakdown) = DiceRollUtil.roll1d10ForCheck(nBase)
             val winner = if (playerTotal > npcTotal) "Player" else "NPC"
             val npcBreakdown = "NPC $nSkill Base($nBase) + $npcDiceBreakdown = $npcTotal"
-            "Contested Roll: Player ($pSkill) rolled $playerTotal ($playerBreakdown) vs. NPC ($nSkill) rolled $npcTotal ($npcBreakdown). Winner: $winner. (Defender wins ties). Narrate the outcome."
+            ToolResult.Success("Contested Roll: Player ($pSkill) rolled $playerTotal ($playerBreakdown) vs. NPC ($nSkill) rolled $npcTotal ($npcBreakdown). Winner: $winner. (Defender wins ties). Narrate the outcome.")
         } else {
-            "Error: Unknown skill '$pSkill'"
+            ToolResult.Failure("Unknown skill '$pSkill'", ToolResultCode.VALIDATION_ERROR)
         }
     }
 }
+
+
+

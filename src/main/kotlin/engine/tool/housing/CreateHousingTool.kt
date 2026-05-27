@@ -1,6 +1,9 @@
 package engine.tool.housing
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.item.housing.HousingFactory
 import world.registry.HousingRegistry
@@ -56,13 +59,13 @@ object CreateHousingTool : GameTool {
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val id       = args["id"]        as? String  ?: return "Error: Missing 'id'."
-        val category = args["category"]  as? String  ?: return "Error: Missing 'category'."
-        val name     = args["name"]      as? String  ?: return "Error: Missing 'name'."
-        val flavor   = args["flavor"]    as? String  ?: return "Error: Missing 'flavor'."
-        val location = args["location"]  as? String  ?: return "Error: Missing 'location'."
-        val isRented = args["is_rented"] as? Boolean ?: return "Error: Missing 'is_rented'."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val id       = args["id"]        as? String  ?: return ToolResult.Failure("Missing 'id'.", ToolResultCode.VALIDATION_ERROR)
+        val category = args["category"]  as? String  ?: return ToolResult.Failure("Missing 'category'.", ToolResultCode.VALIDATION_ERROR)
+        val name     = args["name"]      as? String  ?: return ToolResult.Failure("Missing 'name'.", ToolResultCode.VALIDATION_ERROR)
+        val flavor   = args["flavor"]    as? String  ?: return ToolResult.Failure("Missing 'flavor'.", ToolResultCode.VALIDATION_ERROR)
+        val location = args["location"]  as? String  ?: return ToolResult.Failure("Missing 'location'.", ToolResultCode.VALIDATION_ERROR)
+        val isRented = args["is_rented"] as? Boolean ?: return ToolResult.Failure("Missing 'is_rented'.", ToolResultCode.VALIDATION_ERROR)
         val descriptors = args["descriptors"] as? List<String> ?: listOf()
 
         // Optional constructor overrides
@@ -74,13 +77,13 @@ object CreateHousingTool : GameTool {
         val additionalMechanics = args["additional_mechanics"] as? List<String> ?: listOf()
 
         // Optional corporate configuration
-        val isCorpOwned        = args["is_corp_owned"] as? Boolean ?: return "Error: Missing 'is_corp_owned'."
+        val isCorpOwned        = args["is_corp_owned"] as? Boolean ?: return ToolResult.Failure("Missing 'is_corp_owned'.", ToolResultCode.VALIDATION_ERROR)
         val corpCostOverride   = (args["monthly_cost_corp_owned"] as? Number)?.toInt()
         val contractConditions = args["contract_conditions"] as? List<String> ?: listOf()
 
         // Prevent duplicate IDs in the world registry
         if (HousingRegistry.contains(id)) {
-            return "Error: A housing with ID '$id' already exists in the world registry."
+            return ToolResult.Failure("A housing with ID '$id' already exists in the world registry.", ToolResultCode.CONFLICT)
         }
 
         return try {
@@ -107,12 +110,17 @@ object CreateHousingTool : GameTool {
             HousingRegistry.register(housing)
 
             val corpFlag = if (isCorpOwned) " [Corporate-Owned]" else ""
-            "Success: Housing '$name' ($category)$corpFlag has been created and registered in the world registry with ID '$id'. " +
-            "Value: ${housing.value.value}eb, Rent: ${housing.monthlyRentOrMaintenance.value}eb/month, " +
-            "Security DV: ${housing.baseSecurityDV}, Occupancy: ${housing.maxOccupancy.value}. " +
-            "No ownership has been assigned. Use a dedicated ownership tool to transfer this property to a character."
+            ToolResult.Success(
+                "Housing '$name' ($category)$corpFlag has been created and registered in the world registry with ID '$id'. " +
+                    "Value: ${housing.value.value}eb, Rent: ${housing.monthlyRentOrMaintenance.value}eb/month, " +
+                    "Security DV: ${housing.baseSecurityDV}, Occupancy: ${housing.maxOccupancy.value}. " +
+                    "No ownership has been assigned. Use a dedicated ownership tool to transfer this property to a character."
+            )
         } catch (e: Exception) {
-            "Error creating housing: ${e.message}"
+            ToolResult.Failure("Error creating housing: ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 }
+
+
+

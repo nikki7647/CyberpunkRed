@@ -1,6 +1,9 @@
 package engine.tool.character
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.registry.CharacterRegistry
 
@@ -21,9 +24,14 @@ object GetCharacterInfoTool : GameTool {
         "required" to listOf("id")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val id = args["id"] as? String ?: return "Error: Missing 'id'."
-        val character = CharacterRegistry.get(id) ?: return "Error: No character found with id '$id'."
-        return character.toString()
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val id = args["id"] as? String
+            ?: return ToolResult.Failure("Missing 'id'.", ToolResultCode.VALIDATION_ERROR)
+        val character = CharacterRegistry.get(id)
+            ?: return ToolResult.Failure("No character found with id '$id'.", ToolResultCode.NOT_FOUND)
+        return ToolResult.Success(character.toString())
     }
 }
+
+
+

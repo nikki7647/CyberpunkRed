@@ -1,6 +1,9 @@
 package engine.tool.housing
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.registry.CharacterRegistry
 import world.registry.HousingRegistry
@@ -21,16 +24,19 @@ object RemoveHousingTenantTool : GameTool {
         "required" to listOf("housing_id", "character_id")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val housingId = args["housing_id"] as? String ?: return "Error: Missing 'housing_id'."
-        val characterId = args["character_id"] as? String ?: return "Error: Missing 'character_id'."
-        val housing = HousingRegistry.get(housingId) ?: return "Error: No housing found with id '$housingId'."
-        val character = CharacterRegistry.get(characterId) ?: return "Error: No character found with id '$characterId'."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val housingId = args["housing_id"] as? String ?: return ToolResult.Failure("Missing 'housing_id'.", ToolResultCode.VALIDATION_ERROR)
+        val characterId = args["character_id"] as? String ?: return ToolResult.Failure("Missing 'character_id'.", ToolResultCode.VALIDATION_ERROR)
+        val housing = HousingRegistry.get(housingId) ?: return ToolResult.Failure("No housing found with id '$housingId'.", ToolResultCode.NOT_FOUND)
+        val character = CharacterRegistry.get(characterId) ?: return ToolResult.Failure("No character found with id '$characterId'.", ToolResultCode.NOT_FOUND)
 
         return try {
             if (housing.owner?.id == character.id) {
-                return "Error: Cannot remove tenant '$characterId' from housing '$housingId' because they are the current owner. " +
-                    "Owners must remain tenants of their owned housing. Transfer or clear ownership with set_housing_owner first."
+                return ToolResult.Failure(
+                    "Cannot remove tenant '$characterId' from housing '$housingId' because they are the current owner. " +
+                        "Owners must remain tenants of their owned housing. Transfer or clear ownership with set_housing_owner first.",
+                    ToolResultCode.CONFLICT
+                )
             }
 
             val wasTenant = housing.tenants.any { it.id == character.id }
@@ -40,10 +46,12 @@ object RemoveHousingTenantTool : GameTool {
             }
 
             val status = if (wasTenant) "removed" else "already absent"
-            "Success: Tenant '$characterId' $status for housing '$housingId'. Updated housing state:\n${housing}"
+            ToolResult.Success("Tenant '$characterId' $status for housing '$housingId'. Updated housing state:\n${housing}")
         } catch (e: Exception) {
-            "Error removing tenant '$characterId' from housing '$housingId': ${e.message}"
+            ToolResult.Failure("Error removing tenant '$characterId' from housing '$housingId': ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 }
+
+
 

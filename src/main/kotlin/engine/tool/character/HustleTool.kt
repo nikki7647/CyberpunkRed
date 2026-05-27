@@ -1,6 +1,9 @@
 package engine.tool.character
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.Player
 import world.character.Character
@@ -29,10 +32,10 @@ object HustleTool : GameTool {
         "required" to listOf<String>()
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
         val characterId = (args["character_id"] as? String)?.trim()?.ifBlank { null } ?: Player.PLAYER_ID
         val character = resolveCharacter(characterId)
-            ?: return "Hustle failed for '$characterId': character not found."
+            ?: return ToolResult.Failure("Hustle failed for '$characterId': character not found.", ToolResultCode.NOT_FOUND)
 
         return tryResolveHustle(character, gameState)
     }
@@ -41,7 +44,7 @@ object HustleTool : GameTool {
         return CharacterRegistry.get(characterId)
     }
 
-    private fun tryResolveHustle(character: Character, gameState: GameState): String {
+    private fun tryResolveHustle(character: Character, gameState: GameState): ToolResult {
         val characterId = character.id
         return try {
             val oldEddies = character.eddiesCapability?.eddies
@@ -59,35 +62,45 @@ object HustleTool : GameTool {
 
             val newEddies = character.eddiesCapability?.eddies ?: oldEddies + result.payoutEb.value
             val newTime = gameState.world.getFormattedTime()
-            "Hustle Success: character_id='$characterId', role='$role', rank=$rank, roll=${result.roll}, " +
-                "flavor='${result.narrativeKey}', payout_eb=${result.payoutEb.value}, " +
-                "old_eddies=$oldEddies, new_eddies=$newEddies, old_time='$oldTime', new_time='$newTime'. " +
-                "Narrate the outcome only. Do NOT pass additional time. Do NOT change eddies again."
+            ToolResult.Success(
+                "Hustle Success: character_id='$characterId', role='$role', rank=$rank, roll=${result.roll}, " +
+                    "flavor='${result.narrativeKey}', payout_eb=${result.payoutEb.value}, " +
+                    "old_eddies=$oldEddies, new_eddies=$newEddies, old_time='$oldTime', new_time='$newTime'. " +
+                    "Narrate the outcome only. Do NOT pass additional time. Do NOT change eddies again."
+            )
         } catch (e: IllegalStateException) {
             if (!e.message.orEmpty().contains("missing capabilities:")) {
-                "Hustle failed for '$characterId': ${e.message ?: "unknown error"}"
+                ToolResult.Failure("Hustle failed for '$characterId': ${e.message ?: "unknown error"}", ToolResultCode.INTERNAL_ERROR)
             } else {
                 handleMissingCapabilities(character, e.message!!)
             }
         } catch (e: Exception) {
-            "Hustle failed for '$characterId': ${e.message ?: "unknown error"}"
+            ToolResult.Failure("Hustle failed for '$characterId': ${e.message ?: "unknown error"}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 
-    private fun handleMissingCapabilities(character: Character, messageOverride: String? = null): String {
+    private fun handleMissingCapabilities(character: Character, messageOverride: String? = null): ToolResult {
         val characterId = character.id
         val currentRetry = retryCountByCharacterId[characterId] ?: 0
         val missingMessage = messageOverride ?: buildMissingCapabilitiesMessage(character)
 
         return if (currentRetry >= 1) {
             retryCountByCharacterId.remove(characterId)
-            "Hustle failed for '$characterId': retry exhausted after one remediation attempt. $missingMessage " +
-                "Do not retry hustle anymore. Show this error to the player."
+            ToolResult.Failure(
+                "Hustle failed for '$characterId': retry exhausted after one remediation attempt. $missingMessage " +
+                    "Do not retry hustle anymore. Show this error to the player.",
+                code = ToolResultCode.PRECONDITION_FAILED,
+                retryable = false
+            )
         } else {
             retryCountByCharacterId[characterId] = 1
-            "Hustle Blocked: $missingMessage Use update_npc for id='$characterId' to add missing capability data, " +
-                "then call hustle once more. If role is missing, set both role and role_level. " +
-                "If eddies capability is missing, set eddies_set."
+            ToolResult.Failure(
+                "Hustle Blocked: $missingMessage Use update_npc for id='$characterId' to add missing capability data, " +
+                    "then call hustle once more. If role is missing, set both role and role_level. " +
+                    "If eddies capability is missing, set eddies_set.",
+                code = ToolResultCode.PRECONDITION_FAILED,
+                retryable = true
+            )
         }
     }
 
@@ -98,3 +111,6 @@ object HustleTool : GameTool {
         return "Character '${character.id}' missing capabilities: ${missing.joinToString(", ")}."
     }
 }
+
+
+

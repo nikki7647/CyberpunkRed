@@ -4,12 +4,13 @@ import world.GameState
 import engine.GeminiClient
 import engine.processor.TagProcessor
 import engine.processor.ToolProcessor
+import engine.tool.ToolResult
 
 class GameEngine(private val gameState: GameState) {
 
     fun processTurn(input: String): String {
         var currentInput = input
-        var currentToolResults: Map<String, String>? = null
+        var currentToolResults: List<ToolExecutionResult>? = null
         var accumulatedNarrative = ""
         var isSystemRetry = false
 
@@ -47,15 +48,20 @@ class GameEngine(private val gameState: GameState) {
             }
 
             if (response.toolCalls.isNotEmpty()) {
-                val toolResultsMap = mutableMapOf<String, String>()
-                for (toolCall in response.toolCalls) {
+                val toolResults = mutableListOf<ToolExecutionResult>()
+                for ((index, toolCall) in response.toolCalls.withIndex()) {
                     println("\n[System] AI invoked tool: ${toolCall.name}(${toolCall.args})")
                     val result = ToolProcessor.process(toolCall.name, toolCall.args, gameState)
-                    println("[System] Tool Result: $result")
-                    toolResultsMap[toolCall.name] = result
+                    val status = if (result is ToolResult.Success) "Success" else "Error"
+                    println("[System] Tool Result: [System] $status: ${result.userMessage}")
+                    toolResults.add(ToolExecutionResult(toolCall.name, index, result))
+                    if (result is ToolResult.Failure) {
+                        println("[System] Aborting remaining tool calls for this response due to failure (${result.code}).")
+                        break
+                    }
                 }
                 
-                currentToolResults = toolResultsMap
+                currentToolResults = toolResults
                 continue
             }
             

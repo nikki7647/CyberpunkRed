@@ -16,9 +16,21 @@ data class TimeAdvanceResult(
 
 object TimeAdvanceService {
     fun advanceByMinutes(gameState: GameState, minutes: Int, source: String): TimeAdvanceResult {
-        require(minutes > 0) { "minutes must be > 0." }
+        require(minutes >= 0) { "minutes must be >= 0." }
 
         val oldTime = gameState.world.time
+        if (minutes == 0) {
+            return TimeAdvanceResult(
+                source = source,
+                minutes = 0,
+                oldTime = oldTime,
+                newTime = oldTime,
+                daysAddedToHealing = 0,
+                monthsAddedToLifestyle = 0,
+                monthsAddedToHousing = 0
+            )
+        }
+
         val newTime = oldTime.plusMinutes(minutes.toLong())
         gameState.world.time = newTime
 

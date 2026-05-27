@@ -1,6 +1,9 @@
 package engine.tool.skill
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.SkillChoice
 
@@ -30,12 +33,15 @@ object ProposeSkillChoicesTool : GameTool {
         )
     }
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val choicesRaw = args["choices"] as? List<Map<String, Any>> ?: return "Error: Missing choices"
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val choicesRaw = args["choices"] as? List<Map<String, Any>> ?: return ToolResult.Failure("Missing choices", ToolResultCode.VALIDATION_ERROR)
         val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
         val choices = choicesRaw.map { mapper.convertValue(it, SkillChoice::class.java) }
         
         gameState.pendingSkillChoices = choices
-        return "Presented skill choices to the player. Waiting for selection."
+        return ToolResult.Success("Presented skill choices to the player. Waiting for selection.")
     }
 }
+
+
+

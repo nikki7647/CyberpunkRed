@@ -1,6 +1,9 @@
 package engine.tool.skill
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.Stat
 
@@ -25,18 +28,21 @@ object RollStatTool : GameTool {
         )
     }
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val statName = args["stat_name"] as? String ?: return "Error: Missing stat_name"
-        val dv = (args["dv"] as? Number)?.toInt() ?: return "Error: Missing dv"
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val statName = args["stat_name"] as? String ?: return ToolResult.Failure("Missing stat_name", ToolResultCode.VALIDATION_ERROR)
+        val dv = (args["dv"] as? Number)?.toInt() ?: return ToolResult.Failure("Missing dv", ToolResultCode.VALIDATION_ERROR)
         
         val stat = Stat.fromString(statName)
         return if (stat != null) {
             val (total, breakdown) = gameState.player.rollStat(stat)
             val isSuccess = total >= dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "Player rolled raw ${stat.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+            ToolResult.Success("Player rolled raw ${stat.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result.")
         } else {
-            "Error: Unknown stat '$statName'"
+            ToolResult.Failure("Unknown stat '$statName'", ToolResultCode.VALIDATION_ERROR)
         }
     }
 }
+
+
+

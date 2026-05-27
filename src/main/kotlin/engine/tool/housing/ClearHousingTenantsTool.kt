@@ -1,6 +1,9 @@
 package engine.tool.housing
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.registry.HousingRegistry
 
@@ -19,9 +22,9 @@ object ClearHousingTenantsTool : GameTool {
         "required" to listOf("housing_id")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val housingId = args["housing_id"] as? String ?: return "Error: Missing 'housing_id'."
-        val housing = HousingRegistry.get(housingId) ?: return "Error: No housing found with id '$housingId'."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val housingId = args["housing_id"] as? String ?: return ToolResult.Failure("Missing 'housing_id'.", ToolResultCode.VALIDATION_ERROR)
+        val housing = HousingRegistry.get(housingId) ?: return ToolResult.Failure("No housing found with id '$housingId'.", ToolResultCode.NOT_FOUND)
 
         return try {
             val ownerId = housing.owner?.id
@@ -47,10 +50,12 @@ object ClearHousingTenantsTool : GameTool {
             }
 
             val removedLabel = if (removedIds.isEmpty()) "(none)" else removedIds.joinToString(", ")
-            "Success: Cleared non-owner tenants for housing '$housingId'. Removed tenant IDs: $removedLabel. Updated housing state:\n${housing}"
+            ToolResult.Success("Cleared non-owner tenants for housing '$housingId'. Removed tenant IDs: $removedLabel. Updated housing state:\n${housing}")
         } catch (e: Exception) {
-            "Error clearing tenants for housing '$housingId': ${e.message}"
+            ToolResult.Failure("Error clearing tenants for housing '$housingId': ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 }
+
+
 

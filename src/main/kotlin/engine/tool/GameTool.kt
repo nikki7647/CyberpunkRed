@@ -31,7 +31,7 @@ interface GameTool {
      * Executes the mechanical logic of this tool.
      * @param args The JSON arguments provided by the AI.
      * @param gameState The current state of the game.
-     * @return The system string result to be fed back to the AI.
+     * @return Structured success/failure result to be fed back to the AI.
      */
-    fun execute(args: Map<String, Any>, gameState: GameState): String
+    fun execute(args: Map<String, Any>, gameState: GameState): ToolResult
 }

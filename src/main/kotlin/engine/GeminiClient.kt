@@ -3,6 +3,7 @@ package engine
 import engine.tool.ToolRegistry
 import engine.core.GeminiResponse
 import engine.core.GeminiRetryPolicy
+import engine.core.ToolExecutionResult
 import engine.core.TokenUsage
 import engine.core.UsageCostFormatter
 import world.GameState
@@ -279,13 +280,23 @@ object GeminiClient {
         return executeApiCall(listOf(mapOf("role" to "user", "parts" to userParts)), gameState)
     }
 
-    fun sendToolResults(toolResultsMap: Map<String, String>, gameState: GameState): GeminiResponse {
+    fun sendToolResults(toolResults: List<ToolExecutionResult>, gameState: GameState): GeminiResponse {
         val responseParts = mutableListOf<Map<String, Any>>()
-        for ((name, result) in toolResultsMap) {
+        for (toolResult in toolResults) {
+            val status = when (toolResult.result) {
+                is engine.tool.ToolResult.Success -> "success"
+                is engine.tool.ToolResult.Failure -> "failure"
+            }
+            val payload = mapOf(
+                "status" to status,
+                "code" to toolResult.result.code.name,
+                "retryable" to toolResult.result.retryable,
+                "message" to toolResult.result.userMessage
+            )
             responseParts.add(mapOf(
                 "functionResponse" to mapOf(
-                    "name" to name,
-                    "response" to mapOf("name" to name, "content" to result)
+                    "name" to toolResult.name,
+                    "response" to mapOf("name" to toolResult.name, "content" to payload)
                 )
             ))
         }

@@ -1,6 +1,7 @@
 package engine.tool.character
 
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.Character
 import world.registry.CharacterRegistry
@@ -25,7 +26,7 @@ object ListCharactersTool : GameTool {
         )
     }
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
         val nameContains = (args["name_contains"] as? String)?.trim()?.lowercase()
 
         val matches = CharacterRegistry
@@ -41,9 +42,9 @@ object ListCharactersTool : GameTool {
 
         if (matches.isEmpty()) {
             return if (nameContains.isNullOrBlank()) {
-                "No characters found."
+                ToolResult.Success("No characters found.")
             } else {
-                "No characters found for name_contains='$nameContains'."
+                ToolResult.Success("No characters found for name_contains='$nameContains'.")
             }
         }
 
@@ -55,6 +56,6 @@ object ListCharactersTool : GameTool {
                 "- id='${character.id}', name='${character.displayName}', type='$typeName', alive=${character.isAlive}"
             )
         }
-        return sb.toString().trim()
+        return ToolResult.Success(sb.toString().trim())
     }
 }

@@ -1,6 +1,9 @@
 package engine.tool.character
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.NPCFactory
 import world.registry.CharacterRegistry
@@ -70,10 +73,10 @@ object CreateNpcTool : GameTool {
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val id = args["id"] as? String ?: return "Error: Missing 'id'."
-        val displayName = args["display_name"] as? String ?: return "Error: Missing 'display_name'."
-        val location = args["location"] as? String ?: return "Error: Missing 'location'."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val id = args["id"] as? String ?: return ToolResult.Failure("Missing 'id'.", ToolResultCode.VALIDATION_ERROR)
+        val displayName = args["display_name"] as? String ?: return ToolResult.Failure("Missing 'display_name'.", ToolResultCode.VALIDATION_ERROR)
+        val location = args["location"] as? String ?: return ToolResult.Failure("Missing 'location'.", ToolResultCode.VALIDATION_ERROR)
 
         val dispositionToPlayer = (args["disposition_to_player"] as? Number)?.toInt()
         val tags = args["tags"] as? List<String>
@@ -85,7 +88,7 @@ object CreateNpcTool : GameTool {
         val roleLevel = (args["role_level"] as? Number)?.toInt()
 
         if (CharacterRegistry.contains(id)) {
-            return "Error: A character with ID '$id' already exists in the world registry."
+            return ToolResult.Failure("A character with ID '$id' already exists in the world registry.", ToolResultCode.CONFLICT)
         }
 
         return try {
@@ -109,11 +112,16 @@ object CreateNpcTool : GameTool {
             val tagCount = npc.dispositionCapability?.tags?.size?.toString() ?: "(unset)"
             val eddiesValue = npc.eddiesCapability?.eddies?.toString() ?: "(unset)"
 
-            "Success: NPC '$displayName' has been created and registered in the world registry with ID '$id'. " +
-            "Location: ${npc.location}, Disposition: $dispositionValue, " +
-            "Tags: $tagCount, Eddies: $eddiesValue."
+            ToolResult.Success(
+                "NPC '$displayName' has been created and registered in the world registry with ID '$id'. " +
+                    "Location: ${npc.location}, Disposition: $dispositionValue, " +
+                    "Tags: $tagCount, Eddies: $eddiesValue."
+            )
         } catch (e: Exception) {
-            "Error creating NPC: ${e.message}"
+            ToolResult.Failure("Error creating NPC: ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 }
+
+
+

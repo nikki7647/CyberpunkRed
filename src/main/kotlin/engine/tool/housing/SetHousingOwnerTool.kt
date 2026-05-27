@@ -1,6 +1,9 @@
 package engine.tool.housing
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.character.Player
 import world.character.capability.HousingCapability
@@ -43,20 +46,20 @@ object SetHousingOwnerTool : GameTool {
         "required" to listOf("housing_id")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val housingId = args["housing_id"] as? String ?: return "Error: Missing 'housing_id'."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val housingId = args["housing_id"] as? String ?: return ToolResult.Failure("Missing 'housing_id'.", ToolResultCode.VALIDATION_ERROR)
         val housing = HousingRegistry.get(housingId)
-            ?: return "Error: No housing found with id '$housingId'."
+            ?: return ToolResult.Failure("No housing found with id '$housingId'.", ToolResultCode.NOT_FOUND)
         val requestedOwnerId = (args["new_owner_character_id"] as? String)?.trim()?.ifBlank { null }
         val hasExpectedOwnerArg = args.containsKey("expected_current_owner_id")
         val expectedOwnerId = (args["expected_current_owner_id"] as? String)?.trim()?.ifBlank { null }
         val conflictMode = (args["ownership_conflict_mode"] as? String)?.trim()?.uppercase().orEmpty().ifBlank { "AUTO" }
         if (conflictMode != "AUTO" && conflictMode != "REVOKE") {
-            return "Error: Invalid 'ownership_conflict_mode' '$conflictMode'. Allowed values: AUTO, REVOKE."
+            return ToolResult.Failure("Invalid 'ownership_conflict_mode' '$conflictMode'. Allowed values: AUTO, REVOKE.", ToolResultCode.VALIDATION_ERROR)
         }
         val newOwner = requestedOwnerId?.let { ownerId ->
             CharacterRegistry.get(ownerId)
-                ?: return "Error: No character found with id '$ownerId'."
+                ?: return ToolResult.Failure("No character found with id '$ownerId'.", ToolResultCode.NOT_FOUND)
         }
 
         return try {
@@ -66,9 +69,13 @@ object SetHousingOwnerTool : GameTool {
                 if (actualOwnerId != expectedOwnerId) {
                     val expectedLabel = expectedOwnerId ?: "(none)"
                     val actualLabel = actualOwnerId ?: "(none)"
-                    return "Error: Stale ownership state for housing '$housingId'. " +
-                        "Expected current owner '$expectedLabel', but actual is '$actualLabel'. " +
-                        "Re-run get_housing_info and retry."
+                    return ToolResult.Failure(
+                        "Stale ownership state for housing '$housingId'. " +
+                            "Expected current owner '$expectedLabel', but actual is '$actualLabel'. " +
+                            "Re-run get_housing_info to verify the ownership state. If sensible, retry.",
+                        code = ToolResultCode.STALE_STATE,
+                        retryable = true
+                    )
                 }
             }
 
@@ -83,7 +90,7 @@ object SetHousingOwnerTool : GameTool {
             if (newOwner == null) {
                 housing.owner = null
                 val oldOwnerId = oldOwner?.id ?: "(none)"
-                return "Success: Housing '$housingId' is now unowned. Previous owner: $oldOwnerId. Updated housing state:\n${housing}"
+                return ToolResult.Success("Housing '$housingId' is now unowned. Previous owner: $oldOwnerId. Updated housing state:\n${housing}")
             }
 
             val housingCapability = newOwner.housingCapability ?: HousingCapability(newOwner, null).also {
@@ -96,8 +103,11 @@ object SetHousingOwnerTool : GameTool {
                 val newOwnerOwnedPreviousHousing = previousHousing.owner?.id == newOwner.id
                 if (newOwnerOwnedPreviousHousing) {
                     if (conflictMode == "AUTO" && newOwner is Player) {
-                        return "Error: Ownership transfer blocked. Player '${newOwner.id}' already owns housing '${previousHousing.id}'. " +
-                            "Player must liquidate or relinquish old housing before acquiring '$housingId'."
+                        return ToolResult.Failure(
+                            "Ownership transfer blocked. Player '${newOwner.id}' already owns housing '${previousHousing.id}'. " +
+                                "Player must liquidate or relinquish old housing before acquiring '$housingId'.",
+                            ToolResultCode.CONFLICT
+                        )
                     }
 
                     if (conflictMode == "AUTO" && newOwner !is Player) {
@@ -135,13 +145,16 @@ object SetHousingOwnerTool : GameTool {
             val previousOwnerId = oldOwner?.id ?: "(none)"
             val previousHousingId = previousHousing?.id ?: "(none)"
 
-                "Success: Housing '$housingId' owner set to '${newOwner.id}'. " +
+                ToolResult.Success("Housing '$housingId' owner set to '${newOwner.id}'. " +
                 "Previous owner: $previousOwnerId. " +
                 "New owner's previous housing: $previousHousingId. " +
                 (if (transferNotes.isEmpty()) "" else transferNotes.joinToString(" ", postfix = " ")) +
-                "Updated housing state:\n${housing}"
+                "Updated housing state:\n${housing}")
         } catch (e: Exception) {
-            "Error setting housing owner for '$housingId': ${e.message}"
+            ToolResult.Failure("Error setting housing owner for '$housingId': ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 }
+
+
+

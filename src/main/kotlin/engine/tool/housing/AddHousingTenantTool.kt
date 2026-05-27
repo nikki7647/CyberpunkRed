@@ -1,6 +1,9 @@
 package engine.tool.housing
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import utils.HousingUtil
 import world.registry.CharacterRegistry
@@ -27,11 +30,11 @@ object AddHousingTenantTool : GameTool {
         "required" to listOf("housing_id", "character_id")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val housingId = args["housing_id"] as? String ?: return "Error: Missing 'housing_id'."
-        val characterId = args["character_id"] as? String ?: return "Error: Missing 'character_id'."
-        val housing = HousingRegistry.get(housingId) ?: return "Error: No housing found with id '$housingId'."
-        val character = CharacterRegistry.get(characterId) ?: return "Error: No character found with id '$characterId'."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val housingId = args["housing_id"] as? String ?: return ToolResult.Failure("Missing 'housing_id'.", ToolResultCode.VALIDATION_ERROR)
+        val characterId = args["character_id"] as? String ?: return ToolResult.Failure("Missing 'character_id'.", ToolResultCode.VALIDATION_ERROR)
+        val housing = HousingRegistry.get(housingId) ?: return ToolResult.Failure("No housing found with id '$housingId'.", ToolResultCode.NOT_FOUND)
+        val character = CharacterRegistry.get(characterId) ?: return ToolResult.Failure("No character found with id '$characterId'.", ToolResultCode.NOT_FOUND)
 
         val hasExpectedArg = args.containsKey("expected_current_housing_id")
         val expectedCurrentHousingId = (args["expected_current_housing_id"] as? String)?.trim()?.ifBlank { null }
@@ -43,20 +46,29 @@ object AddHousingTenantTool : GameTool {
                 if (actualCurrentHousingId != expectedCurrentHousingId) {
                     val expectedLabel = expectedCurrentHousingId ?: "(none)"
                     val actualLabel = actualCurrentHousingId ?: "(none)"
-                    return "Error: Stale tenancy state for character '$characterId'. " +
-                        "Expected current housing '$expectedLabel', but actual is '$actualLabel'. " +
-                        "Re-run get_character_info/get_housing_info and retry."
+                    return ToolResult.Failure(
+                        "Stale tenancy state for character '$characterId'. " +
+                            "Expected current housing '$expectedLabel', but actual is '$actualLabel'. " +
+                            "Re-run get_character_info/get_housing_info and retry.",
+                        code = ToolResultCode.STALE_STATE,
+                        retryable = true
+                    )
                 }
             }
 
             HousingUtil.assignTenant(character, housing)
 
             val previousHousingId = currentHousing?.id ?: "(none)"
-            "Success: Character '$characterId' is now a tenant of housing '$housingId'. " +
-                "Previous tenant housing: $previousHousingId. Updated housing state:\n${housing}"
+            ToolResult.Success(
+                "Character '$characterId' is now a tenant of housing '$housingId'. " +
+                    "Previous tenant housing: $previousHousingId. Updated housing state:\n${housing}"
+            )
         } catch (e: Exception) {
-            "Error adding tenant '$characterId' to housing '$housingId': ${e.message}"
+            ToolResult.Failure("Error adding tenant '$characterId' to housing '$housingId': ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 
 }
+
+
+

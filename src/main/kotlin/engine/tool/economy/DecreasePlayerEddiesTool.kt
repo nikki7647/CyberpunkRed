@@ -1,6 +1,9 @@
 package engine.tool.economy
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 
 object DecreasePlayerEddiesTool : GameTool {
@@ -28,14 +31,14 @@ object DecreasePlayerEddiesTool : GameTool {
         "required" to listOf("amount", "reason")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
         val amount = (args["amount"] as? Number)?.toInt()
-            ?: return "Error: Missing or invalid 'amount' (integer required)."
-        if (amount <= 0) return "Error: 'amount' must be > 0."
+            ?: return ToolResult.Failure("Missing or invalid 'amount' (integer required).", ToolResultCode.VALIDATION_ERROR)
+        if (amount <= 0) return ToolResult.Failure("'amount' must be > 0.", ToolResultCode.VALIDATION_ERROR)
 
         val reason = (args["reason"] as? String)?.trim()
-            ?: return "Error: Missing 'reason'."
-        if (reason.isBlank()) return "Error: 'reason' must be non-blank."
+            ?: return ToolResult.Failure("Missing 'reason'.", ToolResultCode.VALIDATION_ERROR)
+        if (reason.isBlank()) return ToolResult.Failure("'reason' must be non-blank.", ToolResultCode.VALIDATION_ERROR)
 
         val allowNegativeBalance = args["allow_negative_balance"] as? Boolean ?: true
         val player = gameState.player
@@ -43,12 +46,21 @@ object DecreasePlayerEddiesTool : GameTool {
         val newBalance = oldBalance - amount
 
         if (!allowNegativeBalance && newBalance < 0) {
-            return "Error: Insufficient funds for debit of ${amount}eb (reason='$reason'). " +
-                "Current balance: ${oldBalance}eb. allow_negative_balance=false blocked this adjustment."
+            return ToolResult.Failure(
+                "Insufficient funds for debit of ${amount}eb (reason='$reason'). " +
+                    "Current balance: ${oldBalance}eb. allow_negative_balance=false blocked this adjustment.",
+                code = ToolResultCode.PRECONDITION_FAILED,
+                retryable = false
+            )
         }
 
         player.eddies = newBalance
-        return "Success: Player balance debited by ${amount}eb (reason='$reason'). " +
-            "Old balance: ${oldBalance}eb. New balance: ${player.eddies}eb."
+        return ToolResult.Success(
+            "Player balance debited by ${amount}eb (reason='$reason'). " +
+                "Old balance: ${oldBalance}eb. New balance: ${player.eddies}eb."
+        )
     }
 }
+
+
+

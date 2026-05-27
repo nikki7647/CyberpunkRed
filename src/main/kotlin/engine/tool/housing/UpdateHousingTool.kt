@@ -1,6 +1,9 @@
 package engine.tool.housing
 
+import engine.tool.ToolResultCode
+
 import engine.tool.GameTool
+import engine.tool.ToolResult
 import world.GameState
 import world.item.housing.Housing
 import world.registry.HousingRegistry
@@ -40,20 +43,20 @@ object UpdateHousingTool : GameTool {
         "required" to listOf("id")
     )
 
-    override fun execute(args: Map<String, Any>, gameState: GameState): String {
-        val id = args["id"] as? String ?: return "Error: Missing 'id'."
-        val housing = HousingRegistry.get(id) ?: return "Error: No housing found with id '$id'."
+    override fun execute(args: Map<String, Any>, gameState: GameState): ToolResult {
+        val id = args["id"] as? String ?: return ToolResult.Failure("Missing 'id'.", ToolResultCode.VALIDATION_ERROR)
+        val housing = HousingRegistry.get(id) ?: return ToolResult.Failure("No housing found with id '$id'.", ToolResultCode.NOT_FOUND)
 
         return try {
             val plan = buildPlan(args, housing)
             if (!plan.hasChanges()) {
-                return "Error: No update fields provided."
+                return ToolResult.Failure("No update fields provided.", ToolResultCode.VALIDATION_ERROR)
             }
             plan.validate()
             plan.apply(housing)
-            housing.toString()
+            ToolResult.Success(housing.toString())
         } catch (e: Exception) {
-            "Error updating housing '$id': ${e.message}"
+            ToolResult.Failure("Error updating housing '$id': ${e.message}", ToolResultCode.INTERNAL_ERROR)
         }
     }
 
@@ -335,3 +338,6 @@ object UpdateHousingTool : GameTool {
         return seen.toList()
     }
 }
+
+
+
