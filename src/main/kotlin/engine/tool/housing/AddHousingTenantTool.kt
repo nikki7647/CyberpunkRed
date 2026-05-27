@@ -2,8 +2,7 @@ package engine.tool.housing
 
 import engine.tool.GameTool
 import world.GameState
-import world.character.capability.HousingCapability
-import world.item.housing.Housing
+import utils.HousingUtil
 import world.registry.CharacterRegistry
 import world.registry.HousingRegistry
 
@@ -38,17 +37,7 @@ object AddHousingTenantTool : GameTool {
         val expectedCurrentHousingId = (args["expected_current_housing_id"] as? String)?.trim()?.ifBlank { null }
 
         return try {
-            val capability = character.housingCapability ?: HousingCapability(character, null).also {
-                character.housingCapability = it
-            }
-
-            val ownedHousing = findOwnedHousing(characterId)
-            if (ownedHousing != null && ownedHousing.id != housing.id) {
-                return "Error: Cannot add tenant '$characterId' to housing '$housingId' because they already own housing '${ownedHousing.id}'. " +
-                    "Owners must tenant their own housing and cannot tenant a different housing."
-            }
-
-            val currentHousing = capability.tenantOf
+            val currentHousing = character.housingCapability?.tenantOf
             if (hasExpectedArg) {
                 val actualCurrentHousingId = currentHousing?.id
                 if (actualCurrentHousingId != expectedCurrentHousingId) {
@@ -60,13 +49,7 @@ object AddHousingTenantTool : GameTool {
                 }
             }
 
-            if (currentHousing != null && currentHousing.id != housing.id) {
-                currentHousing.removeTenant(character)
-                capability.tenantOf = null
-            }
-
-            housing.addTenant(character)
-            capability.tenantOf = housing
+            HousingUtil.assignTenant(character, housing)
 
             val previousHousingId = currentHousing?.id ?: "(none)"
             "Success: Character '$characterId' is now a tenant of housing '$housingId'. " +
@@ -76,8 +59,4 @@ object AddHousingTenantTool : GameTool {
         }
     }
 
-    private fun findOwnedHousing(characterId: String): Housing? {
-        return HousingRegistry.all().values.firstOrNull { it.owner?.id == characterId }
-    }
 }
-

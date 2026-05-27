@@ -1,6 +1,6 @@
 package world.item.housing.improvement
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * A Lounge is a comfortable area designed for social interaction and business negotiations.

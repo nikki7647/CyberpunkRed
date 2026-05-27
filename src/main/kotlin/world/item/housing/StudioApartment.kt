@@ -2,8 +2,8 @@ package world.item.housing
 
 import kotlin.reflect.KClass
 import world.item.housing.improvement.*
-import world.util.NaturalInt
-import world.util.PositiveInt
+import utils.NaturalInt
+import utils.PositiveInt
 
 /**
  * Represents a "Studio Apartment" - a single-room living space with a private kitchen and bathroom.

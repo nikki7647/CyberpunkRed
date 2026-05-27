@@ -2,8 +2,8 @@ package world.item.housing
 
 import kotlin.reflect.KClass
 import world.item.housing.improvement.*
-import world.util.NaturalInt
-import world.util.PositiveInt
+import utils.NaturalInt
+import utils.PositiveInt
 
 /**
  * Represents a "Luxury Penthouse" - a massive, high-status dwelling at the top of a skyscraper.

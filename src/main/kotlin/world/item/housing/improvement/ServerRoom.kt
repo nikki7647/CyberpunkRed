@@ -1,6 +1,6 @@
 package world.item.housing.improvement
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * A Server Room provides the property with a dedicated NET Architecture and facilities for 

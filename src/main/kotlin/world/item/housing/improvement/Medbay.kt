@@ -1,6 +1,6 @@
 package world.item.housing.improvement
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * A Medbay provides advanced medical facilities for healing and drug synthesis.

@@ -1,6 +1,6 @@
 package world.item.implementable
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * A trait for items that can contain other items.

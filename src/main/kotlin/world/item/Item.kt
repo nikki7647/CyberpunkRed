@@ -1,6 +1,6 @@
 package world.item
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * Represents the base schema for all item instances in the Cyberpunk RED universe.

@@ -1,6 +1,6 @@
 package world.item.housing.improvement
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /** Represents an improvement that can be added to a housing property. */
 abstract class Improvement(
@@ -119,7 +119,7 @@ abstract class Improvement(
          * Function that generates the benefits table for Rent Reduction improvements, 
          * dynamically building it based on the original maximum occupancy.
          */
-        val RENT_REDUCTION_BENEFITS: (world.util.PositiveInt) -> Map<Int, String> = { originalMaxOccupancy ->
+        val RENT_REDUCTION_BENEFITS: (utils.PositiveInt) -> Map<Int, String> = { originalMaxOccupancy ->
             (0..originalMaxOccupancy.value).associateWith { level ->
                 val baseBenefit = "Refer to the RentReduction.HOUSING_CATEGORIES table with the current housing class " +
                         "to calculate the new rent. This improvement treats the cost of rent as if it were one " +

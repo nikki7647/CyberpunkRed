@@ -1,6 +1,6 @@
 package world.item.housing.improvement
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * A Morale Boost is any improvement that improves the wellbeing of the tenants and makes it more 

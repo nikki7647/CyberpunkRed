@@ -1,4 +1,4 @@
-package world.util
+package utils
 
 /**
  * A wrapper for an Integer that is guaranteed to be >= 0.

@@ -2,8 +2,8 @@ package world.item.housing
 
 import kotlin.reflect.KClass
 import world.item.housing.improvement.*
-import world.util.NaturalInt
-import world.util.PositiveInt
+import utils.NaturalInt
+import utils.PositiveInt
 
 /**
  * Represents a "Cargo Container" - a standard shipping container converted into a living space.

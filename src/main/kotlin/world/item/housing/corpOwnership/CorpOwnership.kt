@@ -1,6 +1,6 @@
 package world.item.housing.corpOwnership
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * Corporate ownership contract details attached to a housing object.

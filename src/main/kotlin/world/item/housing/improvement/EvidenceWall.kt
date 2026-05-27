@@ -1,6 +1,6 @@
 package world.item.housing.improvement
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * An Evidence Wall allows the tenants to organize clues, strings, and photos to solve complex mysteries.

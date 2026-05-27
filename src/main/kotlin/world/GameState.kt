@@ -1,7 +1,10 @@
 package world
 
 import world.character.Player
+import world.item.housing.HousingFactory
+import utils.HousingUtil
 import world.registry.CharacterRegistry
+import world.registry.HousingRegistry
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -30,5 +33,18 @@ data class GameState(
         if (!CharacterRegistry.contains(player.id)) {
             CharacterRegistry.register(player)
         }
+
+        val starterHousingId = "housing_player_starter_cargo_container"
+        val starterHousing = HousingRegistry.get(starterHousingId) ?: HousingFactory.createInstance(
+            category = "CargoContainer",
+            id = starterHousingId,
+            name = "Starter Cargo Container",
+            flavor = "A weathered cargo container retrofit with a lock, cot, and flickering light strip.",
+            descriptors = listOf("starter", "rented", "cargo_container"),
+            location = "Night City - Watson Docks",
+            isRented = true
+        ).also { HousingRegistry.register(it) }
+
+        HousingUtil.assignTenant(player, starterHousing)
     }
 }

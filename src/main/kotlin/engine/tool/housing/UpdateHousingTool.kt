@@ -4,7 +4,7 @@ import engine.tool.GameTool
 import world.GameState
 import world.item.housing.Housing
 import world.registry.HousingRegistry
-import world.util.NaturalInt
+import utils.NaturalInt
 
 object UpdateHousingTool : GameTool {
     override val name = "update_housing"

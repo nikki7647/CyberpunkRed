@@ -1,8 +1,8 @@
 package world.item.housing
 
 import world.item.housing.corpOwnership.CorpOwnership
-import world.util.NaturalInt
-import world.util.PositiveInt
+import utils.NaturalInt
+import utils.PositiveInt
 
 /**
  * Factory for creating housing instances from template categories, with optional overrides.

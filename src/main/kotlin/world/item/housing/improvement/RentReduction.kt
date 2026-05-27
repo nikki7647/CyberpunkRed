@@ -1,8 +1,8 @@
 package world.item.housing.improvement
 
 import world.item.housing.*
-import world.util.NaturalInt
-import world.util.PositiveInt
+import utils.NaturalInt
+import utils.PositiveInt
 
 /**
  * The Rent Reduction Improvement gives edgerunners who live in their property a break on the rent.

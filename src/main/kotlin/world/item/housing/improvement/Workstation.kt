@@ -1,6 +1,6 @@
 package world.item.housing.improvement
 
-import world.util.NaturalInt
+import utils.NaturalInt
 
 /**
  * A Workstation provides a dedicated space for an Exec's Team Member, allowing them to 

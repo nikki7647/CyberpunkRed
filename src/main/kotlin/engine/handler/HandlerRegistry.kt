@@ -22,7 +22,7 @@ object HandlerRegistry {
         handlers.add(handler)
     }
 
-    fun getHandlers(): List<InterruptionHandler> {
+fun getHandlers(): List<InterruptionHandler> {
         return handlers
     }
 }

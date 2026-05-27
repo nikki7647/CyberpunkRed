@@ -7,8 +7,8 @@ import world.item.implementable.Storage
 import world.item.housing.improvement.HQ
 import world.item.housing.corpOwnership.CorpOwnership
 import world.item.housing.improvement.Improvement
-import world.util.NaturalInt
-import world.util.PositiveInt
+import utils.NaturalInt
+import utils.PositiveInt
 
 /**
  * Represents a housing instance in the world. Extends Item to allow it to be part of the world

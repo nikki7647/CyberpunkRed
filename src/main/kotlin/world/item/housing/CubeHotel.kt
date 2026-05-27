@@ -4,8 +4,8 @@ import kotlin.reflect.KClass
 import world.item.housing.improvement.EvidenceWall
 import world.item.housing.improvement.Improvement
 import world.item.housing.improvement.RentReduction
-import world.util.NaturalInt
-import world.util.PositiveInt
+import utils.NaturalInt
+import utils.PositiveInt
 
 /**
  * Represents a "Cube" - the most basic and cramped housing option in Night City.
