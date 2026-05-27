@@ -81,6 +81,28 @@ Updated: 2026-05-27 (America/Los_Angeles)
 - `d1b3dd6` - Refine hustle flow messaging and add concise hustle usage rules
 - `a00496a` - Refine AI/system messaging and hush natural healing follow-up
 
+11. Centralized time advancement for parity across tool/tag paths.
+- Added `world/time/TimeAdvanceService.kt` with deterministic day/month delta logic.
+- `TimeAdvanceService.advanceByMinutes(...)` now updates:
+  - `world.time`
+  - `daysPendingHealing`
+  - `monthsPendingLifestyle`
+  - `monthsPendingHousingCost`
+  - corresponding checkpoint anchors.
+- Routed both paths through service:
+  - `TagProcessor` `[TIME_PASSED]`
+  - `HustleTool` weekly advance.
+
+12. Added explicit time checkpoints in `World`.
+- `lastHealTime` defaults to midnight of current day.
+- `lastLifestyleBillingTime` defaults to midnight of first day of current month.
+- `lastHousingBillingTime` defaults to midnight of first day of current month.
+
+13. Renamed billing interruption handlers for clarity.
+- `HousingCostHandler` -> `HousingBillingHandler`
+- `LifestyleChoiceHandler` -> `LifestyleBillingHandler`
+- Updated `HandlerRegistry` references.
+
 ## Where We Left Off
 
 Current state:
@@ -92,6 +114,10 @@ Current state:
 Known issue still observed in live run:
 - Possible double time progression during hustle turn (tool time advance + additional time path).  
   Guard text added, but hard engine-side suppression for same-turn duplicate time mutation is not yet implemented.
+
+Additional current status:
+- Time-based pending counters now come from centralized service for both tag and hustle paths.
+- Naming is aligned around “Billing” for monthly housing/lifestyle handlers.
 
 ## Planned Next (Future Work)
 
@@ -109,3 +135,4 @@ Known issue still observed in live run:
 - `EddiesCapability` is intentionally signed (`Int`) to permit debt/negative balances.
 - `hustle` can target any character in registry; player default ID is `player`.
 - `update_npc` is now the remediation path for missing NPC role/eddies capabilities.
+- All time mutation should go through `TimeAdvanceService` going forward; avoid direct `world.time` mutation in feature code.

@@ -13,7 +13,7 @@ object NaturalHealingHandler : InterruptionHandler {
 
     override fun handle(gameState: GameState, scanner: Scanner): String? {
         if (!hasPendingInterruption(gameState)) return null
-        
+
         val days = gameState.daysPendingHealing
         if (days <= 0) {
             return null
@@ -23,22 +23,21 @@ object NaturalHealingHandler : InterruptionHandler {
         val body = character.stats.getStatLevel(Stat.BODY)
         val bonus = character.getNaturalHealingBonus()
         val healPerDay = body + bonus
-        
+
         val resultMessage = if (!character.isStabilized) {
             "$days day(s) passed, but you are not Stabilized. " +
-                    "No natural healing occurred. Narrate the continuing danger."
+                    "No natural healing occurred."
         } else if (character.hp >= character.maxHp) {
-            "$days day(s) passed. You are already at full health. " +
-                    "Narrate the restful time."
+            "$days day(s) passed. You are at full health."
         } else {
             val totalHeal = healPerDay * days
             val oldHp = character.hp
             character.hp = min(character.maxHp, character.hp + totalHeal)
             val actualHealed = character.hp - oldHp
-            
+
             "Over $days day(s) of rest, you healed $actualHealed HP. " +
                     "(Rate: $healPerDay HP/day | Body: $body, Bonus: $bonus). " +
-                    "Current HP: ${character.hp}/${character.maxHp}. Narrate the recovery."
+                    "Current HP: ${character.hp}/${character.maxHp}."
         }
 
         // Cleanup

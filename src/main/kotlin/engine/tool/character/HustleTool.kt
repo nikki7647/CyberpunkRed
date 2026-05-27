@@ -6,6 +6,7 @@ import world.character.Player
 import world.character.Character
 import world.registry.CharacterRegistry
 import world.hustle.RoleAbilityResolver
+import world.time.TimeAdvanceService
 
 object HustleTool : GameTool {
     private val retryCountByCharacterId: MutableMap<String, Int> = mutableMapOf()
@@ -53,7 +54,7 @@ object HustleTool : GameTool {
 
             val result = RoleAbilityResolver.hustle(character)
             character.eddiesCapability?.eddies = oldEddies + result.payoutEb.value
-            gameState.world.time = gameState.world.time.plusDays(7)
+            TimeAdvanceService.advanceByMinutes(gameState, 7 * 24 * 60, source = "hustle")
             retryCountByCharacterId.remove(characterId)
 
             val newEddies = character.eddiesCapability?.eddies ?: oldEddies + result.payoutEb.value

@@ -11,7 +11,9 @@ import java.time.format.DateTimeFormatter
 data class World(
         var location: String = "Night City - The Afterlife Bar",
         var time: LocalDateTime = LocalDateTime.of(2045, 1, 2, 20, 0),
-        var lastHealTime: LocalDateTime = LocalDateTime.of(2045, 1, 2, 20, 0)
+        var lastHealTime: LocalDateTime = time.toLocalDate().atStartOfDay(),
+        var lastLifestyleBillingTime: LocalDateTime = time.withDayOfMonth(1).toLocalDate().atStartOfDay(),
+        var lastHousingBillingTime: LocalDateTime = time.withDayOfMonth(1).toLocalDate().atStartOfDay()
 ) {
     fun getFormattedTime(): String {
         val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy - HH:mm")

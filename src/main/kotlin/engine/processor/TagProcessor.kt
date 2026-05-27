@@ -6,6 +6,7 @@ import world.character.HazardType
 import world.character.CyberwareCategory
 import world.item.ItemDatabase
 import world.item.CyberwareStats
+import world.time.TimeAdvanceService
 import utils.DiceRollUtil
 import kotlin.math.max
 import kotlin.math.min
@@ -26,36 +27,12 @@ object TagProcessor {
         val match = timeRegex.find(cleanText)
         
         if (match != null) {
-            val minutes = match.groupValues[1].toLong()
-            val oldTime = gameState.world.time
-            gameState.world.time = gameState.world.time.plusMinutes(minutes)
-            val newTime = gameState.world.time
+            val minutes = match.groupValues[1].toInt()
+            val result = TimeAdvanceService.advanceByMinutes(gameState, minutes, source = "tag")
             
             cleanText = cleanText.replace(match.value, "").trim()
-            println("\n[System] Clock advanced by $minutes minutes. " +
+            println("\n[System] Clock advanced by ${result.minutes} minutes. " +
                     "Current Time: ${gameState.world.getFormattedTime()}")
-
-            // Check for Day Rollover (Natural Healing)
-            val daysPassed = java.time.Duration.between(
-                gameState.world.lastHealTime, newTime
-            ).toDays().toInt()
-            if (daysPassed > 0) {
-                gameState.world.lastHealTime = 
-                    gameState.world.lastHealTime.plusDays(daysPassed.toLong())
-                gameState.daysPendingHealing += daysPassed
-            }
-            
-            if (oldTime.monthValue != newTime.monthValue || oldTime.year != newTime.year) {
-                val monthsPassed = java.time.temporal.ChronoUnit.MONTHS.between(
-                    oldTime.withDayOfMonth(1),
-                    newTime.withDayOfMonth(1)
-                ).toInt()
-                
-                if (monthsPassed > 0) {
-                    gameState.monthsPendingLifestyle += monthsPassed
-                    gameState.monthsPendingHousingCost += monthsPassed
-                }
-            }
         }
         
         return cleanText

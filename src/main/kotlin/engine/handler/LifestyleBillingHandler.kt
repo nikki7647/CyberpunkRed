@@ -6,7 +6,7 @@ import engine.GeminiClient
 import engine.core.SystemMessageUtil
 import java.util.Scanner
 
-object LifestyleChoiceHandler : InterruptionHandler {
+object LifestyleBillingHandler : InterruptionHandler {
 
     override fun hasPendingInterruption(gameState: GameState): Boolean {
         return gameState.monthsPendingLifestyle > 0

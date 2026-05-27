@@ -4,7 +4,7 @@ import world.GameState
 import world.item.housing.Housing
 import java.util.Scanner
 
-object HousingCostHandler : InterruptionHandler {
+object HousingBillingHandler : InterruptionHandler {
 
     override fun hasPendingInterruption(gameState: GameState): Boolean {
         return gameState.monthsPendingHousingCost > 0
