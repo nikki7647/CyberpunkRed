@@ -36,6 +36,6 @@ object ProposeSkillChoicesTool : GameTool {
         val choices = choicesRaw.map { mapper.convertValue(it, SkillChoice::class.java) }
         
         gameState.pendingSkillChoices = choices
-        return "[System] Presented skill choices to the player. Waiting for selection."
+        return "Presented skill choices to the player. Waiting for selection."
     }
 }

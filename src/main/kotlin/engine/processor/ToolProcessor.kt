@@ -1,6 +1,7 @@
 package engine.processor
 
 import world.GameState
+import engine.core.SystemMessageUtil
 import engine.tool.ToolRegistry
 
 object ToolProcessor {
@@ -9,6 +10,7 @@ object ToolProcessor {
      */
     fun process(toolName: String, args: Map<String, Any>, gameState: GameState): String {
         val tool = ToolRegistry.getTool(toolName)
-        return tool?.execute(args, gameState) ?: "Error: Unknown tool '$toolName'"
+        val raw = tool?.execute(args, gameState) ?: "Error: Unknown tool '$toolName'"
+        return SystemMessageUtil.ensureSystemPrefix(raw)
     }
 }

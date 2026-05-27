@@ -1,5 +1,6 @@
 import world.GameState
 import engine.GeminiClient
+import engine.core.SystemMessageUtil
 import engine.core.GameEngine
 import engine.handler.HandlerRegistry
 import java.util.Scanner
@@ -71,7 +72,7 @@ fun processInterruptions(gameState: GameState, scanner: Scanner): String? {
             if (handler.hasPendingInterruption(gameState)) {
                 val result = handler.handle(gameState, scanner)
                 if (result != null) {
-                    results.add(result)
+                    results.add(SystemMessageUtil.ensureSystemPrefix(result))
                 }
                 interruptionOccurred = true
                 break // Restart loop to check all handlers again

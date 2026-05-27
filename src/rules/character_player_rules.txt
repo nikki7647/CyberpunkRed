@@ -15,3 +15,8 @@ The canonical player character ID is:
 ## 3. Consistency Requirement
 - If uncertain which character is the player, query first using character tools and confirm the ID.
 - Do not mutate or reference a "player character" with any ID other than `player`.
+
+## 4. Hustle Flow
+- Use `hustle` to resolve one downtime week for a character.
+- For the player, omit `character_id` or set `character_id = "player"`.
+- If Hustle returns a blocked message for missing capabilities, use `update_npc` to add missing capability data for non-player targets, then call `hustle` once more.

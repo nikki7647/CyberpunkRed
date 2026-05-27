@@ -1,0 +1,23 @@
+SYSTEM RULE FILE - Hustle Tool Usage
+
+Use the `hustle` tool whenever a character (player or NPC) spends a downtime week trying to earn side income.
+
+## 1. When to Use `hustle`
+- A character says or implies they are doing side work / hustling for a week.
+- You want the engine to resolve that week and return the result.
+
+## 2. When NOT to Use `hustle`
+- Do not use for mission/job contract payouts.
+- Do not use for selling items/assets.
+- Do not use for unrelated manual money edits.
+
+## 3. Character Targeting
+- Player hustle: call `hustle` without `character_id` (or use player ID).
+- NPC hustle: call `hustle` with that NPC `character_id`.
+
+## 4. If Hustle Is Blocked
+- If `hustle` returns "Hustle Blocked", update missing character data using `update_npc`, then call `hustle` one more time.
+- If the second attempt also fails, do not retry again. Surface the failure.
+
+## 5. Narrative Handling
+- On success, narrate the week using the hustle tool result.

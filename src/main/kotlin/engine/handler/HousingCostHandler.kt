@@ -79,7 +79,7 @@ object HousingCostHandler : InterruptionHandler {
 
         gameState.monthsPendingHousingCost = 0
 
-        val result = "[System] Housing cost processing complete for $totalMonths month(s). " +
+        val result = "Housing cost processing complete for $totalMonths month(s). " +
             "${summary.joinToString(" ")} Current Balance: ${player.eddies}eb. " +
             "Narrate consequences of housing payments and status changes."
         println("\n$result")

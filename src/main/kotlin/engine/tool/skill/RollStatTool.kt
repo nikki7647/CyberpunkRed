@@ -34,7 +34,7 @@ object RollStatTool : GameTool {
             val (total, breakdown) = gameState.player.rollStat(stat)
             val isSuccess = total >= dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "[System] Player rolled raw ${stat.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+            "Player rolled raw ${stat.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
         } else {
             "Error: Unknown stat '$statName'"
         }

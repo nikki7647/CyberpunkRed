@@ -3,6 +3,7 @@ package engine.handler
 import world.GameState
 import world.lifestyle.Lifestyle
 import engine.GeminiClient
+import engine.core.SystemMessageUtil
 import java.util.Scanner
 
 object LifestyleChoiceHandler : InterruptionHandler {
@@ -32,13 +33,16 @@ object LifestyleChoiceHandler : InterruptionHandler {
             val options = Lifestyle.entries.filter { it.cost <= gameState.player.eddies }
             if (options.isEmpty()) {
                 val oldBalance = gameState.player.eddies
-                val demisePrompt = "[System] The player has ${oldBalance}eb and cannot afford any " +
+                val demisePrompt = "The player has ${oldBalance}eb and cannot afford any " +
                         "lifestyle option this month. Narrate their tragic demise in Night City as " +
                         "they are evicted, starve, or are 'recycled' by debt collectors. " +
                         "This is a permanent Game Over."
 
                 println("\n[System] Insufficient funds for all lifestyle options. Contacting the Afterlife...")
-                val response = GeminiClient.sendSystemFollowUp(demisePrompt, gameState).text
+                val response = GeminiClient.sendSystemFollowUp(
+                    SystemMessageUtil.ensureSystemPrefix(demisePrompt),
+                    gameState
+                ).text
 
                 println("\n[DM]: $response")
                 println("\n==================================================")
@@ -71,7 +75,7 @@ object LifestyleChoiceHandler : InterruptionHandler {
         gameState.monthsPendingLifestyle = 0
 
         val summaryString = summaryResults.joinToString(", ")
-        val finalResult = "[System] A total of $totalMonthsToPay months passed. Player " +
+        val finalResult = "A total of $totalMonthsToPay months passed. Player " +
                 "settled expenses for: $summaryString. Current Balance: " +
                 "${gameState.player.eddies}eb. Narrate the passage of time and how the " +
                 "player's lifestyle choices impacted their life during this period."

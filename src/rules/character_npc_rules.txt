@@ -50,3 +50,5 @@ Use `update_npc` to mutate an existing NPC's persisted fields and capabilities.
 - If the NPC already exists, do NOT call `create_npc` again with the same ID.
 - Keep NPC creation separate from housing linkage. Housing association is handled by dedicated housing/character tools.
 - Do not hallucinate persisted NPC state without tool-backed creation first.
+- Use `hustle` to resolve one downtime week of role-based income.
+- If `hustle` reports missing capabilities for an NPC, use `update_npc` to add the missing fields/capabilities and retry `hustle` once.

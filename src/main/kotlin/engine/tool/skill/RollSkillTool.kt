@@ -35,13 +35,13 @@ object RollSkillTool : GameTool {
             val (total, breakdown) = gameState.player.rollSkill(skill)
             val isSuccess = total >= dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "[System] Player rolled ${skill.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
+            "Player rolled ${skill.name} against DV $dv. $breakdown. Outcome: $outcome. Narrate the result."
         } else {
             val fallbackBase = (5..14).random()
             val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(fallbackBase)
             val isSuccess = total >= dv
             val outcome = if (isSuccess) "Success" else "Failure"
-            "[System] Player rolled hallucinated skill '$skillName' against DV $dv. FallbackBase($fallbackBase) + $breakdown = $total. Outcome: $outcome. Narrate the result."
+            "Player rolled hallucinated skill '$skillName' against DV $dv. FallbackBase($fallbackBase) + $breakdown = $total. Outcome: $outcome. Narrate the result."
         }
     }
 }

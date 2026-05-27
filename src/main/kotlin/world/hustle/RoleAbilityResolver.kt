@@ -98,9 +98,9 @@ object RoleAbilityResolver {
     )
 
     fun abilitySummary(character: Character): String {
-        val roleState = requireNotNull(character.roleCapability?.role) {
-            "Character '${character.id}' does not have RoleCapability."
-        }
+        val roleState = character.roleCapability?.role ?: throw IllegalStateException(
+            buildMissingCapabilitiesError(character)
+        )
         val role = roleState.role
         val rank = roleState.rank
 
@@ -120,11 +120,11 @@ object RoleAbilityResolver {
     }
 
     fun hustle(character: Character): HustleResult {
-        val roleState = requireNotNull(character.roleCapability?.role) {
-            "Character '${character.id}' does not have RoleCapability."
-        }
-        requireNotNull(character.eddiesCapability) {
-            "Character '${character.id}' does not have EddiesCapability."
+        val roleState = character.roleCapability?.role ?: throw IllegalStateException(
+            buildMissingCapabilitiesError(character)
+        )
+        if (character.eddiesCapability == null) {
+            throw IllegalStateException(buildMissingCapabilitiesError(character))
         }
         val role = roleState.role
         val rank = roleState.rank
@@ -143,7 +143,19 @@ object RoleAbilityResolver {
 
         return HustleResult(
             payoutEb = NaturalInt(payoutEb),
-            narrativeKey = entry.text
+            narrativeKey = entry.text,
+            roll = roll
         )
+    }
+
+    private fun buildMissingCapabilitiesError(character: Character): String {
+        val missing = mutableListOf<String>()
+        if (character.roleCapability == null) {
+            missing.add("RoleCapability")
+        }
+        if (character.eddiesCapability == null) {
+            missing.add("EddiesCapability")
+        }
+        return "Character '${character.id}' missing capabilities: ${missing.joinToString(", ")}."
     }
 }
