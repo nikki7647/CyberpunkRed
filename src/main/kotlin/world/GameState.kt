@@ -23,7 +23,8 @@ data class GameState(
         val world: World = World(),
         var pendingSkillChoices: List<SkillChoice>? = null,
         var daysPendingHealing: Int = 0,
-        var monthsPendingLifestyle: Int = 0
+        var monthsPendingLifestyle: Int = 0,
+        var monthsPendingHousingCost: Int = 0
 ) {
     init {
         if (!CharacterRegistry.contains(player.id)) {

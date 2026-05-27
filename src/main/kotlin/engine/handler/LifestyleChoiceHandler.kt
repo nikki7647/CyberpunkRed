@@ -18,7 +18,6 @@ object LifestyleChoiceHandler : InterruptionHandler {
         val summaryResults = mutableListOf<String>()
 
         if (totalMonthsToPay > 1) {
-            println("\n!!! TIME SKIP DETECTED !!!")
             println("You have $totalMonthsToPay months of unpaid lifestyle expenses to settle.")
         }
 
@@ -30,7 +29,24 @@ object LifestyleChoiceHandler : InterruptionHandler {
             println("Current Balance: ${gameState.player.eddies}eb")
             println("\nChoose your Lifestyle for this month:")
             
-            val options = Lifestyle.entries.toTypedArray()
+            val options = Lifestyle.entries.filter { it.cost <= gameState.player.eddies }
+            if (options.isEmpty()) {
+                val oldBalance = gameState.player.eddies
+                val demisePrompt = "[System] The player has ${oldBalance}eb and cannot afford any " +
+                        "lifestyle option this month. Narrate their tragic demise in Night City as " +
+                        "they are evicted, starve, or are 'recycled' by debt collectors. " +
+                        "This is a permanent Game Over."
+
+                println("\n[System] Insufficient funds for all lifestyle options. Contacting the Afterlife...")
+                val response = GeminiClient.sendSystemFollowUp(demisePrompt, gameState).text
+
+                println("\n[DM]: $response")
+                println("\n==================================================")
+                println("                    GAME OVER                     ")
+                println("==================================================")
+                System.exit(0)
+            }
+
             for (i in options.indices) {
                 println("${i + 1}. ${options[i].name.replace("_", " ")} (${options[i].cost}eb)")
             }
@@ -50,37 +66,17 @@ object LifestyleChoiceHandler : InterruptionHandler {
             gameState.player.eddies -= selectedLifestyle.cost
             
             summaryResults.add("${selectedLifestyle.name.replace("_", " ")} (${selectedLifestyle.cost}eb)")
-
-            if (gameState.player.eddies < 0) {
-                val oldBalance = gameState.player.eddies + selectedLifestyle.cost
-                val lifeName = selectedLifestyle.name.replace("_", " ")
-                val demisePrompt = "[System] The player chose the $lifeName lifestyle " +
-                        "(cost ${selectedLifestyle.cost}eb) but only had ${oldBalance}eb. " +
-                        "They are now in debt (${gameState.player.eddies}eb) and cannot " +
-                        "afford to live. Narrate their tragic demise in Night City as they " +
-                        "are evicted, starve, or are 'recycled' by debt collectors. " +
-                        "This is a permanent Game Over."
-                
-                println("\n[System] Insufficient funds. Contacting the Afterlife...")
-                val response = GeminiClient.sendSystemFollowUp(demisePrompt, gameState).text
-                
-                println("\n[DM]: $response")
-                println("\n==================================================")
-                println("                    GAME OVER                     ")
-                println("==================================================")
-                System.exit(0)
-            }
         }
 
         gameState.monthsPendingLifestyle = 0
-        
+
         val summaryString = summaryResults.joinToString(", ")
         val finalResult = "[System] A total of $totalMonthsToPay months passed. Player " +
                 "settled expenses for: $summaryString. Current Balance: " +
                 "${gameState.player.eddies}eb. Narrate the passage of time and how the " +
                 "player's lifestyle choices impacted their life during this period."
         println("\n$finalResult")
-        
+
         return finalResult
     }
 }

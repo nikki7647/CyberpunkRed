@@ -6,5 +6,6 @@ package world.item.housing.improvement
  * A null HQ means the housing currently has no installed improvements.
  */
 data class HQ(
-    val improvements: MutableList<Improvement> = mutableListOf()
+    val improvements: MutableList<Improvement> = mutableListOf(),
+    var isMaintenancePaid: Boolean = true
 )

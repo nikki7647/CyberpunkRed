@@ -9,6 +9,7 @@ object HandlerRegistry {
      * explicitly touching each object.
      */
     fun init() {
+        register(HousingCostHandler)
         register(LifestyleChoiceHandler)
         register(SkillChoiceHandler)
         register(NaturalHealingHandler)

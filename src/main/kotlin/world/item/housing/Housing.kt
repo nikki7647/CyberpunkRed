@@ -89,15 +89,15 @@ abstract class Housing(
      * - If the housing is fully owned (not rented) and has no improvements, there is no monthly cost (returns 0).
      */
     fun getMonthlyCost(): NaturalInt {
-        val corp = corpOwnership
-        if (corp != null) {
-            return corp.monthlyCost
-        }
-        return if (isRented || HQ != null) {
+        val baseCost = corpOwnership?.monthlyCost ?: if (isRented || HQ != null) {
             monthlyRentOrMaintenance
         } else {
             NaturalInt(0)
         }
+
+        val tenantCount = tenants.size
+
+        return NaturalInt(baseCost.value / tenantCount)
     }
 
     /** Improvement container. Null means no improvements are installed. */

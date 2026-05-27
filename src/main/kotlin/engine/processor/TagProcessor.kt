@@ -53,6 +53,7 @@ object TagProcessor {
                 
                 if (monthsPassed > 0) {
                     gameState.monthsPendingLifestyle += monthsPassed
+                    gameState.monthsPendingHousingCost += monthsPassed
                 }
             }
         }

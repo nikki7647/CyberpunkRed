@@ -61,7 +61,7 @@ fun main(args: Array<String>) {
  * Returns the last result string (for Gemini follow-up) or null if no interruptions occurred.
  */
 fun processInterruptions(gameState: GameState, scanner: Scanner): String? {
-    var lastResult: String? = null
+    val results = mutableListOf<String>()
     var interruptionOccurred = true
     
     // Loop until all handlers are satisfied (handles chained interruptions)
@@ -71,12 +71,13 @@ fun processInterruptions(gameState: GameState, scanner: Scanner): String? {
             if (handler.hasPendingInterruption(gameState)) {
                 val result = handler.handle(gameState, scanner)
                 if (result != null) {
-                    lastResult = result
+                    results.add(result)
                 }
                 interruptionOccurred = true
                 break // Restart loop to check all handlers again
             }
         }
     }
-    return lastResult
+    if (results.isEmpty()) return null
+    return results.joinToString("\n")
 }
