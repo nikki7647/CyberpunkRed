@@ -27,7 +27,6 @@ object UpdateHousingTool : GameTool {
             "name" to mapOf("type" to "string"),
             "flavor" to mapOf("type" to "string"),
             "location" to mapOf("type" to "string"),
-            "is_rented" to mapOf("type" to "boolean"),
             "base_security_dv" to mapOf("type" to "integer"),
             "value" to mapOf("type" to "integer", "description" to ">= 0"),
             "monthly_rent_or_maintenance" to mapOf("type" to "integer", "description" to ">= 0"),
@@ -67,7 +66,6 @@ object UpdateHousingTool : GameTool {
         (args["name"] as? String)?.let { scalar.name = it }
         (args["flavor"] as? String)?.let { scalar.flavor = it }
         (args["location"] as? String)?.let { scalar.location = it }
-        (args["is_rented"] as? Boolean)?.let { scalar.isRented = it }
         (args["base_security_dv"] as? Number)?.toInt()?.let { scalar.baseSecurityDv = it }
         (args["value"] as? Number)?.toInt()?.let { scalar.value = NaturalInt(it) }
         (args["monthly_rent_or_maintenance"] as? Number)?.toInt()?.let {
@@ -133,10 +131,6 @@ object UpdateHousingTool : GameTool {
             scalar.location?.let {
                 housing.location = it
                 changedFields.add("location")
-            }
-            scalar.isRented?.let {
-                housing.isRented = it
-                changedFields.add("is_rented")
             }
             scalar.baseSecurityDv?.let {
                 housing.baseSecurityDV = it
@@ -297,7 +291,6 @@ object UpdateHousingTool : GameTool {
         var name: String? = null
         var flavor: String? = null
         var location: String? = null
-        var isRented: Boolean? = null
         var baseSecurityDv: Int? = null
         var value: NaturalInt? = null
         var monthlyRentOrMaintenance: NaturalInt? = null
@@ -306,7 +299,6 @@ object UpdateHousingTool : GameTool {
             return name != null ||
                 flavor != null ||
                 location != null ||
-                isRented != null ||
                 baseSecurityDv != null ||
                 value != null ||
                 monthlyRentOrMaintenance != null

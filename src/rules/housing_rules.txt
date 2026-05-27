@@ -47,6 +47,10 @@ If a Corporation offers housing to the player (or an NPC):
   - `add_housing_tenant` to add or move a tenant.
   - `remove_housing_tenant` to remove a non-owner tenant.
   - `clear_housing_tenants` to remove all non-owner tenants from a housing.
+- **Tenancy Synchronization Rule (CRITICAL):** Any narrative that changes who lives where MUST be followed by the appropriate tenancy tool call in the same resolution flow before narrating completion. This includes (but is not limited to): move-in, move-out, eviction, lease start, lease termination, lease transfer, temporary relocation, and "you are free from this lease" outcomes.
+  - If someone starts living in a place: call `add_housing_tenant`.
+  - If someone stops living in a place: call `remove_housing_tenant` (or `clear_housing_tenants` when removing all non-owner tenants).
+  - Do not claim the residency/lease change is complete until the tool call succeeds.
 - **Owner tenancy is mandatory:** A housing owner must always be a tenant of that same housing.
   - `remove_housing_tenant` fails when the target is the current owner.
   - `clear_housing_tenants` always skips owner removal.
@@ -74,7 +78,7 @@ If a Corporation offers housing to the player (or an NPC):
 - **ID requirement:** You must know the housing's world ID to call this tool. IDs are returned by `create_housing` at instantiation time. If you do not know the ID, use `get_all_housing` to list all registered properties (to be implemented).
 
 ## 6. Updating Housing State (`update_housing`)
-- **Scope:** Use `update_housing` only for housing-local mutable fields (e.g., `name`, `flavor`, `location`, `is_rented`, `base_security_dv`, `value`, `monthly_rent_or_maintenance`, list fields). Do NOT use it for cross-object invariants like ownership transfers, tenant assignment, or improvements.
+- **Scope:** Use `update_housing` only for housing-local mutable fields (e.g., `name`, `flavor`, `location`, `base_security_dv`, `value`, `monthly_rent_or_maintenance`, list fields). Do NOT use it for cross-object invariants like ownership transfers, tenant assignment, or improvements.
 - **Atomic behavior:** Treat each `update_housing` call as all-or-nothing. If one part is invalid, nothing changes.
 - **List operation modes:** For each list field (`descriptors`, `additional_mechanics`), choose one mode per call:
   - `*_set` (replace full list), OR
@@ -83,3 +87,9 @@ If a Corporation offers housing to the player (or an NPC):
 - **Index removal rules:** Indices are 1-based and come from `get_housing_info`. Remove by index only with `*_remove_indices`.
 - **Snapshot requirement for removals:** Any use of `*_remove_indices` requires `snapshot_token`. If the token is stale, re-run `get_housing_info` and retry.
 - **Post-update narration rule:** After a successful `update_housing` call, narrate using the returned updated state, not prior memory.
+
+## 7. Housing Fees & Billing (Narrative Guidance Only)
+- **Engine-first billing:** The Kotlin engine is the source of truth for all housing fee math and billing timing. You do NOT calculate or apply housing fees manually.
+- **What the engine handles:** Monthly housing charges are processed by engine billing logic (including whether the player owes rent/maintenance, whether a month passed, and the final amount charged).
+- **Do not self-charge money for monthly housing fees:** Do not call economy tools to simulate routine monthly housing billing unless a specific rule explicitly tells you to do so. The billing handler already performs this.
+- **Use housing state as reference, not calculator:** You may mention monthly cost numbers from engine-provided housing state (such as `get_housing_info`) for flavor and context, but never perform your own billing arithmetic.

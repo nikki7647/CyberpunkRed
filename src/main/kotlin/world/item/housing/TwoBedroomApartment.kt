@@ -18,7 +18,6 @@ import utils.PositiveInt
  * @param descriptors Descriptor tags.
  * @param location World location label.
  * @param monthlyRentOrMaintenance Monthly recurring cost.
- * @param isRented Whether the property is currently rented.
  * @param maxOccupancy Maximum tenant capacity.
  * @param baseSecurityDV Base security DV.
  */
@@ -32,7 +31,6 @@ open class TwoBedroomApartment(
     descriptors: MutableList<String>,
     location: String,
     monthlyRentOrMaintenance: NaturalInt = NaturalInt(2500),
-    isRented: Boolean,
     maxOccupancy: PositiveInt = PositiveInt(3),
     baseSecurityDV: Int = 15 // Advanced Electronic Lock
 ) : Housing(
@@ -46,7 +44,6 @@ open class TwoBedroomApartment(
     location,
     maxOccupancy,
     monthlyRentOrMaintenance,
-    isRented,
     baseSecurityDV
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
@@ -62,3 +59,4 @@ open class TwoBedroomApartment(
     )
     override val maxImprovements: NaturalInt = NaturalInt(5)
 }
+

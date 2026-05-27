@@ -14,7 +14,9 @@ data class StatCapability(
     var stats: Stats
 ) : CharacterCapability(character) {
     override fun toString(): String {
-        val pairs = Stat.entries.joinToString(", ") { "${it.name}=${stats.getStatLevel(it)}" }
+        val pairs = Stat.entries.joinToString(", ") { stat ->
+            "${stat.name}=${character.getEffectiveStat(stat) ?: "N/A"}"
+        }
         return "Stat Capability: $pairs"
     }
 }

@@ -37,6 +37,14 @@ class NPC(
 ) {
     var dispositionCapability: DispositionCapability? = null
 
+    override fun getEffectiveStat(stat: Stat): Int? {
+        return statCapability?.stats?.getStatLevel(stat)
+    }
+
+    override fun getEffectiveSkill(skill: Skill): Int? {
+        return skillCapability?.skills?.getSkillLevel(skill)
+    }
+
     override fun toString(): String {
         return buildString {
             appendLine(super@NPC.toString())

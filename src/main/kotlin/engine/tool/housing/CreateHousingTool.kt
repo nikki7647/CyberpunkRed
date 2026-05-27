@@ -31,7 +31,6 @@ object CreateHousingTool : GameTool {
                     "description" to "Aesthetic or environmental tags"
                 ),
                 "location"  to mapOf("type" to "string",  "description" to "Location in Night City"),
-                "is_rented" to mapOf("type" to "boolean", "description" to "True if the property is a rental; false if purchasable outright"),
                 "is_corp_owned"           to mapOf("type" to "boolean", "description" to "True if this property is corp-sponsored; false otherwise."),
 
                 // Optional constructor overrides (1:1 with Housing fields)
@@ -51,10 +50,10 @@ object CreateHousingTool : GameTool {
                 "contract_conditions"     to mapOf(
                     "type" to "array",
                     "items" to mapOf("type" to "string"),
-                    "description" to "Optional: narrative obligations/conditions of the corporate contract"
+                    "description" to "Optional: narrative obligations/conditions of the corporate contract if owned by corp"
                 )
             ),
-            "required" to listOf("id", "category", "name", "flavor", "descriptors", "location", "is_rented", "is_corp_owned")
+            "required" to listOf("id", "category", "name", "flavor", "descriptors", "location", "is_corp_owned")
         )
     }
 
@@ -65,7 +64,6 @@ object CreateHousingTool : GameTool {
         val name     = args["name"]      as? String  ?: return ToolResult.Failure("Missing 'name'.", ToolResultCode.VALIDATION_ERROR)
         val flavor   = args["flavor"]    as? String  ?: return ToolResult.Failure("Missing 'flavor'.", ToolResultCode.VALIDATION_ERROR)
         val location = args["location"]  as? String  ?: return ToolResult.Failure("Missing 'location'.", ToolResultCode.VALIDATION_ERROR)
-        val isRented = args["is_rented"] as? Boolean ?: return ToolResult.Failure("Missing 'is_rented'.", ToolResultCode.VALIDATION_ERROR)
         val descriptors = args["descriptors"] as? List<String> ?: listOf()
 
         // Optional constructor overrides
@@ -94,7 +92,6 @@ object CreateHousingTool : GameTool {
                 flavor                   = flavor,
                 descriptors              = descriptors,
                 location                 = location,
-                isRented                 = isRented,
                 value                    = valueOverride,
                 size                     = sizeOverride,
                 monthlyRentOrMaintenance = rentOverride,

@@ -45,7 +45,7 @@ import world.registry.HousingRegistry
 class Player(
     override val id: String = PLAYER_ID,
     override var displayName: String = "Player",
-    override var location: String = "Night City",
+    override var location: String = "The Afterlife",
     role: String = "Solo",
     roleRank: Int = 4,
     stats: Stats = Stats(),
@@ -271,7 +271,7 @@ class Player(
         return maxOf(1, effectiveBody - getWoundPenalty())
     }
 
-    fun getEffectiveStat(stat: Stat): Int {
+    override fun getEffectiveStat(stat: Stat): Int? {
         return when (stat) {
             Stat.INT -> getEffectiveInt()
             Stat.REF -> getEffectiveRef()
@@ -285,22 +285,34 @@ class Player(
         }
     }
 
+    override fun getEffectiveSkill(skill: Skill): Int? {
+        val baseSkillLevel = skills.getSkillLevel(skill)
+        val cyberMod = getCyberwareSkillModifier(skill)
+        return baseSkillLevel + cyberMod
+    }
+
     fun rollStat(stat: Stat): Pair<Int, String> {
-        val statValue = getEffectiveStat(stat)
+        val statValue = requireNotNull(getEffectiveStat(stat)) {
+            "Effective stat ${stat.name} is unavailable."
+        }
         val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(statValue)
         val resultString = "Stat(${stat.name}:$statValue) + $breakdown = $total"
         return Pair(total, resultString)
     }
 
     fun getEffectiveStatForSkill(skill: Skill): Int {
-        return getEffectiveStat(skill.associatedStat)
+        return requireNotNull(getEffectiveStat(skill.associatedStat)) {
+            "Effective stat ${skill.associatedStat.name} is unavailable for skill ${skill.name}."
+        }
     }
 
     fun rollSkill(skill: Skill): Pair<Int, String> {
         val stat = getEffectiveStatForSkill(skill)
+        val totalSkillLevel = requireNotNull(getEffectiveSkill(skill)) {
+            "Effective skill ${skill.name} is unavailable."
+        }
         val baseSkillLevel = skills.getSkillLevel(skill)
-        val cyberMod = getCyberwareSkillModifier(skill)
-        val totalSkillLevel = baseSkillLevel + cyberMod
+        val cyberMod = totalSkillLevel - baseSkillLevel
 
         val base = stat + totalSkillLevel
         val (total, breakdown) = DiceRollUtil.roll1d10ForCheck(base)

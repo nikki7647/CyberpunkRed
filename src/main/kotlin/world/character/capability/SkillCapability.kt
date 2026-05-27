@@ -14,7 +14,9 @@ data class SkillCapability(
     var skills: Skills
 ) : CharacterCapability(character) {
     override fun toString(): String {
-        val pairs = Skill.entries.joinToString(", ") { "${it.name}=${skills.getSkillLevel(it)}" }
+        val pairs = Skill.entries.joinToString(", ") { skill ->
+            "${skill.name}=${character.getEffectiveSkill(skill) ?: "N/A"}"
+        }
         return "Skill Capability: $pairs"
     }
 }

@@ -24,7 +24,6 @@ import utils.PositiveInt
  * @param location World location label where this property exists.
  * @param maxOccupancy Maximum number of tenant IDs that can be assigned.
  * @param monthlyRentOrMaintenance Monthly rent or ongoing maintenance cost.
- * @param isRented True when this property is currently rented rather than owned.
  * @param baseSecurityDV Base DV to bypass or breach security.
  * @param storageCapacity Total storage volume available for item storage.
  */
@@ -39,7 +38,6 @@ abstract class Housing(
         location: String,
         val maxOccupancy: PositiveInt,
         var monthlyRentOrMaintenance: NaturalInt,
-        var isRented: Boolean,
         var baseSecurityDV: Int,
         override val storageCapacity: NaturalInt = NaturalInt(size.value / 2)
 ) :
@@ -89,13 +87,13 @@ abstract class Housing(
      * - If the housing is fully owned (not rented) and has no improvements, there is no monthly cost (returns 0).
      */
     fun getMonthlyCost(): NaturalInt {
-        val baseCost = corpOwnership?.monthlyCost ?: if (isRented || HQ != null) {
+        val baseCost = corpOwnership?.monthlyCost ?: if (owner == null || HQ != null) {
             monthlyRentOrMaintenance
         } else {
             NaturalInt(0)
         }
 
-        val tenantCount = tenants.size
+        val tenantCount = if (tenants.isEmpty()) 1 else tenants.size
 
         return NaturalInt(baseCost.value / tenantCount)
     }
@@ -236,17 +234,42 @@ abstract class Housing(
 
         // Ownership & Cost
         sb.appendLine("\n--- Ownership & Cost ---")
-        sb.appendLine("Owner ID: ${owner?.id ?: "None (unoccupied)"}")
-        val statusLabel = if (isRented) "Rented" else "Owned"
-        sb.appendLine("Status: $statusLabel | Monthly Rent/Maintenance: ${monthlyRentOrMaintenance.value}eb | Effective Monthly Cost: ${getMonthlyCost().value}eb")
+        val currentOwner = owner
+        val currentCorpOwnership = corpOwnership
+        val ownerLabel = when {
+            currentCorpOwnership != null -> "Corporation"
+            currentOwner != null -> currentOwner.id
+            else -> "Unspecified"
+        }
+        sb.appendLine("Owner: $ownerLabel")
+        currentCorpOwnership?.contractConditions
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { sb.appendLine("Contract Conditions: ${it.joinToString("; ")}") }
+        val statusLabel = when {
+            currentCorpOwnership != null -> "Corp-owned"
+            currentOwner == null -> "Rented"
+            else -> "Owned"
+        }
+        val monthlyText = when {
+            currentCorpOwnership != null -> "Monthly cost under corp: ${currentCorpOwnership.monthlyCost.value}eb"
+            currentOwner == null -> "Monthly Rent: ${monthlyRentOrMaintenance.value}eb"
+            HQ != null -> "Monthly Maintenance: ${monthlyRentOrMaintenance.value}eb"
+            else -> "No monthly cost"
+        }
+        sb.appendLine("Status: $statusLabel | $monthlyText")
+        val hasMonthlyCharge = currentCorpOwnership != null || currentOwner == null || HQ != null
+        if (hasMonthlyCharge && tenants.size > 1) {
+            val splitPrefix = when {
+                currentCorpOwnership != null -> "Cost under corp"
+                currentOwner == null -> "Rent"
+                else -> "Maintenance"
+            }
+            sb.appendLine("$splitPrefix divided equally among tenants.")
+        }
         sb.appendLine("Tenants: ${tenants.size} / ${maxOccupancy.value} (max occupancy)")
         sb.appendLine("Tenant IDs: ${if (tenants.isEmpty()) "(none)" else tenants.joinToString(", ") { it.id }}")
-
-        corpOwnership?.let { corp ->
-            sb.appendLine("Corp Monthly Cost: ${corp.monthlyCost.value}eb")
-            if (corp.contractConditions.isNotEmpty()) {
-                sb.appendLine("Contract Conditions: ${corp.contractConditions.joinToString("; ")}")
-            }
+        if (tenants.size > 1) {
+            sb.appendLine("Each tenant pays ${getMonthlyCost().value}eb monthly.")
         }
 
         // Physical
@@ -254,16 +277,20 @@ abstract class Housing(
         sb.appendLine("Purchase Value: ${value.value}eb | Size: ${size.value} | Storage Capacity: ${storageCapacity.value}")
         sb.appendLine("Security DV: $baseSecurityDV")
 
-        // Improvements
         val improvementList = HQ?.improvements ?: emptyList()
-        sb.appendLine("\n--- Improvements (${improvementList.size} / ${maxImprovements.value} max) ---")
-        if (improvementList.isEmpty()) {
-            sb.appendLine("(none installed)")
-        } else {
-            improvementList.forEachIndexed { i, imp ->
-                sb.appendLine("[${i + 1}] ${imp::class.simpleName} (Level ${imp.upgradeLevel.value})")
-                sb.appendLine("    Benefit: ${imp.getBenefit()}")
+
+        // Improvements (only show when HQ exists)
+        HQ?.let {
+            sb.appendLine("\n--- Improvements (${improvementList.size} / ${maxImprovements.value} max) ---")
+            if (improvementList.isEmpty()) {
+                sb.appendLine("(none installed)")
+            } else {
+                improvementList.forEachIndexed { i, imp ->
+                    sb.appendLine("[${i + 1}] ${imp::class.simpleName} (Level ${imp.upgradeLevel.value})")
+                    sb.appendLine("    Benefit: ${imp.getBenefit()}")
+                }
             }
+
         }
 
         val remaining = maxImprovements.value - improvementList.size

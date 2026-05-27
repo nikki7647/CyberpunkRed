@@ -1,0 +1,24 @@
+SYSTEM RULE FILE – Player Location Management
+
+1. SOURCE OF TRUTH:
+   - The player's current location is tracked mechanically by the engine in `player.location`.
+   - Do not rely on narrative memory as the source of truth for player location.
+
+2. LOCATION UPDATE TOOL (MANDATORY):
+   - Use `update_player_location` whenever the player meaningfully changes scene/location.
+   - Required argument: `location` (string).
+   - Optional stale guard: `expected_current_location`.
+
+3. WHEN TO CALL:
+   - Call for arrivals/departures that materially move the player to a new place (bar -> street, district -> district, home -> clinic, etc.).
+   - Do NOT call for tiny intra-scene movement that does not change the active scene context.
+
+4. TOOL-RESULT DISCIPLINE:
+   - Do not narrate location as finalized before tool confirmation.
+   - If tool returns stale-state failure, re-check state and retry once with corrected expectation.
+   - If update fails, narrate uncertainty/conflict rather than asserting a false location.
+
+5. TAG POLICY:
+   - Do not invent or use `[LOCATION: ...]` tags.
+   - Location updates must go through `update_player_location`.
+

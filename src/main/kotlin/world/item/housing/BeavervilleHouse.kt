@@ -18,7 +18,6 @@ import utils.PositiveInt
  * @param descriptors Descriptor tags.
  * @param location World location label.
  * @param monthlyRentOrMaintenance Monthly recurring cost.
- * @param isRented Whether the property is currently rented.
  * @param maxOccupancy Maximum tenant capacity.
  * @param baseSecurityDV Base security DV.
  */
@@ -32,7 +31,6 @@ open class BeavervilleHouse(
     descriptors: MutableList<String>,
     location: String,
     monthlyRentOrMaintenance: NaturalInt = NaturalInt(5000),
-    isRented: Boolean,
     maxOccupancy: PositiveInt = PositiveInt(5),
     baseSecurityDV: Int = 17 // Private corporate patrols
 ) : Housing(
@@ -46,7 +44,6 @@ open class BeavervilleHouse(
     location,
     maxOccupancy,
     monthlyRentOrMaintenance,
-    isRented,
     baseSecurityDV
 ) {
     override val allowedImprovementTypes: Set<KClass<out Improvement>> = setOf(
@@ -64,3 +61,4 @@ open class BeavervilleHouse(
     )
     override val maxImprovements: NaturalInt = NaturalInt(7)
 }
+

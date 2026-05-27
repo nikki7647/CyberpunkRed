@@ -7,7 +7,6 @@ import engine.core.ToolExecutionResult
 import engine.core.TokenUsage
 import engine.core.UsageCostFormatter
 import world.GameState
-import world.character.Stat
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import java.io.File
@@ -19,7 +18,7 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
 object GeminiClient {
-    private const val MODEL_ID = "gemini-2.5-flash"
+    private const val MODEL_ID = "gemini-3.5-flash"
 
     private val client =
             OkHttpClient.Builder()
@@ -214,32 +213,8 @@ object GeminiClient {
 
             Current Game State:
             Canonical Player Character ID: player (Player.PLAYER_ID)
-            Player Profile: ${gameState.player.role} (Rank ${gameState.player.roleRank})
-            Stats (Scale 2-8): INT:${gameState.player.getEffectiveStat(Stat.INT)},
-            REF:${gameState.player.getEffectiveStat(Stat.REF)},
-            DEX:${gameState.player.getEffectiveStat(Stat.DEX)},
-            TECH:${gameState.player.getEffectiveStat(Stat.TECH)},
-            COOL:${gameState.player.getEffectiveStat(Stat.COOL)},
-            WILL:${gameState.player.getEffectiveStat(Stat.WILL)},
-            MOVE:${gameState.player.getEffectiveStat(Stat.MOVE)},
-            BODY:${gameState.player.getEffectiveStat(Stat.BODY)},
-            EMP:${gameState.player.getEffectiveStat(Stat.EMP)}
-            Initiative: ${gameState.player.getEffectiveInitiative()}
-            HP: ${gameState.player.hp}/${gameState.player.maxHp} |
-            Humanity: ${gameState.player.humanity}/${gameState.player.maxHumanity},
-            Armor SP: ${gameState.player.armorSP}
-            Cyberware: ${gameState.player.cyberware.joinToString()}
-            Capabilities: ${gameState.player.getCapabilities().joinToString().ifEmpty { "None" }}
-            Available Foundation Slots: ${
-                gameState.player.getAvailableSlots().map {
-                    "${it.key} (${it.value} open)"
-                }.joinToString()
-            }
-            Inventory: ${gameState.player.inventory.joinToString()}
-            Eddies (Money): ${gameState.player.eddies}
-            Lifestyle: ${gameState.player.lifestyle.name.replace("_", " ")}
-
-            Current Location: ${gameState.world.location}
+            Player State:
+            ${gameState.player}
             Time: ${gameState.world.getFormattedTime()}
 
             Based on the CORE RULES provided in the attached 'game_rules_bundle.txt',

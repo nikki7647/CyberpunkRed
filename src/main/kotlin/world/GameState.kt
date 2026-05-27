@@ -9,7 +9,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 data class World(
-        var location: String = "Night City - The Afterlife Bar",
         var time: LocalDateTime = LocalDateTime.of(2045, 1, 2, 20, 0),
         var lastHealTime: LocalDateTime = time.toLocalDate().atStartOfDay(),
         var lastLifestyleBillingTime: LocalDateTime = time.withDayOfMonth(1).toLocalDate().atStartOfDay(),
@@ -43,8 +42,7 @@ data class GameState(
             name = "Starter Cargo Container",
             flavor = "A weathered cargo container retrofit with a lock, cot, and flickering light strip.",
             descriptors = listOf("starter", "rented", "cargo_container"),
-            location = "Night City - Watson Docks",
-            isRented = true
+            location = "Night City - Watson Docks"
         ).also { HousingRegistry.register(it) }
 
         HousingUtil.assignTenant(player, starterHousing)

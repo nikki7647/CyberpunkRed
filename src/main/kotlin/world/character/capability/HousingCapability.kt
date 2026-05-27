@@ -13,8 +13,13 @@ data class HousingCapability(
     var tenantOf: Housing?
 ) : CharacterCapability(character) {
     override fun toString(): String {
-        val housingId = tenantOf?.id ?: "(none)"
-        val ownedHousingId = if (tenantOf?.owner?.id == character.id) housingId else "(not owner)"
-        return "Housing Capability: tenant_of_housing_id=$housingId | owned_housing_id=$ownedHousingId"
+        val currentHousing = tenantOf
+        val housingId = currentHousing?.id ?: "(none)"
+        val ownerStatus = when {
+            currentHousing == null -> "Homeless"
+            currentHousing.owner?.id == character.id -> "Is owner"
+            else -> "Not owner"
+        }
+        return "Housing Capability: lives_in_housing_id=$housingId | $ownerStatus"
     }
 }

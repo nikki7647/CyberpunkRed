@@ -40,8 +40,7 @@ object HousingFactory {
                 name = "Temp",
                 flavor = "Temp",
                 descriptors = listOf(),
-                location = "Temp",
-                isRented = true
+                location = "Temp"
             )
             mapOf(
                 "category" to category,
@@ -67,7 +66,6 @@ object HousingFactory {
         flavor: String,
         descriptors: List<String>,
         location: String,
-        isRented: Boolean,
         value: Int? = null,
         size: Int? = null,
         monthlyRentOrMaintenance: Int? = null,
@@ -90,14 +88,14 @@ object HousingFactory {
         val resolvedDescriptors = descriptors.toMutableList()
 
         val housing = when (category) {
-            "CubeHotel" -> CubeHotel(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
-            "CargoContainer" -> CargoContainer(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
-            "StudioApartment" -> StudioApartment(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
-            "TwoBedroomApartment" -> TwoBedroomApartment(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
-            "UpscaleConapt" -> UpscaleConapt(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
-            "LuxuryPenthouse" -> LuxuryPenthouse(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
-            "BeavervilleHouse" -> BeavervilleHouse(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
-            "BeavervilleMcMansion" -> BeavervilleMcMansion(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, isRented, resolvedOccupancy, resolvedSecurity)
+            "CubeHotel" -> CubeHotel(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
+            "CargoContainer" -> CargoContainer(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
+            "StudioApartment" -> StudioApartment(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
+            "TwoBedroomApartment" -> TwoBedroomApartment(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
+            "UpscaleConapt" -> UpscaleConapt(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
+            "LuxuryPenthouse" -> LuxuryPenthouse(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
+            "BeavervilleHouse" -> BeavervilleHouse(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
+            "BeavervilleMcMansion" -> BeavervilleMcMansion(id, name, resolvedValue, flavor, resolvedMechanics, resolvedSize, resolvedDescriptors, location, resolvedRent, resolvedOccupancy, resolvedSecurity)
             else -> throw IllegalArgumentException("Unknown category: $category")
         }
 
@@ -114,3 +112,4 @@ object HousingFactory {
         return housing
     }
 }
+

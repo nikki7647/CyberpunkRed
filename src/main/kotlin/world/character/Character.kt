@@ -53,6 +53,9 @@ abstract class Character(
     open var lifestyleCapability: LifestyleCapability? = null,
     open var ipCapability: IPCapability? = null
 ) {
+    abstract fun getEffectiveStat(stat: Stat): Int?
+    abstract fun getEffectiveSkill(skill: Skill): Int?
+
     override fun toString(): String {
         val sb = StringBuilder()
         sb.appendLine("Character: \"$displayName\" [ID: $id]")

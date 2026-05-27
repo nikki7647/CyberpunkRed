@@ -7,6 +7,7 @@ object CharacterToolCategory : ToolCategory {
     override val tools: List<GameTool> = listOf(
         CreateNpcTool,
         UpdateNpcTool,
+        UpdatePlayerLocationTool,
         HustleTool,
         ListCharactersTool,
         GetCharacterInfoTool

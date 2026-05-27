@@ -64,6 +64,7 @@ object SetHousingOwnerTool : GameTool {
 
         return try {
             val oldOwner = housing.owner
+            val hadCorpOwnership = housing.corpOwnership != null
             if (hasExpectedOwnerArg) {
                 val actualOwnerId = oldOwner?.id
                 if (actualOwnerId != expectedOwnerId) {
@@ -140,9 +141,14 @@ object SetHousingOwnerTool : GameTool {
 
             housing.addTenant(newOwner)
             housing.owner = newOwner
+            housing.corpOwnership = null
             housingCapability.tenantOf = housing
 
-            val previousOwnerId = oldOwner?.id ?: "(none)"
+            val previousOwnerId = when {
+                oldOwner != null -> oldOwner.id
+                hadCorpOwnership -> "corporation"
+                else -> "(none)"
+            }
             val previousHousingId = previousHousing?.id ?: "(none)"
 
                 ToolResult.Success("Housing '$housingId' owner set to '${newOwner.id}'. " +
