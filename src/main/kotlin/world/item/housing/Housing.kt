@@ -202,6 +202,7 @@ abstract class Housing(
      * Stores an item in the housing.
      * @throws IllegalStateException if the new item exceeds the storage capacity or is already in storage.
      */
+    // TODO: Implement dedicated tools for storeItem() once Item is more fully fleshed out.
     fun storeItem(item: Item) {
         check(!_storage.contains(item)) {
             "Cannot store item: ${item.name} is already in storage."
@@ -217,6 +218,7 @@ abstract class Housing(
      * Removes an item from storage.
      * @throws IllegalStateException if the item was not found.
      */
+    // TODO: Implement dedicated tools for removeItem() once Item is more fully fleshed out.
     fun removeItem(item: Item) {
         check(_storage.remove(item)) {
             "Cannot remove item: ${item.name} was not found in storage."
